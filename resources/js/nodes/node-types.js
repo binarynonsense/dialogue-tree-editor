@@ -1,0 +1,96 @@
+import { NodeStart } from "./node-start.js";
+import { NodeShowText } from "./node-show-text.js";
+import { NodeSetVar } from "./node-set-var.js";
+import { NodeCheckVar } from "./node-check-var.js";
+import { NodeExecuteAction } from "./node-execute-action.js";
+import { NodeShowChoices } from "./node-show-choices.js";
+import { NodeChoiceCondition } from "./node-choice-condition.js";
+import { NodeChoiceText } from "./node-choice-text.js";
+
+import * as Log from "../logger.js";
+
+export const Type = {
+  INVALID: undefined,
+  START: "start",
+  SHOW_TEXT: "show_text",
+  SET_VAR: "set_var",
+  CHECK_VAR: "check_var",
+  EXECUTE_ACTION: "execute_action",
+  SHOW_CHOICES: "show_choices",
+  CHOICE_CONDITION: "choice_condition",
+  CHOICE_TEXT: "choice_text",
+  SWITCH: "switch",
+};
+
+const g_nodes = new Map();
+let g_appState;
+
+export function init(appState) {
+  g_appState = appState;
+  g_nodes.set(Type.START, new NodeStart(g_appState));
+  g_nodes.set(Type.SHOW_TEXT, new NodeShowText(g_appState));
+  g_nodes.set(Type.SET_VAR, new NodeSetVar(g_appState));
+  g_nodes.set(Type.CHECK_VAR, new NodeCheckVar(g_appState));
+  g_nodes.set(Type.EXECUTE_ACTION, new NodeExecuteAction(g_appState));
+  g_nodes.set(Type.SHOW_CHOICES, new NodeShowChoices(g_appState));
+  g_nodes.set(Type.CHOICE_CONDITION, new NodeChoiceCondition(g_appState));
+  g_nodes.set(Type.CHOICE_TEXT, new NodeChoiceText(g_appState));
+
+  // sidebar html
+  const html = `
+  <h3>Create Node</h3>
+  <button data-node-type="${Type.SHOW_TEXT}">Show Text</button>
+  <hr />
+  <button data-node-type="${Type.SET_VAR}">Set Variable</button>
+  <button data-node-type="${Type.CHECK_VAR}">Check Variable</button>
+  <hr />
+  <button data-node-type="${Type.SHOW_CHOICES}">Show Choices</button>
+  <button data-node-type="${Type.CHOICE_CONDITION}">Choice Condition</button>
+  <button data-node-type="${Type.CHOICE_TEXT}">Choice Text</button>
+  <hr />
+  <button data-node-type="${Type.EXECUTE_ACTION}">Execute Action</button>
+  `;
+  const root = document.querySelector("#sidebar-node-buttons");
+  root.innerHTML = html;
+  const buttons = root.querySelectorAll("[data-node-type]");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      addNewNodeInNodeView(button.getAttribute("data-node-type"));
+    });
+  }
+}
+
+export function getType(nodeType) {
+  return g_nodes.get(nodeType);
+}
+
+export function getHtml(nodeType, nodeInfo) {
+  return g_nodes.get(nodeType)?.getHtml(nodeInfo);
+}
+
+export function addNewNodeInNodeView(nodeType) {
+  if (!g_nodes.get(nodeType)?.nvAddNewNode()) {
+    console.warn(`No add node function for: "${nodeType}"`);
+  }
+}
+
+export function updateNodeHtmlInNodeView(
+  nodeElement,
+  nodeInfo,
+  bbVariablesMap,
+  bbActionsMap,
+) {
+  if (
+    !g_nodes
+      .get(nodeInfo.name)
+      ?.nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap)
+  ) {
+    console.warn(`No update node function for: "${nodeInfo.name}"`);
+  }
+}
+
+export function showInInspector(badge, container, nodeElement, nodeInfo) {
+  g_nodes
+    .get(nodeInfo.name)
+    ?.showInInspector(badge, container, nodeElement, nodeInfo);
+}

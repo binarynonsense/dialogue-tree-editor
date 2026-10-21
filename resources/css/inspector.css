@@ -1,0 +1,227 @@
+#inspector-header {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-bottom: 5px;
+}
+
+.inspector-title-row {
+  display: flex;
+  align-items: center;
+}
+
+.inspector-title-text {
+  margin: 5px 0 0px 0 !important;
+  font-size: 12px !important;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #aaaaaa !important;
+  font-family: inherit;
+}
+
+.inspector-node-badge {
+  font-size: 11px;
+  background-color: #2a2a2a;
+  padding: 4px 8px;
+  font-weight: 700;
+  color: #bbbbbb;
+  text-transform: uppercase;
+  display: inline-block;
+  letter-spacing: 0.5px;
+  border: 1px solid #3f3f3f;
+  align-self: flex-start;
+}
+
+/* .inspector-header-separator {
+  border: none;
+  border-top: 1px solid #3f3f3f;
+  margin: 0;
+  width: 100%;
+} */
+
+#inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  border-top: 1px solid #3f3f3f;
+  padding-top: 20px;
+}
+
+.inspector-group {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.inspector-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #888888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.inspector-input,
+.inspector-textarea,
+.inspector-select {
+  width: 100%;
+  background-color: #1e1e1e;
+  border: 1px solid #444444;
+  color: #dfdfdf;
+  padding: 12px;
+  box-sizing: border-box;
+  font-weight: 600;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.inspector-input:focus,
+.inspector-textarea:focus,
+.inspector-select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.inspector-textarea {
+  resize: none;
+  line-height: 1.5;
+  color: #ddd;
+  font-size: 0.75em;
+}
+
+.inspector-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.inspector-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-color);
+  background-color: #1e1e1e;
+  border: 1px solid #444444;
+  cursor: pointer;
+  margin: 0;
+}
+
+.inspector-checkbox-label {
+  font-size: 13px;
+  color: #dfdfdf;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+}
+
+.inspector-help-text {
+  font-size: 11px;
+  color: #666666;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.inspector-empty-wrapper {
+  padding: 20px 12px;
+  text-align: center;
+  border: 1px dashed #3f3f3f;
+  background-color: #161616;
+}
+
+.inspector-notice-text {
+  margin: 0;
+  font-size: 12px;
+  color: #777777;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.ins-hidden {
+  display: none !important;
+}
+
+.inspector-btn {
+  background-color: #444;
+  /* border: 1px solid #444444; */
+  color: #dfdfdf;
+  padding: 12px;
+  box-sizing: border-box;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.inspector-btn:hover {
+  background-color: #555;
+}
+
+.inspector-type-badge {
+  font-size: 10px;
+  background-color: #2a2a2a;
+  padding: 2px 6px;
+  font-weight: 700;
+  color: #888888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid #3f3f3f;
+  border-radius: 3px;
+}
+
+.inspector-type-badge.is-missing {
+  background-color: #3d1a1a;
+  color: #ff4d4d;
+  border-color: #5a2424;
+}
+
+#ins-field-var-id {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#ins-group-text {
+  gap: 15px;
+}
+
+/* SCROLLBARS ****************************** */
+
+.inspector-body,
+.inspector-textarea {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f3f #161616;
+}
+
+.inspector-body::-webkit-scrollbar,
+.inspector-textarea::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.inspector-body::-webkit-scrollbar-track,
+.inspector-textarea::-webkit-scrollbar-track {
+  background: #161616;
+  border-left: 1px solid #2a2a2a;
+}
+
+.inspector-body::-webkit-scrollbar-thumb,
+.inspector-textarea::-webkit-scrollbar-thumb {
+  background: #3f3f3f;
+  border: 1px solid #2a2a2a;
+}
+
+.inspector-body::-webkit-scrollbar-thumb:hover,
+.inspector-textarea::-webkit-scrollbar-thumb:hover {
+  background: #444444;
+  border-color: var(--accent-color, #388bfd);
+}
+
+.inspector-body::-webkit-scrollbar-corner,
+.inspector-textarea::-webkit-scrollbar-corner {
+  background: #161616;
+}

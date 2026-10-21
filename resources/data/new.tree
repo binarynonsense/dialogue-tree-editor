@@ -1,0 +1,26 @@
+{
+  "treeData": {
+    "drawflow": {
+      "Home": {
+        "data": {
+          "c9554181-e13a-4b25-97f1-e7d4306e7298": {
+            "id": "c9554181-e13a-4b25-97f1-e7d4306e7298",
+            "name": "start",
+            "data": {},
+            "class": "node-start",
+            "html": "",
+            "typenode": false,
+            "inputs": {},
+            "outputs": {
+              "output_1": {
+                "connections": []
+              }
+            },
+            "pos_x": 0,
+            "pos_y": 0
+          }
+        }
+      }
+    }
+  }
+}

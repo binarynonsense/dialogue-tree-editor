@@ -1,0 +1,690 @@
+/**
+ * @license
+ * Copyright 2026 Álvaro García
+ * www.binarynonsense.com
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+import { Type } from "./node-types.js";
+import * as TextEditor from "../text-editor.js";
+import * as Blackboard from "../blackboard.js";
+import { DialogueState } from "../constants.js";
+import * as Log from "../logger.js";
+
+export class Node {
+  constructor(appState) {
+    this._appState = appState;
+    this._editor = appState.editor;
+    this._type = Type.INVALID;
+  }
+
+  ////////////////////////////////////////////////////////////////////////////
+  // PUBLIC METHODS //////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+
+  getHtml(nodeInfo) {
+    // NOTE: added nodeInfo to be able to expand this in the future
+    // if i need a node with a dynamic number of variables for
+    // example, by checking nodeInfo.data for the saved data, I'd
+    // check which start with var_id_, for example, extract the indexes,
+    // generate the custom html for each...
+    return;
+  }
+
+  showInInspector(badge, container, nodeElement, nodeInfo) {
+    // TODO: add full/long name to class properties to use in badge
+    badge.textContent = nodeInfo.name.toUpperCase().replace("-", " ");
+    this._insAddAll(container, nodeElement, nodeInfo);
+  }
+
+  nvAddNewNode() {
+    return false;
+  }
+
+  nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
+    return this._nvUpdateNodeHtmlAll(
+      nodeElement,
+      nodeInfo,
+      bbVariablesMap,
+      bbActionsMap,
+    );
+  }
+
+  nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo) {
+    const { output_id, input_id, output_class, input_class } = connection;
+    const existingConnections =
+      sourceNodeInfo.outputs[output_class].connections;
+    if (existingConnections.length > 1) {
+      return "Output sockets accept exactly 1 connection.";
+    }
+  }
+
+  nvOnConnectionCreated(connection, sourceNodeInfo, targetNodeInfo) {}
+
+  nvOnConnectionRemoved(connection, sourceNodeInfo, targetNodeInfo) {}
+
+  ////////////////////////////////////////////////////////////////////////////
+  // NODE VIEW HELPERS ///////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+
+  _nvAddNewNode(name, data, numInputs, numOutputs) {
+    const pos = this._nvGetNewNodePosition();
+    return this._editor.addNode(
+      name,
+      numInputs,
+      numOutputs,
+      pos.x,
+      pos.y,
+      "node-" + name,
+      data,
+      this.getHtml(),
+    );
+  }
+
+  _nvGetNewNodePosition() {
+    const editor = this._editor;
+    const container = editor.container;
+    const rect = container.getBoundingClientRect();
+    const screenCenterX = rect.left + rect.width / 2;
+    const screenCenterY = rect.top + rect.height / 2;
+    const canvasContentElement = container.querySelector(".drawflow");
+    if (!canvasContentElement) {
+      return {
+        x: (rect.width / 2 - editor.pos_x) / editor.zoom,
+        y: (rect.height / 2 - editor.pos_y) / editor.zoom,
+      };
+    }
+    const transformRect = canvasContentElement.getBoundingClientRect();
+    let targetX = (screenCenterX - transformRect.left) / editor.zoom;
+    let targetY = (screenCenterY - transformRect.top) / editor.zoom;
+    // NOTE: hardcoded 50, looks good
+    // TODO: maybe get the real size and move to the center?
+    return { x: targetX - 50, y: targetY - 50 };
+  }
+
+  _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
+    if (!nodeElement || !nodeInfo) return;
+    const outputsContainer = nodeElement.querySelector(".outputs");
+    if (!outputsContainer) return;
+    const nodeId = nodeInfo.id;
+    let currentCount = outputsContainer.children.length;
+
+    if (currentCount !== desiredCount) {
+      // add outputs
+      while (currentCount < desiredCount) {
+        currentCount++;
+        const outputName = `output_${currentCount}`;
+        const newOutput = document.createElement("div");
+        newOutput.classList.add("output", outputName);
+        outputsContainer.appendChild(newOutput);
+        if (
+          !this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
+            .outputs[outputName]
+        ) {
+          this._editor.drawflow.drawflow[this._editor.module].data[
+            nodeId
+          ].outputs[outputName] = { connections: [] };
+        }
+      }
+      // remove outputs
+      while (currentCount > desiredCount) {
+        const outputName = `output_${currentCount}`;
+        this._editor.removeNodeOutputIn(nodeId, outputName);
+        outputsContainer.removeChild(outputsContainer.lastChild);
+        delete this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
+          .outputs[outputName];
+        currentCount--;
+      }
+      // update node view and state
+      this._editor.updateConnectionNodes(`node-${nodeId}`);
+      this._appState.setDialogueState(DialogueState.UNSAVED);
+    }
+  }
+
+  // TODO: untested / unused, made it for the future
+  _nvDeleteUnconnectedExtraOutputs(nodeElement, nodeInfo, minimumCount) {
+    if (!nodeElement || !nodeInfo) return;
+    const outputsContainer = nodeElement.querySelector(".outputs");
+    if (!outputsContainer) return;
+    const nodeId = nodeInfo.id;
+    let currentCount = outputsContainer.children.length;
+    if (currentCount > minimumCount) {
+      // remove outputs
+      while (currentCount > minimumCount) {
+        const outputName = `output_${currentCount}`;
+        const internalOutput =
+          this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
+            .outputs[outputName];
+        // only delete if it has no active connections
+        if (
+          internalOutput &&
+          (!internalOutput.connections ||
+            internalOutput.connections.length === 0)
+        ) {
+          this._editor.removeNodeOutputIn(nodeId, outputName);
+          outputsContainer.removeChild(outputsContainer.lastChild);
+          delete this._editor.drawflow.drawflow[this._editor.module].data[
+            nodeId
+          ].outputs[outputName];
+          currentCount--;
+        } else {
+          break;
+        }
+      }
+      // update node view and state
+      this._editor.updateConnectionNodes(`node-${nodeId}`);
+      this._appState.setDialogueState(DialogueState.UNSAVED);
+    }
+  }
+
+  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
+    return true;
+  }
+
+  _nvUpdateNodeHtmlTexts(nodeElement, nodeInfo) {
+    const nodeInfoData = nodeInfo.data;
+    const textDivs = nodeElement.querySelectorAll(".readonly-ellipsis-view");
+    textDivs.forEach((textDiv) => {
+      const index = textDiv.dataset.index;
+      textDiv.textContent = nodeInfoData["text_" + index] || "(No text added)";
+      textDiv.classList.toggle(
+        "is-placeholder",
+        !nodeInfoData["text_" + index],
+      );
+    });
+  }
+
+  _nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbVariablesMap) {
+    const nodeInfoData = nodeInfo.data;
+    const varIdDivs = nodeElement.querySelectorAll(".field-var_id");
+    varIdDivs.forEach((varIdDiv) => {
+      // id
+      const index = varIdDiv.dataset.index;
+      let activeVarType = "text";
+      if (!bbVariablesMap)
+        bbVariablesMap = Blackboard.getCombinedVariablesMap();
+      if (nodeInfoData["var_id_" + index]) {
+        const variableDef = bbVariablesMap.get(nodeInfoData["var_id_" + index]);
+        if (variableDef) {
+          activeVarType = variableDef.type;
+          varIdDiv.textContent = nodeInfoData["var_id_" + 0];
+          varIdDiv.classList.remove("ins-node-error");
+          varIdDiv.classList.remove("is-placeholder");
+        } else {
+          varIdDiv.textContent = `⚠️ ${nodeInfoData["var_id_" + index]}`;
+          varIdDiv.classList.add("ins-node-error");
+          varIdDiv.classList.remove("is-placeholder");
+        }
+      } else {
+        varIdDiv.textContent = "(No variable chosen)";
+        varIdDiv.classList.add("is-placeholder");
+        varIdDiv.classList.remove("ins-node-error");
+      }
+      // value
+      const varValDiv = nodeElement.querySelector(
+        `.field-var_val[data-index="${index}"]`,
+      );
+      if (varValDiv) {
+        const rawVal = nodeInfoData["var_val_" + index];
+        if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
+          if (activeVarType === "bool") {
+            varValDiv.textContent =
+              rawVal === true || rawVal === "true" ? "TRUE" : "FALSE";
+            varValDiv.classList.remove("ins-node-error");
+            varValDiv.classList.remove("is-placeholder");
+          } else if (activeVarType === "number") {
+            const trimmed = String(rawVal).trim();
+            const isNumberValid =
+              /^-?\d*\.?\d*$/.test(trimmed) &&
+              trimmed !== "" &&
+              trimmed !== "-";
+            if (!isNumberValid) {
+              varValDiv.textContent = `⚠️ ${rawVal}`;
+              varValDiv.classList.add("ins-node-error");
+              varValDiv.classList.remove("is-placeholder");
+            } else {
+              varValDiv.textContent = rawVal;
+              varValDiv.classList.remove("ins-node-error");
+              varValDiv.classList.remove("is-placeholder");
+            }
+          } else {
+            varValDiv.textContent = rawVal;
+            varValDiv.classList.remove("ins-node-error");
+            varValDiv.classList.remove("is-placeholder");
+          }
+        } else {
+          varValDiv.textContent = "(No value entered)";
+          varValDiv.classList.add("is-placeholder");
+          varValDiv.classList.remove("ins-node-error");
+        }
+      }
+      // condition
+      const conditionDiv = nodeElement.querySelector(
+        `.field-condition[data-index="${index}"]`,
+      );
+      if (conditionDiv) {
+        const symbols = {
+          equal: "=",
+          greater: ">",
+          greaterOrEqual: ">=",
+          less: "<",
+          lessOrEqual: "<=",
+        };
+        conditionDiv.textContent =
+          symbols[nodeInfoData["condition_" + index]] || "=";
+      }
+    });
+  }
+
+  _nvUpdateNodeHtmlActions(nodeElement, nodeInfo, bbActionsMap) {
+    const nodeInfoData = nodeInfo.data;
+    const actionIdDivs = nodeElement.querySelectorAll(".field-action_id");
+    actionIdDivs.forEach((actionIdDiv) => {
+      // id
+      const index = actionIdDiv.dataset.index;
+      if (!bbActionsMap) bbActionsMap = Blackboard.getCombinedActionsMap();
+      if (nodeInfoData["action_id_" + index]) {
+        const actionDef = bbActionsMap.get(nodeInfoData["action_id_" + index]);
+        if (actionDef) {
+          actionIdDiv.textContent = nodeInfoData["action_id_" + index];
+          actionIdDiv.classList.remove("ins-node-error");
+          actionIdDiv.classList.remove("is-placeholder");
+        } else {
+          actionIdDiv.textContent = `⚠️ ${nodeInfoData["action_id_" + index]}`;
+          actionIdDiv.classList.add("ins-node-error");
+          actionIdDiv.classList.remove("is-placeholder");
+        }
+      } else {
+        actionIdDiv.textContent = "(No action chosen)";
+        actionIdDiv.classList.add("is-placeholder");
+        actionIdDiv.classList.remove("ins-node-error");
+      }
+      // value
+      const paramsDiv = nodeElement.querySelector(
+        `.field-params[data-index="${index}"]`,
+      );
+      if (paramsDiv) {
+        const rawVal = nodeInfoData["params_" + index];
+        if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
+          paramsDiv.textContent = rawVal;
+          paramsDiv.classList.remove("ins-node-error");
+          paramsDiv.classList.remove("is-placeholder");
+        } else {
+          paramsDiv.textContent = "(No value entered)";
+          paramsDiv.classList.add("is-placeholder");
+          paramsDiv.classList.remove("ins-node-error");
+        }
+      }
+    });
+  }
+
+  ////////////////////////////////////////////////////////////////////////////
+  // INSPECTOR HELPERS ///////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+
+  _insAddAll(container, nodeElement, nodeInfo) {
+    const html = `
+    <div id="ins-group-empty" class="inspector-empty-wrapper">
+      <p class="inspector-notice-text">
+        This type of node has no configurable data.
+      </p>
+    </div>
+    `;
+    container.innerHTML = html;
+  }
+
+  _insUpdatenodeInfo(nodeInfo, updatedData) {
+    nodeInfo.data = updatedData;
+    this._editor.updateNodeDataFromId(nodeInfo.id, updatedData);
+    this._editor.dispatch("nodeInfoChanged", nodeInfo.id);
+  }
+
+  // TEXT ////////////////////////////////////////////////////////////////////
+
+  _insAddText(index, container, nodeElement, nodeInfo) {
+    const html = `
+    <label for="${"ins-text-area-" + index}" class="inspector-label"
+                >${"Dialogue Text"}</label
+              >
+    <textarea
+      id="${"ins-text-area-" + index}"
+      class="inspector-textarea"
+      rows="10"
+      placeholder="${"Enter dialogue text here..."}"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+    ></textarea>
+    <button
+      type="button"
+      id="ins-btn-text-edit"
+      class="inspector-btn"
+      style="width: 100%; height: 38px"
+    >
+      EDIT
+    </button>
+    `;
+    container.insertAdjacentHTML("beforeend", html);
+    ////
+    const nodeInfoData = nodeInfo.data || {};
+    const input = container.querySelector("#ins-text-area-" + index);
+    const button = document.getElementById("ins-btn-text-edit");
+
+    input.value = nodeInfoData["text_" + index] || "";
+
+    input.addEventListener("input", () => {
+      const updatedData = { ...nodeInfo.data };
+      updatedData["text_" + index] = input.value;
+      //
+      this._insUpdatenodeInfo(nodeInfo, updatedData);
+    });
+
+    button.addEventListener("click", () => {
+      TextEditor.open(input.value, (result) => {
+        input.value = result;
+        const updatedData = { ...nodeInfo.data };
+        updatedData["text_" + index] = input.value;
+        //
+        this._insUpdatenodeInfo(nodeInfo, updatedData);
+      });
+    });
+  }
+
+  // ID //////////////////////////////////////////////////////////////////////
+
+  _insAddId(index, container, nodeElement, nodeInfo) {
+    const nodeInfoData = nodeInfo.data || {};
+    const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
+    const idDataKey = isAction ? "action_id_" + index : "var_id_" + index;
+
+    ////
+    const html = `
+    <div
+      class="inspector-label-row"
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      "
+    >
+      <label for="${"ins-id-input-" + index}" class="inspector-label"
+        >${isAction ? "Action" : "Variable"} ID</label
+      >
+      <span
+        id="${"ins-id-type-badge-" + index}"
+        class="inspector-type-badge ins-hidden"
+      ></span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <input
+        type="text"
+        id=${"ins-id-input-" + index}
+        class="inspector-input"
+        disabled
+        data-id-${index}=""
+        placeholder="-- No ${isAction ? "Action" : "Variable"} Selected --"
+      />
+      <button
+        type="button"
+        id="${"ins-id-select-button-" + index}"
+        class="inspector-btn"
+        style="width: 100%; height: 38px"
+      >
+        SELECT
+      </button>
+    </div>
+    <small class="inspector-help-text"
+      >${isAction ? "Action" : "Variable"} IDs can be managed in the blackboard.</small
+    >
+    `;
+    container.insertAdjacentHTML("beforeend", html);
+
+    ////
+    const idInput = container.querySelector("#ins-id-input-" + index);
+    const typeBadge = container.querySelector("#ins-id-type-badge-" + index);
+    const selectButton = container.querySelector(
+      "#ins-id-select-button-" + index,
+    );
+
+    function updateIdInput(newId) {
+      if (!newId) {
+        idInput.value = "";
+        idInput.dataset[`id-${index}`] = "";
+        idInput.title = "";
+        idInput.style.color = "#dfdfdf";
+        if (typeBadge) typeBadge.classList.add("ins-hidden");
+      } else {
+        const bb = isAction
+          ? Blackboard.getCombinedActions()
+          : Blackboard.getCombinedVariables();
+        const bbData = bb.find((entry) => entry.id === newId);
+        if (bbData) {
+          idInput.value = bbData.id;
+          idInput.dataset[`id-${index}`] = bbData.id;
+          idInput.title = bbData.id;
+          idInput.style.color = "#dfdfdf";
+          if (!isAction) {
+            typeBadge.textContent = bbData.type;
+            typeBadge.classList.remove("ins-hidden", "is-missing");
+          }
+        } else {
+          idInput.value = `⚠️ MISSING: ${newId}`;
+          idInput.dataset[`id-${index}`] = newId;
+          idInput.title = `Missing Reference: ${newId}`;
+          idInput.style.color = "#ff4d4d";
+          if (!isAction) {
+            typeBadge.textContent = "MISSING";
+            typeBadge.classList.remove("ins-hidden");
+            typeBadge.classList.add("is-missing");
+          }
+        }
+      }
+    }
+
+    updateIdInput(nodeInfoData[idDataKey]);
+
+    ////
+
+    selectButton.addEventListener("click", () => {
+      Blackboard.open(
+        isAction
+          ? Blackboard.Mode.SELECT_ACTION
+          : Blackboard.Mode.SELECT_VARIABLE,
+        undefined,
+        (bbData) => {
+          if (bbData && bbData.id) {
+            const newId = bbData.id || "";
+            updateIdInput(newId);
+            const updatedData = { ...nodeInfo.data };
+            updatedData[idDataKey] = newId;
+            this._insUpdatenodeInfo(nodeInfo, updatedData);
+            // brute force, rebuild all
+            this._insAddAll(container, nodeElement, nodeInfo);
+          }
+        },
+      );
+    });
+  }
+
+  // CONDITION ///////////////////////////////////////////////////////////////
+
+  _insAddCondition(index, container, nodeElement, nodeInfo) {
+    // TOOD: show only equals option for not numbers?
+    const html = `
+    <label for="${"ins-condition-select-" + index}" class="inspector-label"
+      >Condition</label
+    >
+    <select id="${"ins-condition-select-" + index}" class="inspector-select">
+      <option value="equal">equals (=)</option>
+      <option value="greater">greater than (&gt;)</option>
+      <option value="greaterOrEqual">greater or equal (&gt;=)</option>
+      <option value="less">less than (&lt;)</option>
+      <option value="lessOrEqual">less or equal (&lt;=)</option>
+    </select>
+    `;
+    container.insertAdjacentHTML("beforeend", html);
+    ////
+
+    const idInput = container.querySelector("#ins-id-input-" + index);
+    const conditionSelect = container.querySelector(
+      "#ins-condition-select-" + index,
+    );
+
+    const datasetId = idInput.dataset[`id-${index}`];
+    const blackboardVariables = Blackboard.getCombinedVariables();
+    const bbData = blackboardVariables.find((v) => v.id === datasetId);
+    const bbDataType = bbData ? bbData.type : "text";
+
+    const nodeVars = nodeInfo.data || {};
+    conditionSelect.value = nodeVars["condition_" + index] || "equal";
+
+    const isNumber = bbDataType === "number";
+    if (!isNumber && conditionSelect.value !== "equal") {
+      conditionSelect.value = "equal";
+      Array.from(conditionSelect.options).forEach((option) => {
+        if (option.value !== "equal") option.disabled = !isNumber;
+      });
+      const updatedData = { ...nodeInfo.data };
+      updatedData["condition_" + index] = conditionSelect.value;
+      //
+      this._insUpdatenodeInfo(nodeInfo, updatedData);
+    }
+
+    ////
+
+    conditionSelect.addEventListener("change", () => {
+      const updatedData = { ...nodeInfo.data };
+      updatedData["condition_" + index] = conditionSelect.value;
+      //
+      this._insUpdatenodeInfo(nodeInfo, updatedData);
+    });
+  }
+
+  // VALUE ///////////////////////////////////////////////////////////////////
+
+  _insAddValue(index, container, nodeElement, nodeInfo) {
+    const nodeInfoData = nodeInfo.data || {};
+    const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
+    const valueDataKey = isAction ? "params_" + index : "var_val_" + index;
+
+    ////
+    const html = `
+    <label
+      for=${"ins-value-input-" + index}"
+      class="inspector-label"
+      >${isAction ? "Parameters" : "Value"}</label
+    >
+    <!-- text input type -->
+    <input
+      type="text"
+      id="${"ins-value-input-" + index}"
+      class="inspector-input"
+      placeholder="${isAction ? "Add parameters here..." : "Add value here..."}"
+    />
+    <!-- checkbox input type -->
+    <div
+      id="${"ins-value-checkbox-wrapper-" + index}"
+      class="inspector-checkbox-row ins-hidden"
+    >
+      <input
+        type="checkbox"
+        id="${"ins-value-checkbox-" + index}"
+        class="inspector-checkbox"
+      />
+      <label
+        for="${"ins-value-checkbox-" + index}"
+        id="${"ins-value-checkbox-label-" + index}"
+        class="inspector-checkbox-label"
+      ></label>
+    </div>
+    <small class="inspector-help-text"
+      >${isAction ? "List of comma-separated parameters." : "Value must match the variable type (number, text, boolean)."}</small
+    >
+    `;
+    container.insertAdjacentHTML("beforeend", html);
+
+    ////
+    const idInput = container.querySelector("#ins-id-input-" + index);
+    const valueInput = container.querySelector("#ins-value-input-" + index);
+    const valueCheckboxWrapper = container.querySelector(
+      "#ins-value-checkbox-wrapper-" + index,
+    );
+    const valueCheckbox = container.querySelector(
+      "#ins-value-checkbox-" + index,
+    );
+    const valueCheckboxLabel = container.querySelector(
+      "#ins-value-checkbox-label-" + index,
+    );
+
+    const datasetId = idInput.dataset[`id-${index}`];
+    const bb = isAction
+      ? Blackboard.getCombinedActions()
+      : Blackboard.getCombinedVariables();
+    const bbData = bb.find((entry) => entry.id === datasetId);
+    const bbDataType = bbData ? (isAction ? "text" : bbData.type) : "text";
+
+    const updateValueElements = (newValue) => {
+      if (bbDataType === "bool") {
+        if (valueInput) valueInput.classList.add("ins-hidden");
+        if (valueCheckboxWrapper)
+          valueCheckboxWrapper.classList.remove("ins-hidden");
+        if (newValue !== null && valueCheckbox) {
+          valueCheckbox.checked = newValue === true || newValue === "true";
+        }
+        if (valueCheckbox.checked) {
+          valueCheckboxLabel.textContent = "TRUE";
+        } else {
+          valueCheckboxLabel.textContent = "FALSE";
+        }
+
+        const updatedData = { ...nodeInfo.data };
+        if (
+          updatedData[valueDataKey] !== true &&
+          updatedData[valueDataKey] !== false
+        ) {
+          // if saved value is not true or false, fix it and save it
+          updatedData[valueDataKey] = valueCheckbox.checked;
+          this._insUpdatenodeInfo(nodeInfo, updatedData);
+        }
+      } else {
+        if (valueCheckboxWrapper)
+          valueCheckboxWrapper.classList.add("ins-hidden");
+        if (valueInput) valueInput.classList.remove("ins-hidden");
+        if (newValue !== null && valueInput) {
+          valueInput.value = newValue;
+        }
+
+        if (valueInput) {
+          const trimmed = valueInput.value.trim();
+          const isNumberValid =
+            /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
+          if (bbDataType === "number" && !isNumberValid && trimmed !== "") {
+            valueInput.style.borderColor = "#dc3545";
+          } else {
+            valueInput.style.borderColor = "";
+          }
+        }
+      }
+    };
+
+    updateValueElements(nodeInfoData[valueDataKey]);
+
+    ////
+
+    valueInput.addEventListener("input", () => {
+      const updatedData = { ...nodeInfo.data };
+      updatedData[valueDataKey] = valueInput.value;
+      updateValueElements(valueInput.value);
+      //
+      this._insUpdatenodeInfo(nodeInfo, updatedData);
+    });
+
+    valueCheckbox.addEventListener("change", () => {
+      updateValueElements(valueCheckbox.checked);
+      const updatedData = { ...nodeInfo.data };
+      updatedData[valueDataKey] = valueCheckbox.checked;
+      //
+      this._insUpdatenodeInfo(nodeInfo, updatedData);
+    });
+  }
+}

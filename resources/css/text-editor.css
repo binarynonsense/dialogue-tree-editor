@@ -1,0 +1,135 @@
+.te-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgb(30, 30, 30);
+  z-index: 50;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #e0e0e0;
+}
+
+.te-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.te-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #444;
+  padding-bottom: 15px;
+  width: 100%;
+}
+
+.te-header h2 {
+  margin: 0;
+  font-weight: 500;
+  color: #fff;
+}
+
+.te-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 20px 0;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.te-editor-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 800px;
+  flex: 1;
+  border: 1px solid #444;
+  /* border-radius: 4px; */
+  transition: border-color 0.2s;
+}
+
+.te-editor-container:focus-within {
+  border-color: #388bfd;
+}
+
+.te-toolbar {
+  display: flex;
+  gap: 6px;
+  background-color: #1e1e1e;
+  border-bottom: 1px solid #444;
+  padding: 6px;
+  /* border-radius: 4px 4px 0 0; */
+}
+
+.te-tool-btn {
+  background-color: #2d2d2d;
+  border: 1px solid #555;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  /* border-radius: 4px; */
+  transition: background-color 0.2s;
+}
+
+.te-tool-btn:hover {
+  background-color: #444;
+}
+
+.te-tool-btn:disabled {
+  opacity: 0.3;
+  /* cursor: not-allowed; */
+  pointer-events: none;
+}
+
+.te-tool-btn:disabled:hover {
+  background-color: #2d2d2d;
+}
+
+.te-divider {
+  width: 1px;
+  background-color: #444;
+  margin: 0 4px;
+}
+
+.te-select-color {
+  background-color: #2d2d2d;
+  border: 1px solid #555;
+  color: #fff;
+  padding: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  /* border-radius: 4px; */
+}
+
+.te-textarea {
+  width: 100%;
+  flex: 1;
+  background-color: #1e1e1e;
+  border: none;
+  color: #fff;
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 15px;
+  box-sizing: border-box;
+  resize: none;
+  /* border-radius: 0 0 4px 4px; */
+  outline: none;
+}
+
+.te-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}

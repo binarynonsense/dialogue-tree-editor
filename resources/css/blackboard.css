@@ -1,0 +1,502 @@
+.bb-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgb(30, 30, 30);
+  z-index: 50;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #e0e0e0;
+}
+
+.bb-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.bb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #444;
+  padding-bottom: 15px;
+}
+
+.bb-header h2 {
+  margin: 0;
+  font-weight: 500;
+  color: #fff;
+}
+
+.bb-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.bb-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.bb-toolbar .bb-actions {
+  margin: 0;
+}
+
+.bb-filter-container {
+  display: flex;
+  align-items: center;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  padding: 0 10px;
+  width: 250px;
+  box-sizing: border-box;
+}
+
+.bb-filter-container:focus-within {
+  border-color: #388bfd;
+}
+
+.bb-filter-input {
+  background: none;
+  border: none;
+  color: #e0e0e0;
+  padding: 8px 0;
+  width: 100%;
+  outline: none;
+  font-size: 14px;
+}
+
+.bb-search-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 20px;
+  color: #888;
+  margin-right: 8px;
+  user-select: none;
+  line-height: 1;
+  height: 100%;
+  transform: translateY(-1px);
+}
+
+.bb-search-icon:hover {
+  background-color: #555;
+}
+
+.bb-filter-container:focus-within .bb-search-icon {
+  color: #388bfd;
+}
+
+.bb-tabs {
+  display: flex;
+  border-bottom: 2px solid #333;
+  margin-bottom: 15px;
+}
+
+.bb-tab-btn {
+  background: none;
+  border: none;
+  color: #888;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+}
+
+.bb-tab-btn:hover {
+  color: #fff;
+}
+
+.bb-tab-btn.active {
+  color: #388bfd;
+  border-bottom-color: #388bfd;
+}
+
+.bb-tab-btn:disabled {
+  opacity: 0.5;
+  /* cursor: not-allowed; */
+  pointer-events: none;
+}
+.bb-tab-btn:disabled:hover {
+  color: #888;
+}
+
+.bb-btn {
+  padding: 10px 16px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+  background-color: #444;
+  color: white;
+}
+.bb-btn:hover {
+  background-color: #555;
+}
+
+/* .bb-btn-create {
+  background-color: #238636;
+  color: white;
+}
+
+.bb-btn-create:hover {
+  background-color: #2ea043;
+} */
+
+/* .bb-btn-apply {
+  background-color: #388bfd;
+  color: white;
+  margin-left: 8px;
+}
+
+.bb-btn-apply:hover {
+  background-color: #58a6ff;
+} */
+
+.bb-btn-apply:disabled {
+  opacity: 0.4;
+  /* cursor: not-allowed; */
+  pointer-events: none;
+}
+
+/* .bb-btn-apply:disabled:hover {
+  background-color: #21262d;
+} */
+
+.bb-btn-export {
+  /* background-color: #388bfd;
+  color: white; */
+  margin-left: 8px;
+}
+
+/* .bb-btn-export:hover {
+  background-color: #58a6ff;
+} */
+
+.bb-close-btn {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 32px;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.bb-close-btn:hover {
+  color: #999;
+}
+
+.bb-btn-used,
+.bb-btn-delete,
+.bb-btn-select-choice {
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-weight: bold;
+  color: white;
+  font-size: 14px;
+  line-height: 1;
+  height: 28px;
+  box-sizing: border-box;
+  transition: background-color 0.2s;
+  background-color: #444;
+}
+.bb-btn-used:hover,
+.bb-btn-delete:hover,
+.bb-btn-select-choice:hover {
+  background-color: #555;
+}
+
+/* .bb-btn-used {
+  background-color: #1f6feb;
+}
+
+.bb-btn-used:hover {
+  background-color: #388bfd;
+} */
+
+.bb-btn-delete {
+  background-color: #da3637;
+  margin-left: 4px;
+}
+
+.bb-btn-delete:hover {
+  background-color: #f85149;
+}
+
+.bb-btn-select-choice {
+  /* background-color: #238636; */
+  margin-left: 4px;
+}
+
+/* .bb-btn-select-choice:hover {
+  background-color: #2ea043;
+} */
+
+.bb-desc-toggle-btn {
+  background: none;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 16px;
+  margin-left: 6px;
+  transition: color 0.2s;
+  user-select: none;
+}
+
+.bb-desc-toggle-btn:hover,
+.bb-desc-toggle-btn.has-content {
+  color: #388bfd;
+}
+
+.bb-table {
+  width: 95%;
+  border-collapse: collapse;
+  text-align: left;
+  margin: auto;
+  border: 1px solid #333;
+  margin-top: 20px;
+}
+
+.bb-table th,
+.bb-table td {
+  padding: 12px;
+  border: 1px solid #333;
+}
+
+.bb-table th {
+  background-color: #252526;
+  color: #aaa;
+  font-weight: 600;
+}
+
+.bb-drawer-row {
+  background-color: #1a1a1a;
+}
+
+.bb-drawer-row.collapsed {
+  display: none;
+}
+
+.bb-id-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.bb-id-container {
+  display: flex;
+  align-items: center;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  padding: 0 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bb-id-container:focus-within {
+  border-color: #388bfd;
+}
+
+.bb-prefix {
+  color: #888;
+  font-family: monospace;
+  font-weight: bold;
+  user-select: none;
+  margin-right: 2px;
+}
+
+.bb-input-id-raw {
+  background: none;
+  border: none;
+  color: #4fc1ff;
+  font-family: monospace;
+  padding: 6px 0;
+  width: 100%;
+  outline: none;
+}
+
+.bb-filename-container {
+  display: flex;
+  align-items: center;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  border-left-width: 5px;
+  padding: 0 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bb-input-filename {
+  background: none;
+  border: none;
+  color: #a3a3a3;
+  font-family: monospace;
+  padding: 6px 0;
+  width: 100%;
+  outline: none;
+  /* pointer-events: none; */
+  /* :focus {
+    cursor: default;
+    outline: none;
+  } */
+}
+
+.bb-select-type {
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  color: #e0e0e0;
+  padding: 6px 10px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.bb-select-type:focus {
+  border-color: #388bfd;
+  outline: none;
+}
+
+.bb-desc-container {
+  padding: 10px 20px;
+}
+
+.bb-textarea-desc {
+  width: 100%;
+  height: 60px;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  color: #aaa;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.bb-textarea-desc:focus {
+  border-color: #388bfd;
+  color: #fff;
+  outline: none;
+}
+
+.bb-input-value {
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  color: #b5cea8;
+  font-family: monospace;
+  padding: 6px 10px;
+  width: 90%;
+}
+
+.bb-input-value:focus {
+  border-color: #388bfd;
+  outline: none;
+}
+
+.bb-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* Toolbar Extension for Filter Bar */
+.bb-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.bb-toolbar .bb-actions {
+  margin: 0;
+}
+
+.bb-filter-container {
+  display: flex;
+  align-items: center;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  padding: 0 10px;
+  width: 250px;
+}
+
+.bb-filter-container:focus-within {
+  border-color: #388bfd;
+}
+
+.bb-filter-input {
+  background: none;
+  border: none;
+  color: #e0e0e0;
+  padding: 8px 0;
+  width: 100%;
+  outline: none;
+  font-size: 14px;
+}
+
+.bb-desc-toggle-btn {
+  background: none;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 16px;
+  margin-left: 6px;
+  transition: color 0.2s;
+  user-select: none;
+}
+
+.bb-desc-toggle-btn:hover,
+.bb-desc-toggle-btn.has-content {
+  color: #388bfd;
+}
+
+.bb-drawer-row {
+  background-color: #1a1a1a;
+}
+
+.bb-drawer-row.collapsed {
+  display: none;
+}
+
+.bb-desc-container {
+  padding: 10px 20px;
+}
+
+.bb-textarea-desc {
+  width: 100%;
+  height: 60px;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  color: #aaa;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.bb-textarea-desc:focus {
+  border-color: #388bfd;
+  color: #fff;
+  outline: none;
+}

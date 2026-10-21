@@ -1,0 +1,872 @@
+/**
+ * @license
+ * Copyright 2026 Álvaro García
+ * www.binarynonsense.com
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+import { DialogueState } from "./constants.js";
+import * as NodeTypes from "./nodes/node-types.js";
+import * as Inspector from "./inspector.js";
+import * as Blackboard from "./blackboard.js";
+import * as Log from "./logger.js";
+
+let g_appState;
+
+export function clearView() {
+  resetSelectionState();
+  g_appState.editor.clear();
+}
+
+const markAsUnsavedIfNotImporting = () => {
+  if (g_appState.dialogue.state === DialogueState.IMPORTING) {
+    return;
+  }
+  g_appState.setDialogueState(DialogueState.UNSAVED);
+};
+
+function getZoomValue() {
+  return g_appState.editor.zoom;
+}
+
+function setZoomValue(value) {
+  const editor = g_appState.editor;
+  editor.zoom_last_value = editor.zoom;
+  editor.zoom = value;
+  editor.zoom_refresh();
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// SETUP /////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+export function init(appState) {
+  g_appState = appState;
+
+  const container = document.getElementById("drawflow-container");
+  g_appState.editor = new Drawflow(container);
+  g_appState.editor.zoom_max = 1.5;
+  g_appState.editor.zoom_min = 0.5;
+  g_appState.editor.zoom_value = 0.1;
+  g_appState.editor.draggable_inputs = false;
+  g_appState.editor.useuuid = true;
+  g_appState.editor.start();
+  setZoomValue(0.7);
+
+  initCustomSelectionHandling();
+  initEvents();
+
+  document.getElementById("drawflow-container").addEventListener(
+    "wheel",
+    function (e) {
+      e.preventDefault();
+
+      if (e.deltaY < 0) {
+        g_appState.editor.zoom_in();
+      } else {
+        g_appState.editor.zoom_out();
+      }
+    },
+    { passive: false },
+  );
+}
+
+function initEvents() {
+  // g_appState.editor.on("import", () => {
+  //   setTimeout(() => {
+  //     if (g_appState.getDialogueState() === DialogueState.IMPORTING)
+  //       g_appState.setDialogueState(DialogueState.SAVED);
+  //   }, 0);
+  // });
+
+  g_appState.editor.on("connectionCreated", async function (connection) {
+    const { output_id, input_id, output_class, input_class } = connection;
+    const sourceNodeInfo = g_appState.editor.getNodeFromId(output_id);
+    const targetNodeInfo = g_appState.editor.getNodeFromId(input_id);
+
+    let errorMessage = NodeTypes.getType(
+      sourceNodeInfo.name,
+    ).nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo);
+
+    if (errorMessage) {
+      await Neutralino.os.showMessageBox(`Alert`, errorMessage);
+      g_appState.editor.removeSingleConnection(
+        output_id,
+        input_id,
+        output_class,
+        input_class,
+      );
+      return;
+    }
+
+    errorMessage = NodeTypes.getType(
+      targetNodeInfo.name,
+    ).nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo);
+
+    if (errorMessage) {
+      await Neutralino.os.showMessageBox(`Alert`, errorMessage);
+      g_appState.editor.removeSingleConnection(
+        output_id,
+        input_id,
+        output_class,
+        input_class,
+      );
+      return;
+    }
+
+    // it is valid
+
+    NodeTypes.getType(sourceNodeInfo.name).nvOnConnectionCreated(
+      connection,
+      sourceNodeInfo,
+      targetNodeInfo,
+    );
+
+    NodeTypes.getType(targetNodeInfo.name).nvOnConnectionCreated(
+      connection,
+      sourceNodeInfo,
+      targetNodeInfo,
+    );
+
+    markAsUnsavedIfNotImporting();
+  });
+
+  g_appState.editor.on("connectionRemoved", function (connection) {
+    const { output_id, input_id } = connection;
+    const sourceNodeInfo = g_appState.editor.getNodeFromId(output_id);
+    const targetNodeInfo = g_appState.editor.getNodeFromId(input_id);
+    NodeTypes.getType(sourceNodeInfo.name).nvOnConnectionRemoved(
+      connection,
+      sourceNodeInfo,
+      targetNodeInfo,
+    );
+    NodeTypes.getType(targetNodeInfo.name).nvOnConnectionRemoved(
+      connection,
+      sourceNodeInfo,
+      targetNodeInfo,
+    );
+    markAsUnsavedIfNotImporting();
+  });
+
+  g_appState.editor.on("nodeCreated", function (id) {
+    updateNodeHtml(id); // calls markAsUnsavedIfNotImporting();
+  });
+
+  g_appState.editor.on("nodeRemoved", function (id) {
+    markAsUnsavedIfNotImporting();
+  });
+
+  g_appState.editor.on("nodeInfoChanged", function (id) {
+    // custom event?
+    // NOTE: this isn't called when using updateNodeDataFromId, so
+    // after using updateNodeDataFromId a call to
+    // g_appState.editor.dispatch("nodeInfoChanged", nodeId);
+    // is needed
+    updateNodeHtml(id); // calls markAsUnsavedIfNotImporting();
+  });
+
+  // g_appState.editor.on("nodeMoved", function (id) {
+  //   Log.debug("Node moved: " + id);
+  // });
+
+  g_appState.editor.on("import", function () {
+    updateAllNodesHtml();
+  });
+
+  let drawflowElement = document.getElementById("drawflow-container");
+  let oldWidth = drawflowElement.offsetWidth;
+  let oldHeight = drawflowElement.offsetHeight;
+  window.addEventListener("resize", () => {
+    // Doesn't keep things centered as I wanted but didn't manage to do
+    // it right amd doesn't feel bad, so is good enough for now
+    // TODO: try to make right
+
+    const editor = g_appState.editor;
+    if (!editor) return;
+
+    const newWidth = drawflowElement.offsetWidth;
+    const newHeight = drawflowElement.offsetHeight;
+    const deltaX = (newWidth - oldWidth) / 2;
+    const deltaY = (newHeight - oldHeight) / 2;
+    oldWidth = newWidth;
+    oldHeight = newHeight;
+    const activeZoom = editor.zoom;
+
+    editor.canvas_x += deltaX;
+    editor.canvas_y += deltaY;
+    editor.pos_x += deltaX;
+    editor.pos_y += deltaY;
+
+    editor.precanvas.style.transform = `translate(${editor.canvas_x}px, ${editor.canvas_y}px) scale(${activeZoom})`;
+  });
+}
+
+function initCustomSelectionHandling() {
+  // NOTE: drawflow doesn't allow multi-node selections or selecting "drawing" a rectangle
+  // so this code is a custom implementation
+
+  const drawflowContainer = g_appState.editor.container;
+
+  if (!document.getElementById("drawflow-selection-style")) {
+    const style = document.createElement("style");
+    style.id = "drawflow-selection-style";
+    style.innerHTML = `
+      .drawflow-selection-box {
+        position: absolute;
+        border: 1px dashed #007bff;
+        background: rgba(0, 123, 255, 0.15);
+        pointer-events: none;
+        z-index: 100;
+        display: none;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  g_appState.selection.boxElement = document.createElement("div");
+  g_appState.selection.boxElement.className = "drawflow-selection-box";
+  drawflowContainer.appendChild(g_appState.selection.boxElement);
+
+  ["pointerdown", "mousedown"].forEach((eventName) => {
+    window.addEventListener(
+      eventName,
+      (e) => {
+        const target = e.target;
+        const isLeftClick = e.button === 0;
+        const isCanvasBackground =
+          target &&
+          (target.classList.contains("drawflow") ||
+            target.classList.contains("parent-drawflow") ||
+            target.classList.contains("drawflow-wrapper"));
+
+        if (isLeftClick && isCanvasBackground) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+
+          if (e.shiftKey) return;
+
+          canvasBackgroundClicked();
+
+          if (g_appState.editor.connection_selected) {
+            g_appState.editor.connection_selected.classList.remove("selected");
+            g_appState.editor.connection_selected = null;
+          } // so connections are also deselected
+
+          g_appState.selection.isSelecting = true;
+
+          const rect = drawflowContainer.getBoundingClientRect();
+          g_appState.selection.startX = e.clientX - rect.left;
+          g_appState.selection.startY = e.clientY - rect.top;
+
+          g_appState.selection.boxElement.style.left = `${g_appState.selection.startX}px`;
+          g_appState.selection.boxElement.style.top = `${g_appState.selection.startY}px`;
+          g_appState.selection.boxElement.style.width = "0px";
+          g_appState.selection.boxElement.style.height = "0px";
+          g_appState.selection.boxElement.style.display = "block";
+        }
+      },
+      true,
+    );
+  });
+
+  ["pointerdown", "mousedown"].forEach((eventName) => {
+    window.addEventListener(
+      eventName,
+      (e) => {
+        const editor = g_appState.editor;
+        if (
+          e.target.closest(".connection") ||
+          e.target.tagName === "path" ||
+          e.target.tagName === "svg"
+        ) {
+          if (editor && editor.drawflow) {
+            const moduleName = editor.module;
+            const nodes = editor.drawflow.drawflow[moduleName].data;
+            Object.keys(nodes).forEach((nodeId) => {
+              const el = document.getElementById(`node-${nodeId}`);
+              if (el) unselectNodeElement(el);
+            });
+          }
+          g_appState.selection.lastPositions = {};
+          return;
+        }
+
+        if (
+          e.target.closest(".input") ||
+          e.target.closest(".output") ||
+          e.target.closest(".connection") ||
+          e.target.tagName === "INPUT" ||
+          e.target.tagName === "TEXTAREA" ||
+          e.target.tagName === "SELECT"
+        ) {
+          return;
+        }
+
+        const nodeElement = e.target.closest(".drawflow-node");
+        if (!nodeElement) return;
+
+        e.stopImmediatePropagation();
+        e.preventDefault();
+
+        const activeId = nodeElement.id.replace("node-", "");
+        const moduleName = editor.module;
+        const nodes = editor.drawflow.drawflow[moduleName].data;
+
+        if (e.shiftKey) {
+          if (isNodeElementSelected(nodeElement)) {
+            unselectNodeElement(nodeElement);
+            g_appState.selection.isDraggingNodes = false;
+            g_appState.selection.draggedNodeId = null;
+          } else {
+            selectNodeElement(nodeElement);
+            g_appState.selection.isDraggingNodes = true;
+            g_appState.selection.draggedNodeId = activeId;
+          }
+        } else {
+          if (!isNodeElementSelected(nodeElement)) {
+            Object.keys(nodes).forEach((nodeId) => {
+              const el = document.getElementById(`node-${nodeId}`);
+              if (el) unselectNodeElement(el);
+            });
+          }
+          selectNodeElement(nodeElement);
+          g_appState.selection.isDraggingNodes = true;
+          g_appState.selection.draggedNodeId = activeId;
+        }
+
+        g_appState.selection.dragStartX = e.clientX;
+        g_appState.selection.dragStartY = e.clientY;
+
+        g_appState.selection.lastPositions = {};
+        Object.keys(nodes).forEach((nodeId) => {
+          const el = document.getElementById(`node-${nodeId}`);
+          if (el && isNodeElementSelected(el)) {
+            g_appState.selection.lastPositions[nodeId] = {
+              x: nodes[nodeId].pos_x,
+              y: nodes[nodeId].pos_y,
+            };
+          }
+        });
+      },
+      true,
+    );
+  });
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (g_appState.selection.isSelecting) {
+        const rect = drawflowContainer.getBoundingClientRect();
+        const currentX = e.clientX - rect.left;
+        const currentY = e.clientY - rect.top;
+
+        const boxX = Math.min(g_appState.selection.startX, currentX);
+        const boxY = Math.min(g_appState.selection.startY, currentY);
+        const boxWidth = Math.abs(g_appState.selection.startX - currentX);
+        const boxHeight = Math.abs(g_appState.selection.startY - currentY);
+
+        g_appState.selection.boxElement.style.left = `${boxX}px`;
+        g_appState.selection.boxElement.style.top = `${boxY}px`;
+        g_appState.selection.boxElement.style.width = `${boxWidth}px`;
+        g_appState.selection.boxElement.style.height = `${boxHeight}px`;
+        return;
+      }
+
+      if (
+        g_appState.selection.isDraggingNodes &&
+        g_appState.selection.draggedNodeId &&
+        Object.keys(g_appState.selection.lastPositions).length > 0
+      ) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+
+        const editor = g_appState.editor;
+        const zoom = editor.zoom;
+        const moduleName = editor.module;
+        const nodes = editor.drawflow.drawflow[moduleName].data;
+
+        const deltaX = (e.clientX - g_appState.selection.dragStartX) / zoom;
+        const deltaY = (e.clientY - g_appState.selection.dragStartY) / zoom;
+
+        Object.keys(g_appState.selection.lastPositions).forEach((nodeId) => {
+          const newX = g_appState.selection.lastPositions[nodeId].x + deltaX;
+          const newY = g_appState.selection.lastPositions[nodeId].y + deltaY;
+
+          nodes[nodeId].pos_x = newX;
+          nodes[nodeId].pos_y = newY;
+
+          const nodeElement = document.getElementById(`node-${nodeId}`);
+          if (nodeElement) {
+            nodeElement.style.left = `${newX}px`;
+            nodeElement.style.top = `${newY}px`;
+          }
+
+          editor.updateConnectionNodes(`node-${nodeId}`);
+          g_appState.setDialogueState(DialogueState.UNSAVED);
+        });
+      }
+    },
+    true,
+  );
+
+  ["pointerup", "mouseup"].forEach((eventName) => {
+    window.addEventListener(eventName, (e) => {
+      const editor = g_appState.editor;
+      if (!editor || !editor.drawflow) return;
+
+      const moduleName = editor.module;
+      const nodes = editor.drawflow.drawflow[moduleName].data;
+
+      // selection
+      if (g_appState.selection.isSelecting) {
+        g_appState.selection.isSelecting = false;
+        const sBoxRect =
+          g_appState.selection.boxElement.getBoundingClientRect();
+        g_appState.selection.boxElement.style.display = "none";
+
+        const boxWidth = sBoxRect.right - sBoxRect.left;
+        const boxHeight = sBoxRect.bottom - sBoxRect.top;
+        const isJustAClick = boxWidth < 5 && boxHeight < 5;
+
+        Object.keys(nodes).forEach((nodeId) => {
+          const nodeElement = document.getElementById(`node-${nodeId}`);
+          if (!nodeElement) return;
+
+          if (isJustAClick) {
+            unselectNodeElement(nodeElement);
+          } else {
+            const nodeRect = nodeElement.getBoundingClientRect();
+            const isOverlapping =
+              nodeRect.left < sBoxRect.right &&
+              nodeRect.right > sBoxRect.left &&
+              nodeRect.top < sBoxRect.bottom &&
+              nodeRect.bottom > sBoxRect.top;
+
+            if (isOverlapping) {
+              selectNodeElement(nodeElement);
+            } else {
+              if (!e.shiftKey) unselectNodeElement(nodeElement);
+            }
+          }
+        });
+      }
+
+      g_appState.selection.isDraggingNodes = false;
+      g_appState.selection.draggedNodeId = null;
+    });
+  });
+
+  window.addEventListener("keydown", async (e) => {
+    if (e.key === "Delete" || e.key === "Backspace") {
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          activeEl.contentEditable === "true")
+      ) {
+        return;
+      }
+
+      if (activeEl && activeEl.tagName === "BUTTON") activeEl.blur();
+
+      const editor = g_appState.editor;
+      if (!editor || !editor.drawflow) return;
+
+      if (editor.connection_selected) {
+        editor.removeConnection();
+        g_appState.setDialogueState(DialogueState.UNSAVED);
+        return;
+      }
+
+      const moduleName = editor.module;
+      const nodes = editor.drawflow.drawflow[moduleName].data;
+
+      let triedToDeleteStart = false;
+      Object.keys(nodes).forEach((nodeId) => {
+        const nodeElement = document.getElementById(`node-${nodeId}`);
+        if (nodeElement && isNodeElementSelected(nodeElement)) {
+          if (nodes[nodeId].name !== "start") {
+            removeNode(nodeElement, nodeId);
+          } else {
+            triedToDeleteStart = true;
+          }
+        }
+      });
+      if (triedToDeleteStart) {
+        await Neutralino.os.showMessageBox(
+          `Info`,
+          `You are not allowed to delete the Start node of a dialogue.`,
+        );
+      }
+
+      g_appState.selection.lastPositions = {};
+    }
+  });
+
+  /////////////////////////////
+
+  // prevent panning behaving weirdly after hitting UI elements not on the node view area
+  // like the sidebar
+  ["pointermove", "mousemove"].forEach((eventName) => {
+    window.addEventListener(
+      eventName,
+      (e) => {
+        if (g_appState.editor && g_appState.editor.editor_selected) {
+          const isOverCanvas =
+            e.target.closest(".drawflow") ||
+            e.target.closest(".parent-drawflow");
+
+          if (!isOverCanvas) {
+            const editor = g_appState.editor;
+
+            editor.dragEnd(e);
+            editor.editor_selected = false;
+
+            editor.mouse_x = e.clientX;
+            editor.mouse_y = e.clientY;
+            editor.pos_x = e.clientX;
+            editor.pos_y = e.clientY;
+            editor.drag_x = editor.canvas_x;
+            editor.drag_y = editor.canvas_y;
+          }
+        }
+      },
+      true,
+    );
+  });
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// LOAD / SAVE DATA //////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+export async function loadDialogueTree(treeData) {
+  try {
+    clearView();
+    g_appState.setDialogueState(DialogueState.IMPORTING);
+    ////////////////
+    const nodes = treeData.drawflow.Home.data;
+    for (const nodeId in nodes) {
+      const node = nodes[nodeId];
+      const latestHTML = NodeTypes.getHtml(node.name, node);
+      if (latestHTML) {
+        node.html = latestHTML;
+        // TODO: example migration step, if a new version introduces a new variable, I need to ensure
+        // it has a safe default value, example idea:
+        // if (
+        //   node.name === "task_node" &&
+        //   node.data.new_var === undefined
+        // ) {
+        //   node.data.new_var = false;
+        // }
+      } else {
+        console.warn(`Unknown node type found in file: ${node.name}`);
+      }
+    }
+    ///////////////////
+    g_appState.editor.import(treeData);
+    Log.debug("[NodeView] Dialogue file loaded successfully.");
+    return true;
+  } catch (error) {
+    Log.error(`[NodeView] Failed to load dialogue file: ` + error);
+    return false;
+  }
+}
+
+export function getDialogueTreeData() {
+  const treeData = g_appState.editor.export();
+  if (treeData && treeData.drawflow) {
+    Object.values(treeData.drawflow).forEach((module) => {
+      if (module.data) {
+        Object.values(module.data).forEach((node) => {
+          node.html = "";
+        });
+      }
+    });
+  }
+  return treeData;
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// NODE HELPERS //////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+export function propagateIdChanges(changedIds) {
+  const drawflowData = g_appState.editor.drawflow.drawflow;
+  let totalPropagations = 0;
+
+  Object.keys(drawflowData).forEach((moduleName) => {
+    const nodes = drawflowData[moduleName].data;
+    Object.keys(nodes).forEach((nodeId) => {
+      const node = nodes[nodeId];
+      if (!node.data) return;
+      let nodeNeedsRefresh = false;
+      Object.keys(node.data).forEach((dataKey) => {
+        const currentValue = node.data[dataKey];
+        const match = changedIds.find((pair) => pair.oldId === currentValue);
+        if (match) {
+          node.data[dataKey] = match.newId;
+          nodeNeedsRefresh = true;
+          totalPropagations++;
+        }
+      });
+      if (nodeNeedsRefresh) {
+        g_appState.editor.updateConnectionNodes(`node-${nodeId}`);
+      }
+    });
+  });
+
+  if (totalPropagations > 0) {
+    Log.debug(
+      `[NodeView] Successfully propagated ${totalPropagations} changed node variables.`,
+    );
+  }
+  return totalPropagations;
+}
+
+export function updateAllNodesHtml(doUnsaveCheck = true) {
+  const activeModule = g_appState.editor.module;
+  const activeModuleData =
+    g_appState.editor.drawflow.drawflow[activeModule].data;
+  Object.keys(activeModuleData).forEach((nodeId) => {
+    updateNodeHtml(
+      nodeId,
+      doUnsaveCheck,
+      Blackboard.getCombinedVariablesMap(),
+      Blackboard.getCombinedActionsMap(),
+    );
+  });
+}
+
+export function updateNodeHtml(
+  nodeId,
+  doUnsaveCheck = true,
+  bbVariablesMap = undefined,
+  bbActionsMap = undefined,
+) {
+  if (doUnsaveCheck) markAsUnsavedIfNotImporting();
+
+  const editor = g_appState.editor;
+
+  requestAnimationFrame(() => {
+    const nodeInfo = editor.getNodeFromId(nodeId);
+    const nodeElement = document.getElementById(`node-${nodeId}`);
+
+    if (!nodeElement || !nodeInfo || !nodeInfo.data) return;
+
+    NodeTypes.updateNodeHtmlInNodeView(
+      nodeElement,
+      nodeInfo,
+      bbVariablesMap,
+      bbActionsMap,
+    );
+    return;
+  });
+}
+
+export function getNodesUsingId(variableId) {
+  const drawflowData = g_appState.editor.drawflow.drawflow;
+  let matches = [];
+  Object.keys(drawflowData).forEach((moduleName) => {
+    const nodes = drawflowData[moduleName].data;
+    Object.keys(nodes).forEach((nodeId) => {
+      const node = nodes[nodeId];
+      if (!node.data) return;
+      Object.keys(node.data).forEach((dataKey) => {
+        if (node.data[dataKey] === variableId) {
+          matches.push(node.data);
+        }
+      });
+    });
+  });
+  return matches;
+}
+
+function removeNode(nodeElement, nodeId) {
+  Inspector.nodeElementRemoved(nodeElement, nodeId);
+  g_appState.selection.selectedNodes.delete(nodeId);
+  g_appState.editor.removeNodeId(`node-${nodeId}`);
+  g_appState.setDialogueState(DialogueState.UNSAVED);
+}
+
+function canvasBackgroundClicked() {
+  resetSelectionState();
+  Inspector.canvasBackgroundClicked();
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// SELECTION /////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function isNodeElementSelected(nodeElement) {
+  return nodeElement.classList.contains("selected");
+}
+
+function selectNodeElement(nodeElement) {
+  nodeElement.classList.add("selected");
+  const id = nodeElement.id.replace("node-", "");
+  const nodeInfo = g_appState.editor.getNodeFromId(id);
+  g_appState.selection.selectedNodes.set(id, nodeElement);
+  Inspector.nodeElementSelected(nodeElement, nodeInfo);
+}
+
+function unselectNodeElement(nodeElement) {
+  try {
+    const hasSelectedClass = nodeElement.classList.contains("selected");
+    nodeElement.classList.remove("selected");
+    const id = nodeElement.id.replace("node-", "");
+    const wasInList = g_appState.selection.selectedNodes.has(id);
+    if (g_appState.selection.selectedNodes.has(id)) {
+      g_appState.selection.selectedNodes.delete(id);
+    } else if (hasSelectedClass) {
+      Log.warning(
+        `[NodeView] Unselected a node that wasn't in the selected list. ${id}`,
+      );
+    }
+    if (wasInList) Inspector.nodeElementUnselected(nodeElement);
+  } catch (error) {
+    Log.error(error);
+  }
+}
+
+function resetSelectionState() {
+  g_appState.selection.isSelecting = false;
+  g_appState.selection.isDraggingNodes = false;
+  g_appState.selection.draggedNodeId = null;
+  g_appState.selection.dragStartX = 0;
+  g_appState.selection.dragStartY = 0;
+  g_appState.selection.startX = 0;
+  g_appState.selection.startY = 0;
+  g_appState.selection.lastPositions = {};
+  g_appState.selection.selectedNodes = new Map();
+
+  // hide the rectangle
+  if (g_appState.selection.boxElement) {
+    g_appState.selection.boxElement.style.display = "none";
+    g_appState.selection.boxElement.style.width = "0px";
+    g_appState.selection.boxElement.style.height = "0px";
+  }
+
+  // remove selected class from all
+  const editor = g_appState.editor;
+  if (editor && editor.drawflow) {
+    const moduleName = editor.module;
+    const nodes = editor.drawflow.drawflow[moduleName]?.data || {};
+
+    Object.keys(nodes).forEach((nodeId) => {
+      const nodeElement = document.getElementById(`node-${nodeId}`);
+      if (nodeElement) {
+        unselectNodeElement(nodeElement);
+      }
+    });
+  }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// CENTER VIEW ///////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+export function centerViewOnNodes(useClosestNode = true) {
+  const editor = g_appState.editor;
+  if (!editor || !editor.drawflow) return;
+
+  const moduleName = editor.module;
+  const nodes = editor.drawflow.drawflow[moduleName].data;
+  const nodeIds = Object.keys(nodes);
+  if (nodeIds.length === 0) return;
+
+  let minX = Infinity,
+    maxX = -Infinity;
+  let minY = Infinity,
+    maxY = -Infinity;
+  nodeIds.forEach((nodeId) => {
+    const node = nodes[nodeId];
+    if (node.pos_x < minX) minX = node.pos_x;
+    if (node.pos_x > maxX) maxX = node.pos_x;
+    if (node.pos_y < minY) minY = node.pos_y;
+    if (node.pos_y > maxY) maxY = node.pos_y;
+  });
+  const groupCenterX = (minX + maxX) / 2;
+  const groupCenterY = (minY + maxY) / 2;
+
+  let targetX = groupCenterX;
+  let targetY = groupCenterY;
+  if (useClosestNode) {
+    let closestNodeId = null;
+    let shortestDistance = Infinity;
+    nodeIds.forEach((nodeId) => {
+      const node = nodes[nodeId];
+      const nodeElement = document.getElementById(`node-${nodeId}`);
+      const nodeWidth = nodeElement ? nodeElement.offsetWidth : 0;
+      const nodeHeight = nodeElement ? nodeElement.offsetHeight : 0;
+      const nodeCenterX = node.pos_x + nodeWidth / 2;
+      const nodeCenterY = node.pos_y + nodeHeight / 2;
+      const dx = nodeCenterX - groupCenterX;
+      const dy = nodeCenterY - groupCenterY;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared < shortestDistance) {
+        closestNodeId = nodeId;
+        shortestDistance = distanceSquared;
+        targetX = nodeCenterX;
+        targetY = nodeCenterY;
+      }
+    });
+    if (closestNodeId) {
+      Log.debug(`[NodeView] Centering view on node with ID: ${closestNodeId}`);
+    }
+  } else {
+    Log.debug(
+      `[NodeView] Centering view on center: (${groupCenterX}, ${groupCenterY})`,
+    );
+  }
+
+  const container = editor.container;
+  const viewCenterX = container.clientWidth / 2;
+  const viewCenterY = container.clientHeight / 2;
+  const basePanX = viewCenterX - targetX;
+  const basePanY = viewCenterY - targetY;
+  const activeZoom = editor.zoom;
+
+  editor.canvas_x = basePanX;
+  editor.canvas_y = basePanY;
+  editor.pos_x = basePanX;
+  editor.pos_y = basePanY;
+  editor.zoom = 1;
+
+  editor.precanvas.style.transform = `translate(${basePanX}px, ${basePanY}px) scale(1)`;
+  editor.zoom = activeZoom;
+  editor.zoom_last_value = 1;
+  editor.zoom_refresh();
+}
+
+// TODO: use some day? maybe from inspector or a custom context menu?
+function centerViewOnNode(nodeId) {
+  const node = editor.getNodeFromId(nodeId);
+  if (!node) {
+    console.error(`Node with ID ${nodeId} not found.`);
+    return;
+  }
+  const nodeElement = document.getElementById(`node-${nodeId}`);
+  const nodeWidth = nodeElement ? nodeElement.offsetWidth : 0;
+  const nodeHeight = nodeElement ? nodeElement.offsetHeight : 0;
+  const targetX = node.pos_x + nodeWidth / 2;
+  const targetY = node.pos_y + nodeHeight / 2;
+  const container = editor.container;
+  const viewCenterX = container.clientWidth / 2;
+  const viewCenterY = container.clientHeight / 2;
+  const basePanX = viewCenterX - targetX;
+  const basePanY = viewCenterY - targetY;
+  const activeZoom = editor.zoom;
+
+  editor.canvas_x = basePanX;
+  editor.canvas_y = basePanY;
+  editor.pos_x = basePanX;
+  editor.pos_y = basePanY;
+  editor.zoom = 1;
+
+  editor.precanvas.style.transform = `translate(${basePanX}px, ${basePanY}px) scale(1)`;
+  editor.zoom = activeZoom;
+  editor.zoom_last_value = 1;
+  editor.zoom_refresh();
+}

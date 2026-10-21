@@ -1,0 +1,851 @@
+/**
+ * @license
+ * Copyright 2026 Álvaro García
+ * www.binarynonsense.com
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+import * as AppUtils from "./js/app-utils.js";
+import * as Workspace from "./js/workspace.js";
+import * as Modals from "./js/modals.js";
+import * as Path from "./js/path-utils.js";
+import * as Menu from "./js/menu.js";
+import * as NodeView from "./js/node-view.js";
+import * as Inspector from "./js/inspector.js";
+import * as Blackboard from "./js/blackboard.js";
+import * as DialogueList from "./js/dialogue-list.js";
+import * as NodeTypes from "./js/nodes/node-types.js";
+import { DialogueState, Extension } from "./js/constants.js";
+import * as Log from "./js/logger.js";
+
+const g_appName = "Dialogue Tree Editor";
+
+/*
+TODO:
+
+- switch node?
+  - challenges / plan: 
+    - node: 
+      - dynamic num of outputs
+      - just show var id, and add the number corresponding to that output
+      connector as a title, similar to check var
+      - have a default node for those that not fit
+    - inspector: control the num of values (same as outputs)
+      create and delete functionality, easier: just a num input
+
+- node classes: add this._numInputs this._numOutputs? 
+problem: future dynamic ones like a switch?
+
+- use fontawesome for icons?
+
+- execute action node: add inspector params in separated inputs, 
+they will still be saved together in the node one params_ key separated by 
+commas, so it's compatible with the current simple version, but can make the 
+inspector more usable, add variable id checks so it doesn't rely on the user
+typing names right...
+
+- blackboard:
+  - if app closes while on it it does immediately even if there are changes, no
+  prompt
+
+- make all node classes static?
+
+- use in game (partitally started)
+  - implement bridge code in unity
+  - implement interactive dialogue code and UI in unity
+  - make test dialogues in unity
+
+- workspace
+  - on dialogue and project file load, check all keys and add defaults 
+  if needed (auto-save those changes?)
+
+- save last zoom used
+- undo / redo !!!!!!!!!!!!!
+
+- dialogue list:
+  - rename button
+  - duplicate button
+
+- create dialogue:
+  - add select "Starting Content"
+    - Start node only
+    - Example dialogue
+    - ...
+    - duplicate existing dialogue? (add select button to open blackboard?)
+    this would need to have modal layers and the create one be below the 
+    blackboard
+
+-modals:
+  - use custom info modal instead of Neutralino.os.showMessageBox
+
+- notifications:
+  - use same lib as ACBR?
+  - notify export success?
+
+- add lastExportPaths map to app config, to load the last one for a project as
+ default
+
+- robustness / error protection and recovery:
+  - load dialogue:
+    - if no nodes, add start
+    - if no start node, add it
+
+MAYBE:
+
+- improve menu actions "center" and "center on closest node"
+  - not really centering correctly, maybe not taking into account widths, I don't 
+  remember what I did, need to check the code
+
+- copy/paste nodes
+
+- change background if no dialogue is loaded?
+- custom context menu?
+*/
+
+//////////////////////////////////////////////////////////////////////////////
+// SETUP /////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+const g_appState = {
+  globalConfig: null,
+  async saveGlobalConfig() {
+    this.globalConfig.lastProjectPath = this.project.folderPath;
+    await AppUtils.saveGlobalConfig(this.globalConfig);
+  },
+  //////////////////////////
+  project: {
+    folderPath: null,
+    data: null,
+    dialoguesList: [],
+  },
+  async saveProjectData(updateBlackboard = false) {
+    if (this.project.folderPath && this.project.data) {
+      if (updateBlackboard) {
+        this.project.data.blackboard.variables =
+          Blackboard.getProjectVariables();
+        this.project.data.blackboard.actions = Blackboard.getProjectActions();
+      }
+      await Workspace.saveDataInProjectFile(
+        this.project.folderPath,
+        this.project.data,
+      );
+    }
+  },
+  setActiveProject(folderPath, data = null) {
+    this.project.folderPath = folderPath;
+    this.project.data = data;
+    this.globalConfig.lastProjectPath = folderPath;
+    if (data) {
+      Blackboard.setProjectVariables(this.project.data.blackboard.variables);
+      Blackboard.setProjectActions(this.project.data.blackboard.actions);
+    } else {
+      Blackboard.setProjectVariables(null);
+      Blackboard.setProjectActions(null);
+    }
+  },
+  //////////////////////////
+  dialogue: {
+    id: null,
+    state: DialogueState.INVALID,
+    data: null,
+  },
+  async saveDialogueData() {
+    this.dialogue.data.blackboard.variables = Blackboard.getDialogueVariables();
+    this.dialogue.data.blackboard.actions = Blackboard.getDialogueActions();
+    const result = await Workspace.saveDataInDialogueFile(
+      this.project.folderPath,
+      this.dialogue.id,
+      this.dialogue.data,
+    );
+    this.setDialogueState(DialogueState.SAVED);
+    if (result) {
+      Log.debug(`[Main] Dialogue data saved: ${this.dialogue.id}`);
+    }
+    return true;
+  },
+  setDialogueState(newState) {
+    const currentState = this.dialogue.state;
+    this.dialogue.state = newState;
+    if (currentState !== newState) {
+      updateUI();
+      Log.debug(`[Main] Dialogue state changed to: ${newState}`);
+    }
+  },
+  getDialogueState() {
+    return this.dialogue.state;
+  },
+  async setActiveDialogue(dialogueId, data = null) {
+    this.project.data.activeDialogueId = dialogueId;
+    this.dialogue.id = dialogueId;
+    this.dialogue.data = data;
+    await this.saveProjectData();
+    //
+    if (!dialogueId) {
+      this.setDialogueState(DialogueState.INVALID); // calls updateUI();
+      document
+        .querySelector("#sidebar-node-buttons")
+        .classList.add("display-none");
+    } else {
+      updateUI();
+    }
+    await rebuildDialoguesList();
+    if (this.dialogue.data) {
+      Blackboard.setDialogueVariables(
+        this.dialogue.data.blackboard.variables ?? [],
+      );
+      Blackboard.setDialogueActions(
+        this.dialogue.data.blackboard.actions ?? [],
+      );
+    } else {
+      Blackboard.setDialogueVariables([]);
+      Blackboard.setDialogueActions([]);
+    }
+
+    Log.debug(`[Main] Active dialogue changed to: ${dialogueId}`);
+  },
+  //////////////////////////
+  editor: null,
+  //////////////////////////
+  selection: {
+    isSelecting: false,
+    startX: 0,
+    startY: 0,
+    isDraggingNodes: false,
+    draggedNodeId: null,
+    dragStartX: 0,
+    dragStartY: 0,
+    lastPositions: {},
+    boxElement: null,
+    selectedNodes: new Map(),
+  },
+};
+
+document.addEventListener("DOMContentLoaded", async () => {
+  init();
+});
+
+async function init() {
+  Log.init(true); // TODO: command args for debug mode
+  initNeutralino();
+
+  Blackboard.init(g_appState, updateUI);
+  Menu.setMenu(Menu.Type.Base, g_appState);
+  NodeView.init(g_appState);
+  NodeTypes.init(g_appState);
+
+  ///////////////////
+
+  g_appState.globalConfig = await AppUtils.loadGlobalConfig();
+  if (
+    g_appState.globalConfig.lastProjectPath &&
+    !(await Path.exists(g_appState.globalConfig.lastProjectPath))
+  ) {
+    Log.debug(
+      "[Main] The last project's path in the config doesn't exist: " +
+        g_appState.globalConfig.lastProjectPath,
+    );
+    g_appState.setActiveProject(null);
+  }
+
+  ///////////////////
+
+  document.documentElement.style.setProperty("--sidebar-left-width", "220px");
+  document.documentElement.style.setProperty("--sidebar-right-width", "300px");
+
+  const exportButton = document.querySelector("#btn-export-project");
+  exportButton.addEventListener("click", () => {
+    exportProject();
+  });
+
+  const saveDialogueButton = document.querySelector("#btn-save-dialogue");
+  saveDialogueButton.addEventListener("click", () => {
+    saveCurrentDialogue();
+  });
+
+  const selectDialogueButton = document.querySelector("#btn-load-dialogue");
+  selectDialogueButton.addEventListener("click", () => {
+    selectDialogue();
+  });
+
+  window.addEventListener("keydown", async (e) => {
+    if (e.ctrlKey) {
+      switch (e.key.toLowerCase()) {
+        case "s":
+          e.preventDefault();
+          await saveCurrentDialogue();
+          break;
+      }
+    }
+  });
+
+  // block the visual context menu, even for devtools actions, as it messes up
+  // the panning in the node view
+  window.addEventListener(
+    "contextmenu",
+    (e) => {
+      e.preventDefault();
+    },
+    true,
+  );
+
+  ///
+
+  Inspector.init(g_appState, updateUI);
+  // initDialoguesSelect();
+
+  updateUI();
+
+  await showSelectProjectModal(g_appState.globalConfig.lastProjectPath, false);
+
+  updateUI();
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// UI ////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+async function updateTitle() {
+  let title = g_appName;
+  if (g_appState.project.folderPath && g_appState.project.data) {
+    title = (g_appState.project.data.name ?? "Unnamed Project") + " - " + title;
+    if (g_appState.dialogue.id) {
+      let dialogueName = `${g_appState.dialogue.id}.${Extension.TOOL_DIALOGUE} (${g_appState.dialogue.data.name})`;
+      if (g_appState.dialogue.state === DialogueState.UNSAVED) {
+        dialogueName = "*" + dialogueName;
+      }
+      title = dialogueName + " - " + title;
+    }
+  }
+  await Neutralino.window.setTitle(title);
+}
+
+function updateUI() {
+  updateTitle();
+  Menu.updateMenu();
+  document.querySelector("#dialogue-name").textContent =
+    g_appState.dialogue?.data?.name ?? "";
+  ////
+  const sidebarLeft = document.querySelector("#sidebar-left");
+  const sidebarRight = document.querySelector("#sidebar-right");
+  if (g_appState.project.folderPath) {
+    sidebarLeft.classList.remove("display-none");
+    sidebarRight.classList.remove("display-none");
+  } else {
+    sidebarLeft.classList.add("display-none");
+    sidebarRight.classList.add("display-none");
+  }
+  const saveDialogueButton = document.querySelector("#btn-save-dialogue");
+  if (g_appState.dialogue.state === DialogueState.UNSAVED) {
+    saveDialogueButton.disabled = false;
+  } else {
+    saveDialogueButton.disabled = true;
+  }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// PROJECTS //////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+async function showSelectProjectModal(startingFolder, canCancel) {
+  await Modals.showSelectProjectModal(
+    startingFolder,
+    Workspace.getDataInProjectFile, // function pointer
+    async (result) => {
+      const data = await Workspace.getOrCreateProjectData(
+        result.folderPath,
+        result.projectName,
+      );
+      g_appState.setActiveProject(result.folderPath, data);
+      NodeView.clearView();
+      if (await loadDialogue(g_appState.project.data.activeDialogueId)) {
+      } else {
+        g_appState.setActiveDialogue(null);
+      }
+      //
+      await rebuildDialoguesList();
+      updateUI();
+    },
+    canCancel,
+  );
+}
+
+async function deleteCurrentProject() {
+  if (!g_appState.project.data) return;
+  let choice = await Neutralino.os.showMessageBox(
+    `Delete Project`,
+    `
+Are you sure you want to delete the project folder and all its contents? 
+
+Project Name:
+${g_appState.project.data.name}
+
+Project Folder:
+${g_appState.project.folderPath}`,
+    "YES_NO",
+  );
+  if (choice === "YES") {
+    await Workspace.deleteProjectFolder(g_appState.project.folderPath);
+    NodeView.clearView();
+    await showSelectProjectModal(undefined, false);
+  }
+}
+
+async function renameCurrentProject() {
+  Log.debug("[Main] Request current project rename.");
+  if (!g_appState.project.data) return;
+
+  Modals.showEditText(
+    "Rename Project",
+    "Name",
+    g_appState.project.data.name,
+    async (result) => {
+      if (result !== g_appState.project.data.name) {
+        g_appState.project.data.name = result;
+        await g_appState.saveProjectData();
+        updateUI();
+      }
+    },
+  );
+}
+
+function selectDialogue() {
+  DialogueList.open(
+    g_appState,
+    updateUI,
+    (result) => {
+      if (result) loadDialogue(result);
+    },
+    (result) => {
+      showCreateDialogueModal(true);
+    },
+    deleteDialogue,
+  );
+}
+
+async function exportProject() {
+  if (!g_appState.project.folderPath) return;
+  if (
+    g_appState.dialogue.id &&
+    g_appState.dialogue.state === DialogueState.UNSAVED
+  ) {
+    // TODO: ask to save first (yes or cancel)
+  }
+  //////
+  Modals.showExportProjectModal(undefined, async (result) => {
+    // export project
+    if (result.exportBlackboard && g_appState.project.data.blackboard) {
+      // TODO
+      const outData = {
+        type: "project",
+        createdAt: new Date().toISOString(),
+        version: 1,
+        data: g_appState.project.data.blackboard,
+      };
+      const filePath = Path.join(
+        result.folderPath,
+        "project." + Extension.EXPORTED_BLACKBOARD,
+      );
+      const json = JSON.stringify(outData, null, 2);
+      await Neutralino.filesystem.writeFile(filePath, json);
+      Log.debug(`[Main] Project exported to "${filePath}".`);
+    }
+    // export all dialogues or current
+    let dialogueList;
+    if (result.exportDialogues === "all") {
+      dialogueList = g_appState.project.dialoguesList;
+    } else if (result.exportDialogues === "current") {
+      if (g_appState.dialogue.id) {
+        dialogueList = [g_appState.dialogue.id];
+      }
+    }
+    let failed = 0;
+    for (const dialogueId of dialogueList) {
+      if (!(await exportDialogue(result.folderPath, dialogueId))) {
+        failed++;
+      }
+    }
+    if (failed > 0) {
+      await Neutralino.os.showMessageBox(
+        `Failure`,
+        `${failed} files couldn't be exported to ${result.folderPath}.`,
+      );
+    } else {
+      // TODO: show notification/toast instead?
+      await Neutralino.os.showMessageBox(
+        `Success`,
+        `Files correctly exported to ${result.folderPath}.`,
+      );
+    }
+  });
+
+  async function exportDialogue(destFolderPath, dialogueId) {
+    try {
+      const data = await Workspace.getDataInDialogueFile(
+        g_appState.project.folderPath,
+        dialogueId,
+      );
+      if (data && data.treeData) {
+        const treeData = data.treeData;
+        let localization = {};
+        // localization first pass
+        const nodes = treeData.drawflow.Home.data;
+        for (const nodeId in nodes) {
+          const node = nodes[nodeId];
+          if (node.name === NodeTypes.Type.SHOW_TEXT && node.data.text) {
+            const textValue = node.data.text.trim();
+            const textHashId = await generateTextIdFromTextHash(textValue);
+            localization[textHashId] = textValue;
+            node.data.localization_key = textHashId;
+            // delete node.data.text;
+          }
+        }
+        // extract nodes data
+        const simplifiedData = {};
+        for (const nodeId in nodes) {
+          const node = nodes[nodeId];
+          // localization second pass
+          if (
+            node.name === NodeTypes.Type.SHOW_TEXT &&
+            node.data.text &&
+            node.data.localization_key
+          ) {
+            node.data.text = node.data.localization_key;
+            delete node.data.localization_key;
+          }
+          // get and sort outputs
+          const outputKeys = Object.keys(node.outputs).sort((a, b) => {
+            const numA = parseInt(a.replace("output_", "")) || 0;
+            const numB = parseInt(b.replace("output_", "")) || 0;
+            return numA - numB;
+          });
+          // add to array
+          const outputs = outputKeys.map((key) => {
+            const connections = node.outputs[key].connections;
+            return connections && connections.length > 0
+              ? connections[0].node
+              : null;
+          });
+          // cleaned structure
+          simplifiedData[nodeId] = {
+            type: node.name,
+            vars: { ...node.data },
+            outputs,
+          };
+        }
+        ////
+        const outData = {
+          version: data.version,
+          type: "dialogue",
+          treeData: simplifiedData,
+          blackboard: data.blackboard,
+        };
+        let json = JSON.stringify(outData, null, 2);
+        let filePath = Path.join(
+          destFolderPath,
+          dialogueId + "." + Extension.EXPORTED_DIALOGUE,
+        );
+        await Neutralino.filesystem.writeFile(filePath, json);
+        Log.debug(`[Main] Dialogue tree exported to "${filePath}".`);
+        ////
+        // TODO: make a .po file instead of json, or as well as???
+        json = JSON.stringify(localization, null, 2);
+        filePath = Path.join(
+          destFolderPath,
+          dialogueId + "." + Extension.EXPORTED_LOCALIZATION,
+        );
+        await Neutralino.filesystem.writeFile(filePath, json);
+        Log.debug(`[Main] Dialogue text exported to "${filePath}".`);
+        /////////////
+      } else {
+        Log.error(
+          `[Main] Couldn't export "${dialogueId}.${Extension.TOOL_DIALOGUE}", it has no valid data.`,
+        );
+        return false;
+      }
+      return true;
+    } catch (error) {
+      Log.error("[Main] Error exporting dialogue: " + error.message);
+      return false;
+    }
+  }
+
+  async function generateTextIdFromTextHash(text) {
+    const textBuffer = new TextEncoder().encode(text.trim());
+    const hashBuffer = await crypto.subtle.digest("SHA-256", textBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashHex = hashArray
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    // 20 chars (80 bits) should provide enough safety against collsions
+    // and be visually more pleasant than the whole thing.
+    return `idv_${hashHex.substring(0, 20)}`;
+    // return `text_${hashHex}`;
+  }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// DIALOGUES /////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+async function showCreateDialogueModal(canCancel) {
+  await Modals.showDialogueNameModal(
+    undefined,
+    async (result) => {
+      const filePath = Path.join(
+        g_appState.project.folderPath,
+        result.fileName + "." + Extension.TOOL_DIALOGUE,
+      );
+      if (await Path.exists(filePath)) {
+        return false;
+      }
+      try {
+        let data = {};
+        data.name = result.name;
+        data.id = result.fileName;
+        data.treeData = await Workspace.getNewDialogueTreeData();
+        await Neutralino.filesystem.writeFile(
+          filePath,
+          JSON.stringify(data, null, 2),
+        );
+        await loadDialogue(data.id);
+        await rebuildDialoguesList();
+        Log.debug("[Main] Dialogue created " + g_appState.dialogue.id);
+        return true;
+      } catch (error) {
+        Log.error("[Main] Failed to create new file:", error.message);
+        return false;
+      }
+    },
+    canCancel,
+  );
+}
+
+async function loadDialogue(dialogueId) {
+  Log.debug("[Main] load dialogue: " + dialogueId);
+  const data = await Workspace.getDataInDialogueFile(
+    g_appState.project.folderPath,
+    dialogueId,
+  );
+  if (!data) return false;
+
+  if (await NodeView.loadDialogueTree(data.treeData)) {
+    g_appState.setDialogueState(DialogueState.SAVED);
+    await g_appState.setActiveDialogue(dialogueId, data);
+    NodeView.updateAllNodesHtml(false);
+    NodeView.centerViewOnNodes(false);
+    Inspector.reset();
+    document
+      .querySelector("#sidebar-node-buttons")
+      .classList.remove("display-none");
+
+    return true;
+  }
+  return false;
+}
+
+async function saveCurrentDialogue() {
+  if (!g_appState.project.data || !g_appState.dialogue.id) return;
+  const drawflowExport = NodeView.getDialogueTreeData();
+  g_appState.dialogue.data.treeData = drawflowExport;
+  if (await g_appState.saveDialogueData()) {
+    await g_appState.saveProjectData(true); // save blackboard changes if any
+    g_appState.setDialogueState(DialogueState.SAVED);
+  } else {
+    //TODO: ??
+  }
+}
+
+async function deleteDialogue(dialogueId) {
+  if (!dialogueId) return false;
+
+  let choice = await Neutralino.os.showMessageBox(
+    "Delete " + dialogueId,
+    `Are you sure you want to delete the dialogue?
+
+Dialogue File:
+${dialogueId}.dia`,
+    "YES_NO",
+  );
+  if (choice === "YES") {
+    const didDelete = await Workspace.deleteDialogueFile(
+      g_appState.project.folderPath,
+      dialogueId,
+    );
+    if (g_appState.dialogue.id && dialogueId === g_appState.dialogue.id) {
+      NodeView.clearView();
+      g_appState.setActiveDialogue(null);
+    }
+    await rebuildDialoguesList();
+    return didDelete;
+  }
+  return false;
+}
+
+async function deleteCurrentDialogue() {
+  if (!g_appState.project.data || !g_appState.dialogue.id) return;
+  deleteDialogue(g_appState.dialogue.id);
+}
+
+async function renameCurrentDialogue() {
+  Log.debug("[Main] Request current dialogue rename.");
+  if (
+    !g_appState.project.data ||
+    !g_appState.dialogue.id ||
+    !g_appState.dialogue.data
+  )
+    return;
+
+  const newId = await Modals.showDialogueNameModal(
+    { name: g_appState.dialogue.data.name, id: g_appState.dialogue.id },
+    async (result) => {
+      let fileName = g_appState.dialogue.id;
+      if (result.fileName !== fileName) {
+        const renameResult = await Workspace.renameFile(
+          Path.join(
+            g_appState.project.folderPath,
+            fileName + "." + Extension.TOOL_DIALOGUE,
+          ),
+          Path.join(
+            g_appState.project.folderPath,
+            result.fileName + "." + Extension.TOOL_DIALOGUE,
+          ),
+        );
+        if (renameResult < 0) {
+          return false;
+        } else {
+          g_appState.project.data.activeDialogueId = result.fileName;
+          g_appState.dialogue.id = result.fileName;
+          await g_appState.saveProjectData();
+        }
+      }
+      //
+      if (result.name !== g_appState.dialogue.data.name) {
+        g_appState.dialogue.data.name = result.name;
+        if (await g_appState.saveDialogueData()) {
+        } else {
+          // NOTE: if this fails I don't recover
+        }
+      }
+      await rebuildDialoguesList();
+      updateUI();
+      return true;
+    },
+    true,
+  );
+
+  if (newId !== null) {
+    loadDialogue(newId);
+  }
+}
+
+async function rebuildDialoguesList() {
+  g_appState.project.dialoguesList = await Workspace.getDialoguesInProjectList(
+    g_appState.project.folderPath,
+  );
+  const activeDialogueId = g_appState.dialogue.id;
+
+  const input = document.querySelector("#sidebar-dialogue-input");
+  if (activeDialogueId) {
+    input.value = `${activeDialogueId}.dia`;
+    input.title = `${activeDialogueId}.dia`;
+  } else {
+    input.value = "-- No file selected --";
+    input.title = "";
+  }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// NEUTRALINO ////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function initNeutralino() {
+  Neutralino.init();
+
+  Neutralino.events.on("windowClose", async () => {
+    if (g_appState.dialogue.state === DialogueState.UNSAVED) {
+      let choice = await Neutralino.os.showMessageBox(
+        "Unsaved Changes",
+        "You have unsaved changes. Do you want to save before exiting?",
+        "YES_NO_CANCEL",
+      );
+      if (choice === "YES") {
+        await saveCurrentDialogue();
+      } else if (choice === "NO") {
+        // don't really needed
+      } else if (choice === "CANCEL") {
+        return; // don't close
+      }
+    }
+    if (g_appState.project.folderPath && g_appState.project.data) {
+      await g_appState.saveProjectData();
+    }
+    await g_appState.saveGlobalConfig();
+    // TODO: clean up more here if needed
+    Neutralino.app.exit();
+  });
+
+  Neutralino.events.on("mainMenuItemClicked", async (event) => {
+    const clickedMenuId = event.detail.id;
+    if (clickedMenuId === "projectOpenSelectModal") {
+      // don't if already doing it?
+      if (document.querySelector("#select-project-modal")) {
+        Log.debug("[Main] Already showing the select modal");
+        return;
+      }
+      await showSelectProjectModal(g_appState.project.folderPath, true);
+    } else if (clickedMenuId === "renameProject") {
+      await renameCurrentProject();
+    } else if (clickedMenuId === "deleteProject") {
+      await deleteCurrentProject();
+    } else if (clickedMenuId === "export") {
+      await exportProject();
+    }
+    ///////////////////
+    else if (clickedMenuId === "viewCenter") {
+      NodeView.centerViewOnNodes(false);
+    } else if (clickedMenuId === "viewCenterNode") {
+      NodeView.centerViewOnNodes(true);
+    } else if (clickedMenuId === "viewZoomIn") {
+      g_appState.editor.zoom_in();
+    } else if (clickedMenuId === "viewZoomOut") {
+      g_appState.editor.zoom_out();
+    } else if (clickedMenuId === "viewZoomReset") {
+      g_appState.editor.zoom = 1;
+      g_appState.editor.zoom_refresh();
+    }
+    ///////////////////
+    else if (clickedMenuId === "openBlackboard") {
+      Blackboard.open();
+    } else if (clickedMenuId === "closeBlackboard") {
+      Blackboard.requestClose();
+    }
+    ///////////////////
+    else if (clickedMenuId === "createDialogue") {
+      await showCreateDialogueModal(true);
+    } else if (clickedMenuId === "selectDialogue") {
+      selectDialogue();
+    } else if (clickedMenuId === "saveDialogue") {
+      await saveCurrentDialogue();
+    } else if (clickedMenuId === "deleteDialogue") {
+      await deleteCurrentDialogue();
+    } else if (clickedMenuId === "renameDialogue") {
+      await renameCurrentDialogue();
+    }
+    ///////////////////
+    else if (clickedMenuId === "showAbout") {
+      await Neutralino.os.showMessageBox(
+        g_appName,
+        `
+Made by: Álvaro García
+www.binarynonsense.com
+
+Version: ${NL_APPVERSION}          
+        `,
+      );
+    }
+    ///////////////////
+    else if (clickedMenuId === "quitApp") {
+      Neutralino.app.exit();
+    }
+  });
+}

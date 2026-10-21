@@ -1,0 +1,34 @@
+{
+  "applicationId": "com.binarynonsense.dialoguetool",
+  "version": "0.1.0",
+  "applicationName": "Dialogue Tree Editor",
+  "author": "Álvaro Garcia - www.binarynonsense.com",
+
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/index.html",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "dataLocation": "system",
+  "cli": {
+    "binaryName": "DialogueTreeEditor"
+  },
+
+  "logging": {
+    "enabled": false
+  },
+
+  "modes": {
+    "window": {
+      "title": "Dialogue Tree Editor",
+      "width": 1200,
+      "height": 800,
+      "minWidth": 800,
+      "minHeight": 600,
+      "enableInspector": true,
+      "openInspectorOnStartup": false,
+      "exitProcessOnClose": false
+    }
+  }
+}
