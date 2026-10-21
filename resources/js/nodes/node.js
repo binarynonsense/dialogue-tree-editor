@@ -101,37 +101,61 @@ export class Node {
     return { x: targetX - 50, y: targetY - 50 };
   }
 
+  // old faulty code
+  // TODO: delete when I'm sure the new one works better
+  // _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
+  //   if (!nodeElement || !nodeInfo) return;
+  //   const outputsContainer = nodeElement.querySelector(".outputs");
+  //   if (!outputsContainer) return;
+  //   const nodeId = nodeInfo.id;
+  //   let currentCount = outputsContainer.children.length;
+  //   if (currentCount !== desiredCount) {
+  //     // add outputs
+  //     while (currentCount < desiredCount) {
+  //       currentCount++;
+  //       const outputName = `output_${currentCount}`;
+  //       const newOutput = document.createElement("div");
+  //       newOutput.classList.add("output", outputName);
+  //       outputsContainer.appendChild(newOutput);
+  //       if (
+  //         !this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
+  //           .outputs[outputName]
+  //       ) {
+  //         this._editor.drawflow.drawflow[this._editor.module].data[
+  //           nodeId
+  //         ].outputs[outputName] = { connections: [] };
+  //       }
+  //     }
+  //     // remove outputs
+  //     while (currentCount > desiredCount) {
+  //       const outputName = `output_${currentCount}`;
+  //       this._editor.removeNodeOutput(nodeId, outputName);
+  //       outputsContainer.removeChild(outputsContainer.lastChild);
+  //       delete this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
+  //         .outputs[outputName];
+  //       currentCount--;
+  //     }
+  //     // update node view and state
+  //     this._editor.updateConnectionNodes(`node-${nodeId}`);
+  //     this._appState.setDialogueState(DialogueState.UNSAVED);
+  //   }
+  // }
   _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
     if (!nodeElement || !nodeInfo) return;
     const outputsContainer = nodeElement.querySelector(".outputs");
     if (!outputsContainer) return;
     const nodeId = nodeInfo.id;
     let currentCount = outputsContainer.children.length;
-
     if (currentCount !== desiredCount) {
       // add outputs
       while (currentCount < desiredCount) {
         currentCount++;
-        const outputName = `output_${currentCount}`;
-        const newOutput = document.createElement("div");
-        newOutput.classList.add("output", outputName);
-        outputsContainer.appendChild(newOutput);
-        if (
-          !this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
-            .outputs[outputName]
-        ) {
-          this._editor.drawflow.drawflow[this._editor.module].data[
-            nodeId
-          ].outputs[outputName] = { connections: [] };
-        }
+        this._editor.addNodeOutput(nodeId);
       }
       // remove outputs
       while (currentCount > desiredCount) {
         const outputName = `output_${currentCount}`;
-        this._editor.removeNodeOutputIn(nodeId, outputName);
-        outputsContainer.removeChild(outputsContainer.lastChild);
-        delete this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
-          .outputs[outputName];
+        this._editor.removeNodeOutput(nodeId, outputName);
         currentCount--;
       }
       // update node view and state
@@ -160,7 +184,7 @@ export class Node {
           (!internalOutput.connections ||
             internalOutput.connections.length === 0)
         ) {
-          this._editor.removeNodeOutputIn(nodeId, outputName);
+          this._editor.removeNodeOutput(nodeId, outputName);
           outputsContainer.removeChild(outputsContainer.lastChild);
           delete this._editor.drawflow.drawflow[this._editor.module].data[
             nodeId
@@ -565,6 +589,7 @@ export class Node {
   _insAddValue(index, container, nodeElement, nodeInfo) {
     const nodeInfoData = nodeInfo.data || {};
     const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
+    const isSwitch = nodeInfo.name === Type.SWITCH;
     const valueDataKey = isAction ? "params_" + index : "var_val_" + index;
 
     ////
@@ -572,14 +597,14 @@ export class Node {
     <label
       for=${"ins-value-input-" + index}"
       class="inspector-label"
-      >${isAction ? "Parameters" : "Value"}</label
+      >${isAction ? "Parameters" : isSwitch ? "Values" : "Value"}</label
     >
     <!-- text input type -->
     <input
       type="text"
       id="${"ins-value-input-" + index}"
       class="inspector-input"
-      placeholder="${isAction ? "Add parameters here..." : "Add value here..."}"
+      placeholder="${isAction ? "Add parameters here..." : isSwitch ? "Add values here..." : "Add value here..."}"
     />
     <!-- checkbox input type -->
     <div
@@ -598,7 +623,7 @@ export class Node {
       ></label>
     </div>
     <small class="inspector-help-text"
-      >${isAction ? "List of comma-separated parameters." : "Value must match the variable type (number, text, boolean)."}</small
+      >${isAction ? "List of comma-separated parameters." : isSwitch ? "List of comma-separated values corresponding to the output connections. An extra connection is always added for the 'default' path." : "Value must match the variable type (number, text, boolean)."}</small
     >
     `;
     container.insertAdjacentHTML("beforeend", html);
@@ -621,7 +646,11 @@ export class Node {
       ? Blackboard.getCombinedActions()
       : Blackboard.getCombinedVariables();
     const bbData = bb.find((entry) => entry.id === datasetId);
-    const bbDataType = bbData ? (isAction ? "text" : bbData.type) : "text";
+    const bbDataType = bbData
+      ? isAction || isSwitch
+        ? "text"
+        : bbData.type
+      : "text";
 
     const updateValueElements = (newValue) => {
       if (bbDataType === "bool") {

@@ -2,6 +2,7 @@ import { NodeStart } from "./node-start.js";
 import { NodeShowText } from "./node-show-text.js";
 import { NodeSetVar } from "./node-set-var.js";
 import { NodeCheckVar } from "./node-check-var.js";
+import { NodeSwitch } from "./node-switch.js";
 import { NodeExecuteAction } from "./node-execute-action.js";
 import { NodeShowChoices } from "./node-show-choices.js";
 import { NodeChoiceCondition } from "./node-choice-condition.js";
@@ -31,6 +32,7 @@ export function init(appState) {
   g_nodes.set(Type.SHOW_TEXT, new NodeShowText(g_appState));
   g_nodes.set(Type.SET_VAR, new NodeSetVar(g_appState));
   g_nodes.set(Type.CHECK_VAR, new NodeCheckVar(g_appState));
+  g_nodes.set(Type.SWITCH, new NodeSwitch(g_appState));
   g_nodes.set(Type.EXECUTE_ACTION, new NodeExecuteAction(g_appState));
   g_nodes.set(Type.SHOW_CHOICES, new NodeShowChoices(g_appState));
   g_nodes.set(Type.CHOICE_CONDITION, new NodeChoiceCondition(g_appState));
@@ -43,6 +45,7 @@ export function init(appState) {
   <hr />
   <button data-node-type="${Type.SET_VAR}">Set Variable</button>
   <button data-node-type="${Type.CHECK_VAR}">Check Variable</button>
+  <button data-node-type="${Type.SWITCH}">Switch</button>
   <hr />
   <button data-node-type="${Type.SHOW_CHOICES}">Show Choices</button>
   <button data-node-type="${Type.CHOICE_CONDITION}">Choice Condition</button>
