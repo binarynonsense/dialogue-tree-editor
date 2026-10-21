@@ -332,7 +332,7 @@ export class Node {
     container.innerHTML = html;
   }
 
-  _insUpdatenodeInfo(nodeInfo, updatedData) {
+  _insUpdateNodeInfo(nodeInfo, updatedData) {
     nodeInfo.data = updatedData;
     this._editor.updateNodeDataFromId(nodeInfo.id, updatedData);
     this._editor.dispatch("nodeInfoChanged", nodeInfo.id);
@@ -376,7 +376,7 @@ export class Node {
       const updatedData = { ...nodeInfo.data };
       updatedData["text_" + index] = input.value;
       //
-      this._insUpdatenodeInfo(nodeInfo, updatedData);
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
     });
 
     button.addEventListener("click", () => {
@@ -385,7 +385,7 @@ export class Node {
         const updatedData = { ...nodeInfo.data };
         updatedData["text_" + index] = input.value;
         //
-        this._insUpdatenodeInfo(nodeInfo, updatedData);
+        this._insUpdateNodeInfo(nodeInfo, updatedData);
       });
     });
   }
@@ -497,7 +497,7 @@ export class Node {
             updateIdInput(newId);
             const updatedData = { ...nodeInfo.data };
             updatedData[idDataKey] = newId;
-            this._insUpdatenodeInfo(nodeInfo, updatedData);
+            this._insUpdateNodeInfo(nodeInfo, updatedData);
             // brute force, rebuild all
             this._insAddAll(container, nodeElement, nodeInfo);
           }
@@ -547,7 +547,7 @@ export class Node {
       const updatedData = { ...nodeInfo.data };
       updatedData["condition_" + index] = conditionSelect.value;
       //
-      this._insUpdatenodeInfo(nodeInfo, updatedData);
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
     }
 
     ////
@@ -556,7 +556,7 @@ export class Node {
       const updatedData = { ...nodeInfo.data };
       updatedData["condition_" + index] = conditionSelect.value;
       //
-      this._insUpdatenodeInfo(nodeInfo, updatedData);
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
     });
   }
 
@@ -644,7 +644,7 @@ export class Node {
         ) {
           // if saved value is not true or false, fix it and save it
           updatedData[valueDataKey] = valueCheckbox.checked;
-          this._insUpdatenodeInfo(nodeInfo, updatedData);
+          this._insUpdateNodeInfo(nodeInfo, updatedData);
         }
       } else {
         if (valueCheckboxWrapper)
@@ -676,7 +676,7 @@ export class Node {
       updatedData[valueDataKey] = valueInput.value;
       updateValueElements(valueInput.value);
       //
-      this._insUpdatenodeInfo(nodeInfo, updatedData);
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
     });
 
     valueCheckbox.addEventListener("change", () => {
@@ -684,7 +684,7 @@ export class Node {
       const updatedData = { ...nodeInfo.data };
       updatedData[valueDataKey] = valueCheckbox.checked;
       //
-      this._insUpdatenodeInfo(nodeInfo, updatedData);
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
     });
   }
 }
