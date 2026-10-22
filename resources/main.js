@@ -15,6 +15,7 @@ import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
 import * as Nodes from "./js/nodes/nodes.js";
+import { separateValues } from "./js/nodes/node.js";
 import { DialogueState, Extension } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
@@ -505,8 +506,7 @@ async function exportProject() {
           const node = nodes[nodeId];
           // switch
           if (node.name === Nodes.Type.SWITCH && node.data.var_val_0) {
-            node.data.text = node.data.localization_key;
-            delete node.data.localization_key;
+            node.data.var_val_0 = separateValues(node.data.var_val_0);
           }
           // localization second pass
           if (
