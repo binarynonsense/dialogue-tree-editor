@@ -53,7 +53,7 @@ export function open(
         </div>
         
         <div class="bb-filter-container">
-          <span class="bb-search-icon">⌕</span>
+          <span class="bb-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
           <input type="text" class="bb-filter-input" id="dl-filter-input" placeholder="Filter by file name...">
         </div>
       </div>

@@ -150,7 +150,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
         </div>
         
         <div class="bb-filter-container">
-          <span class="bb-search-icon">⌕</span>
+          <span class="bb-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
           <input type="text" class="bb-filter-input" id="bb-filter-input" placeholder="Filter by identifier...">
         </div>
       </div>
@@ -372,7 +372,7 @@ function renderVariablesTabContent() {
       <td><input type="checkbox" class="bb-check-read" ${variable.canRead ? "checked" : ""} data-index="${index}"></td>
       <td><input type="checkbox" class="bb-check-write" ${variable.canWrite ? "checked" : ""} data-index="${index}"></td>
             <td>
-        <button class="bb-btn-used" data-index="${index}" title="Find references">🔎︎</button>
+        <button class="bb-btn-used" data-index="${index}" title="Find references"><i class="fa-solid fa-magnifying-glass"></i></button>
         <button class="bb-btn-delete" data-index="${index}">Delete</button>
         ${g_selectCallback ? `<button class="bb-btn-select-choice" data-index="${index}">Select</button>` : ""}
       </td>
