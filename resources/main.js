@@ -24,40 +24,39 @@ const g_appName = "Dialogue Tree Editor";
 /*
 TODO:
 
-- node classes: add this._numInputs this._numOutputs? 
-problem: future dynamic ones like a switch?
-
 - use fontawesome for icons?
 
-- execute action node: add inspector params in separated inputs, 
-they will still be saved together in the node one params_ key separated by 
-commas, so it's compatible with the current simple version, but can make the 
-inspector more usable, add variable id checks so it doesn't rely on the user
-typing names right...
-- similar for the switch one?
-
-- blackboard:
-  - if app closes while on it it does immediately even if there are changes, no
-  prompt
-
-- make all node classes static?
+-----
 
 - use in game (partitally started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
-
-- workspace
-  - on dialogue and project file load, check all keys and add defaults 
-  if needed (auto-save those changes?)
-
+- blackboard:
+  - if app closes while on it it does immediately even if there are changes, no
+  prompt
 - save last zoom used
 - undo / redo !!!!!!!!!!!!!
-
 - dialogue list:
   - rename button
   - duplicate button
+-modals:
+  - use custom info modal instead of Neutralino.os.showMessageBox
 
+-----
+
+- execute action node: add inspector params in separated inputs, 
+they will still be saved together in the node one params_ key separated by 
+commas, so it's compatible with the current simple version, but can make the 
+inspector more usable, add variable id checks so it doesn't rely on the user
+typing names right... 
+- similar for the switch one?
+- node classes: add this._numInputs this._numOutputs? 
+problem: future dynamic ones like a switch?
+- make all node classes static?
+- workspace
+  - on dialogue and project file load, check all keys and add defaults 
+  if needed (auto-save those changes?)
 - create dialogue:
   - add select "Starting Content"
     - Start node only
@@ -66,17 +65,11 @@ typing names right...
     - duplicate existing dialogue? (add select button to open blackboard?)
     this would need to have modal layers and the create one be below the 
     blackboard
-
--modals:
-  - use custom info modal instead of Neutralino.os.showMessageBox
-
 - notifications:
   - use same lib as ACBR?
   - notify export success?
-
 - add lastExportPaths map to app config, to load the last one for a project as
  default
-
 - robustness / error protection and recovery:
   - load dialogue:
     - if no nodes, add start
@@ -87,9 +80,7 @@ MAYBE:
 - improve menu actions "center" and "center on closest node"
   - not really centering correctly, maybe not taking into account widths, I don't 
   remember what I did, need to check the code
-
 - copy/paste nodes
-
 - change background if no dialogue is loaded?
 - custom context menu?
 */
