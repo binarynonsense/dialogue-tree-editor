@@ -776,7 +776,6 @@ Version: ${NL_APPVERSION}
 /*
 TODO:
 
-- use fontawesome for icons?
 - archor node
 - jumpToAnchor node
 
