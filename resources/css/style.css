@@ -13,7 +13,7 @@
   --sb-thumb-color: #4e4e4e;
   --sb-thumb-hover: #666666;
   /* colors */
-  --green: #28a745;
+  /* --green: #28a745;
   --red: #a72828;
   --grey: #6c757d;
   --blue: #007bff;
@@ -21,6 +21,15 @@
   --purple: #6f42c1;
   --pink: #e83e8c;
   --orange: #fd7e14;
+  --yellow: #bb9729; */
+  --green: #4d935d;
+  --red: #944040;
+  --grey: #6c757d;
+  --blue: #3d7cc4;
+  --cyan: #468c99;
+  --purple: #7559aa;
+  --pink: #cc548d;
+  --orange: #cf7934;
   --yellow: #bb9729;
 }
 
