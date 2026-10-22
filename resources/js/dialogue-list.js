@@ -138,7 +138,7 @@ function renderDialogueList() {
       </td>
       <td>
         <button class="bb-btn-select-choice" data-index="${index}">Open</button>
-        <button class="bb-btn-delete" data-index="${index}">Delete</button>
+        <button class="bb-btn-delete" data-index="${index}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
       </td>
     `;
 

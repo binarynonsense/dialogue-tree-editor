@@ -370,7 +370,7 @@ function renderVariablesTabContent() {
       <td><input type="checkbox" class="bb-check-write" ${variable.canWrite ? "checked" : ""} data-index="${index}"></td>
             <td>
         <button class="bb-btn-used" data-index="${index}" title="Find references"><i class="fa-solid fa-magnifying-glass"></i></button>
-        <button class="bb-btn-delete" data-index="${index}">Delete</button>
+        <button class="bb-btn-delete" data-index="${index}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
         ${g_selectCallback ? `<button class="bb-btn-select-choice" data-index="${index}">Select</button>` : ""}
       </td>
 
@@ -684,7 +684,7 @@ function renderActionsTabContent() {
       </td>
       <td>
         <button class="bb-btn-used" data-index="${index}" title="Find references">🔎︎</button>
-        <button class="bb-btn-delete" data-index="${index}">Delete</button>
+        <button class="bb-btn-delete" data-index="${index}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
         ${g_selectCallback ? `<button class="bb-btn-select-choice" data-index="${index}">Select</button>` : ""}
       </td>
     `;
