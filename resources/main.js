@@ -778,6 +778,8 @@ TODO:
 
 - archor node
 - jumpToAnchor node
+- modals:
+  - use custom info modal instead of Neutralino.os.showMessageBox
 
 -----
 
@@ -793,8 +795,6 @@ TODO:
 - dialogue list:
   - rename button
   - duplicate button
--modals:
-  - use custom info modal instead of Neutralino.os.showMessageBox
 
 -----
 
