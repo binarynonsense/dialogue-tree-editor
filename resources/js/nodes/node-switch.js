@@ -5,12 +5,12 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-import { Node } from "./node.js";
-import { Type } from "./node-types.js";
+import { Node, separateValues } from "./node.js";
+import { Type } from "./nodes.js";
 import * as Log from "../logger.js";
 
-// the output values are stored all in one only input as, at least
-// right now, that feels easier thatn having dynamic inputs to add / remove
+// NOTE: the output values are stored all in only one input (var_val_0) as, at
+// least right now, that feels easier than having dynamic inputs to add / remove
 
 export class NodeSwitch extends Node {
   constructor(appState) {
@@ -59,14 +59,8 @@ export class NodeSwitch extends Node {
   ////////////////////////////////////////////////////////////////////////////
 
   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
-    const result = nodeInfo.data.var_val_0
-      ? nodeInfo.data.var_val_0
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean) // remove "", undefined or null
-      : [];
+    const result = separateValues(nodeInfo.data.var_val_0);
     this._nvAdjustNodeOutputs(nodeElement, nodeInfo, result.length + 1);
-    Log.test(result.length);
     this._addPinTitles(nodeElement, nodeInfo, result);
     //
     this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbVariablesMap);
@@ -96,12 +90,7 @@ export class NodeSwitch extends Node {
   }
 
   _insUpdateNodeInfo(nodeInfo, updatedData) {
-    const result = updatedData.var_val_0
-      ? updatedData.var_val_0
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean) // remove "", undefined or null
-      : [];
+    const result = separateValues(updatedData.var_val_0);
     const nodeElement = document.getElementById(`node-${nodeInfo.id}`);
     this._nvAdjustNodeOutputs(nodeElement, nodeInfo, result.length + 1);
     ////

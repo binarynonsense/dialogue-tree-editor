@@ -717,3 +717,30 @@ export class Node {
     });
   }
 }
+
+export function separateValues(input) {
+  // const result = updatedData.var_val_0
+  //   ? updatedData.var_val_0
+  //       .split(",")
+  //       .map((item) => item.trim())
+  //       .filter(Boolean) // remove "", undefined or null
+  //   : [];
+  // const result = updatedData.var_val_0
+  //   ? (updatedData.var_val_0.match(/(".*?"|[^,\s]+)/g) || [])
+  //       .map((item) => item.replace(/^"|"$/g, "").trim())
+  //       .filter(Boolean)
+  //   : [];
+  // text must be inside double quotes, double quotes can be escaped \"
+  // text is not trimmed, the rest are
+  const result = input
+    ? (input.match(/("(?:[^"\\]|\\.)*"|[^,\s]+)/g) || [])
+        .map((item) => {
+          if (item.startsWith('"') && item.endsWith('"')) {
+            return item.slice(1, -1).replace(/\\"/g, '"');
+          }
+          return item.trim();
+        })
+        .filter(Boolean)
+    : [];
+  return result;
+}
