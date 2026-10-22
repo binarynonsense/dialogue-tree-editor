@@ -7,6 +7,8 @@ import { NodeExecuteAction } from "./node-execute-action.js";
 import { NodeShowChoices } from "./node-show-choices.js";
 import { NodeChoiceCondition } from "./node-choice-condition.js";
 import { NodeChoiceText } from "./node-choice-text.js";
+import { NodeAnchor } from "./node-anchor.js";
+import { NodeGoToAnchor } from "./node-go-to-anchor.js";
 
 import * as Log from "../logger.js";
 
@@ -16,11 +18,13 @@ export const Type = {
   SHOW_TEXT: "show_text",
   SET_VAR: "set_var",
   CHECK_VAR: "check_var",
+  SWITCH: "switch",
   EXECUTE_ACTION: "execute_action",
   SHOW_CHOICES: "show_choices",
   CHOICE_CONDITION: "choice_condition",
   CHOICE_TEXT: "choice_text",
-  SWITCH: "switch",
+  ANCHOR: "anchor",
+  GO_TO_ANCHOR: "go_to_anchor",
 };
 
 const g_nodes = new Map();
@@ -37,13 +41,14 @@ export function init(appState) {
   g_nodes.set(Type.SHOW_CHOICES, new NodeShowChoices(g_appState));
   g_nodes.set(Type.CHOICE_CONDITION, new NodeChoiceCondition(g_appState));
   g_nodes.set(Type.CHOICE_TEXT, new NodeChoiceText(g_appState));
+  g_nodes.set(Type.ANCHOR, new NodeAnchor(g_appState));
+  g_nodes.set(Type.GO_TO_ANCHOR, new NodeGoToAnchor(g_appState));
 
   // sidebar html
   const html = `
   <h3>Create Node</h3>
   <button data-node-type="${Type.SHOW_TEXT}">Show Text</button>
-  <hr />
-  <button data-node-type="${Type.SET_VAR}">Set Variable</button>
+  <hr />  
   <button data-node-type="${Type.CHECK_VAR}">Check Variable</button>
   <button data-node-type="${Type.SWITCH}">Switch</button>
   <hr />
@@ -51,7 +56,11 @@ export function init(appState) {
   <button data-node-type="${Type.CHOICE_CONDITION}">Choice Condition</button>
   <button data-node-type="${Type.CHOICE_TEXT}">Choice Text</button>
   <hr />
+  <button data-node-type="${Type.SET_VAR}">Set Variable</button>
   <button data-node-type="${Type.EXECUTE_ACTION}">Execute Action</button>
+  <hr />
+  <button data-node-type="${Type.ANCHOR}">Anchor</button>
+  <button data-node-type="${Type.GO_TO_ANCHOR}">Go to Anchor</button>
   `;
   const root = document.querySelector("#sidebar-node-buttons");
   root.innerHTML = html;
