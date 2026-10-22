@@ -16,7 +16,7 @@ export class NodeSetVar extends Node {
 
   getHtml(nodeInfo) {
     const html = `
-  <div class="title cyan-bg">Set Variable</div>
+  <div class="title pink-bg">Set Variable</div>
   <div class="node-body">
     <div class="readonly-input-view field-var_id" data-index="0"></div>
     <div class="readonly-input-view field-var_val" data-index="0"></div>

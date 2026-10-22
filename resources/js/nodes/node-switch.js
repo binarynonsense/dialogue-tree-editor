@@ -20,7 +20,7 @@ export class NodeSwitch extends Node {
 
   getHtml(nodeInfo) {
     const html = `
-  <div class="title yellow-bg">Switch</div>
+  <div class="title purple-bg">Switch</div>
   <div class="node-body">
     <div class="readonly-input-view field-var_id" data-index="0"></div>    
     <input type="text" df-var_id_0 style="display: none;">
