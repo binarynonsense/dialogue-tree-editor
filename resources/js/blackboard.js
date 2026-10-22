@@ -133,9 +133,6 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
       g_currentTab = Tab.PROJECT_ACTIONS;
   }
 
-  Log.test(g_currentMode);
-  Log.test(g_currentTab);
-
   g_containerElement.innerHTML = `
     <div id="blackboard-panel" class="bb-panel">
       <div class="bb-header">
