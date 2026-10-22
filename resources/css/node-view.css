@@ -45,8 +45,8 @@ ref> other BG options:
   }
 
   .drawflow-node.selected {
-    border-color: var(--accent-color);
-    background: #424242;
+    background: #2b2b2b;
+    border: 3px solid #3069aa;
   }
 
   .drawflow-node .drawflow_content_node {
@@ -222,7 +222,7 @@ ref> other BG options:
   color: #666666 !important;
   font-style: italic;
   border-color: #d39e00 !important;
-  border-style: dashed !important;
+  border-style: solid !important;
 }
 
 .drawflow .drawflow-node .node-body .ins-node-error {
