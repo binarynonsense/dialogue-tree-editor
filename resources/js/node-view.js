@@ -6,7 +6,7 @@
  */
 
 import { DialogueState } from "./constants.js";
-import * as NodeTypes from "./nodes/node-types.js";
+import * as Nodes from "./nodes/nodes.js";
 import * as Inspector from "./inspector.js";
 import * as Blackboard from "./blackboard.js";
 import * as Log from "./logger.js";
@@ -84,7 +84,7 @@ function initEvents() {
     const sourceNodeInfo = g_appState.editor.getNodeFromId(output_id);
     const targetNodeInfo = g_appState.editor.getNodeFromId(input_id);
 
-    let errorMessage = NodeTypes.getType(
+    let errorMessage = Nodes.getType(
       sourceNodeInfo.name,
     ).nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo);
 
@@ -99,9 +99,11 @@ function initEvents() {
       return;
     }
 
-    errorMessage = NodeTypes.getType(
-      targetNodeInfo.name,
-    ).nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo);
+    errorMessage = Nodes.getType(targetNodeInfo.name).nvIsNewConnectionValid(
+      connection,
+      sourceNodeInfo,
+      targetNodeInfo,
+    );
 
     if (errorMessage) {
       await Neutralino.os.showMessageBox(`Alert`, errorMessage);
@@ -116,13 +118,13 @@ function initEvents() {
 
     // it is valid
 
-    NodeTypes.getType(sourceNodeInfo.name).nvOnConnectionCreated(
+    Nodes.getType(sourceNodeInfo.name).nvOnConnectionCreated(
       connection,
       sourceNodeInfo,
       targetNodeInfo,
     );
 
-    NodeTypes.getType(targetNodeInfo.name).nvOnConnectionCreated(
+    Nodes.getType(targetNodeInfo.name).nvOnConnectionCreated(
       connection,
       sourceNodeInfo,
       targetNodeInfo,
@@ -135,12 +137,12 @@ function initEvents() {
     const { output_id, input_id } = connection;
     const sourceNodeInfo = g_appState.editor.getNodeFromId(output_id);
     const targetNodeInfo = g_appState.editor.getNodeFromId(input_id);
-    NodeTypes.getType(sourceNodeInfo.name).nvOnConnectionRemoved(
+    Nodes.getType(sourceNodeInfo.name).nvOnConnectionRemoved(
       connection,
       sourceNodeInfo,
       targetNodeInfo,
     );
-    NodeTypes.getType(targetNodeInfo.name).nvOnConnectionRemoved(
+    Nodes.getType(targetNodeInfo.name).nvOnConnectionRemoved(
       connection,
       sourceNodeInfo,
       targetNodeInfo,
@@ -549,7 +551,7 @@ export async function loadDialogueTree(treeData) {
     const nodes = treeData.drawflow.Home.data;
     for (const nodeId in nodes) {
       const node = nodes[nodeId];
-      const latestHTML = NodeTypes.getHtml(node.name, node);
+      const latestHTML = Nodes.getHtml(node.name, node);
       if (latestHTML) {
         node.html = latestHTML;
         // TODO: example migration step, if a new version introduces a new variable, I need to ensure
@@ -655,7 +657,7 @@ export function updateNodeHtml(
 
     if (!nodeElement || !nodeInfo || !nodeInfo.data) return;
 
-    NodeTypes.updateNodeHtmlInNodeView(
+    Nodes.updateNodeHtmlInNodeView(
       nodeElement,
       nodeInfo,
       bbVariablesMap,

@@ -14,7 +14,7 @@ import * as NodeView from "./js/node-view.js";
 import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
-import * as NodeTypes from "./js/nodes/node-types.js";
+import * as Nodes from "./js/nodes/nodes.js";
 import { DialogueState, Extension } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
@@ -231,7 +231,7 @@ async function init() {
   Blackboard.init(g_appState, updateUI);
   Menu.setMenu(Menu.Type.Base, g_appState);
   NodeView.init(g_appState);
-  NodeTypes.init(g_appState);
+  Nodes.init(g_appState);
 
   ///////////////////
 
@@ -491,7 +491,7 @@ async function exportProject() {
         const nodes = treeData.drawflow.Home.data;
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
-          if (node.name === NodeTypes.Type.SHOW_TEXT && node.data.text) {
+          if (node.name === Nodes.Type.SHOW_TEXT && node.data.text) {
             const textValue = node.data.text.trim();
             const textHashId = await generateTextIdFromTextHash(textValue);
             localization[textHashId] = textValue;
@@ -503,9 +503,14 @@ async function exportProject() {
         const simplifiedData = {};
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
+          // switch
+          if (node.name === Nodes.Type.SWITCH && node.data.var_val_0) {
+            node.data.text = node.data.localization_key;
+            delete node.data.localization_key;
+          }
           // localization second pass
           if (
-            node.name === NodeTypes.Type.SHOW_TEXT &&
+            node.name === Nodes.Type.SHOW_TEXT &&
             node.data.text &&
             node.data.localization_key
           ) {

@@ -4,7 +4,7 @@
  * www.binarynonsense.com
  * SPDX-License-Identifier: BSD-2-Clause
  */
-import { Type } from "./node-types.js";
+import { Type } from "./nodes.js";
 import * as TextEditor from "../text-editor.js";
 import * as Blackboard from "../blackboard.js";
 import { DialogueState } from "../constants.js";
@@ -623,7 +623,7 @@ export class Node {
       ></label>
     </div>
     <small class="inspector-help-text"
-      >${isAction ? "List of comma-separated parameters." : isSwitch ? "List of comma-separated values corresponding to the output connections. An extra connection is always added for the 'default' path." : "Value must match the variable type (number, text, boolean)."}</small
+      >${isAction ? "List of comma-separated parameters." : isSwitch ? "List of comma-separated values corresponding to the output connections. Text values should go inside double quotes. Double quotes can be scaped as \\\".\nAn extra connection is always added for the 'default' path." : "Value must match the variable type (number, text, boolean)."}</small
     >
     `;
     container.insertAdjacentHTML("beforeend", html);

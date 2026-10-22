@@ -6,7 +6,7 @@
  */
 
 import { Node } from "./node.js";
-import { Type } from "./node-types.js";
+import { Type } from "./nodes.js";
 import * as Log from "../logger.js";
 
 export class NodeCheckVar extends Node {

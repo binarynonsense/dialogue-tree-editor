@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-import * as NodeTypes from "./nodes/node-types.js";
+import * as Nodes from "./nodes/nodes.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -81,7 +81,7 @@ export function nodeElementSelected(nodeElement, nodeInfo) {
     return;
   }
 
-  NodeTypes.showInInspector(badge, container, nodeElement, nodeInfo);
+  Nodes.showInInspector(badge, container, nodeElement, nodeInfo);
   return;
 }
 
