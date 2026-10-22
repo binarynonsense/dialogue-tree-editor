@@ -47,20 +47,20 @@ export function init(appState) {
   // sidebar html
   const html = `
   <h3>Create Node</h3>
-  <button data-node-type="${Type.SHOW_TEXT}">Show Text</button>
+  <button data-node-type="${Type.SHOW_TEXT}" class="blue-border-left">Show Text</button>
   <hr />  
-  <button data-node-type="${Type.CHECK_VAR}">Check Variable</button>
-  <button data-node-type="${Type.SWITCH}">Switch</button>
+  <button data-node-type="${Type.CHECK_VAR}" class="purple-border-left">Check Variable</button>
+  <button data-node-type="${Type.SWITCH}" class="purple-border-left">Switch</button>
   <hr />
-  <button data-node-type="${Type.SHOW_CHOICES}">Show Choices</button>
-  <button data-node-type="${Type.CHOICE_CONDITION}">Choice Condition</button>
-  <button data-node-type="${Type.CHOICE_TEXT}">Choice Text</button>
+  <button data-node-type="${Type.SHOW_CHOICES}" class="orange-border-left">Show Choices</button>
+  <button data-node-type="${Type.CHOICE_CONDITION}" class="orange-border-left">Choice Condition</button>
+  <button data-node-type="${Type.CHOICE_TEXT}" class="orange-border-left">Choice Text</button>
   <hr />
-  <button data-node-type="${Type.SET_VAR}">Set Variable</button>
-  <button data-node-type="${Type.EXECUTE_ACTION}">Execute Action</button>
+  <button data-node-type="${Type.SET_VAR}" class="pink-border-left">Set Variable</button>
+  <button data-node-type="${Type.EXECUTE_ACTION}" class="pink-border-left">Execute Action</button>
   <hr />
-  <button data-node-type="${Type.ANCHOR}">Anchor</button>
-  <button data-node-type="${Type.GO_TO_ANCHOR}">Go to Anchor</button>
+  <button data-node-type="${Type.ANCHOR}" class="cyan-border-left">Anchor</button>
+  <button data-node-type="${Type.GO_TO_ANCHOR}" class="cyan-border-left">Go to Anchor</button>
   `;
   const root = document.querySelector("#sidebar-node-buttons");
   root.innerHTML = html;

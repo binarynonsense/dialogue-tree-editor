@@ -12,6 +12,16 @@
   --sb-track-color: #3a3a3a;
   --sb-thumb-color: #4e4e4e;
   --sb-thumb-hover: #666666;
+  /* colors */
+  --green: #28a745;
+  --red: #a72828;
+  --grey: #6c757d;
+  --blue: #007bff;
+  --cyan: #17a2b8;
+  --purple: #6f42c1;
+  --pink: #e83e8c;
+  --orange: #fd7e14;
+  --yellow: #bb9729;
 }
 
 body {
@@ -228,37 +238,73 @@ button i {
 /* ************************************************************************* */
 
 .green-bg {
-  background-color: #28a745 !important;
+  background-color: var(--green) !important;
 }
 
 .red-bg {
-  background-color: #a72828 !important;
+  background-color: var(--red) !important;
 }
 
 .grey-bg {
-  background-color: #6c757d !important;
+  background-color: var(--grey) !important;
 }
 
 .blue-bg {
-  background-color: #007bff !important;
+  background-color: var(--blue) !important;
 }
 
 .cyan-bg {
-  background-color: #17a2b8 !important;
+  background-color: var(--cyan) !important;
 }
 
 .purple-bg {
-  background-color: #6f42c1 !important;
+  background-color: var(--purple) !important;
 }
 
 .pink-bg {
-  background-color: #e83e8c !important;
+  background-color: var(--pink) !important;
 }
 
 .orange-bg {
-  background-color: #fd7e14 !important;
+  background-color: var(--orange) !important;
 }
 
 .yellow-bg {
-  background-color: #bb9729 !important;
+  background-color: var(--yellow) !important;
+}
+
+.green-border-left {
+  border-left: 4px solid var(--green) !important;
+}
+
+.red-border-left {
+  border-left: 4px solid var(--red) !important;
+}
+
+.grey-border-left {
+  border-left: 4px solid var(--grey) !important;
+}
+
+.blue-border-left {
+  border-left: 4px solid var(--blue) !important;
+}
+
+.cyan-border-left {
+  border-left: 4px solid var(--cyan) !important;
+}
+
+.purple-border-left {
+  border-left: 4px solid var(--purple) !important;
+}
+
+.pink-border-left {
+  border-left: 4px solid var(--pink) !important;
+}
+
+.orange-border-left {
+  border-left: 4px solid var(--orange) !important;
+}
+
+.yellow-border-left {
+  border-left: 4px solid var(--yellow) !important;
 }
