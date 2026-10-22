@@ -68,8 +68,8 @@ export class NodeCheckVar extends Node {
   _addPinTitles(nodeElement) {
     const pinTrue = nodeElement.querySelector(".outputs .output_1");
     const pinFalse = nodeElement.querySelector(".outputs .output_2");
-    if (pinTrue) pinTrue.setAttribute("title", "Condition True");
-    if (pinFalse) pinFalse.setAttribute("title", "Condition False");
+    if (pinTrue) pinTrue.setAttribute("title", "true");
+    if (pinFalse) pinFalse.setAttribute("title", "false");
   }
 
   ////////////////////////////////////////////////////////////////////////////
