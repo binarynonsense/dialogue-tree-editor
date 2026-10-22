@@ -5,7 +5,7 @@
 
 # SETUP #######################################################################
 
-$ProjectRoot = (Get-Item $PSScriptRoot).Parent.FullName
+$ProjectRoot = (Get-Item $PSScriptRoot).Parent.Parent.FullName
 $SourceDir = Join-Path $ProjectRoot "resources"
 $CfgFile = Join-Path $ProjectRoot "neutralino.config.json"
 $BinDir = Join-Path $ProjectRoot "bin"
