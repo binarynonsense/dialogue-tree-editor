@@ -25,6 +25,10 @@ body {
   display: none !important;
 }
 
+button i {
+  pointer-events: none;
+}
+
 /* ************************************************************************* */
 
 #topbar {
