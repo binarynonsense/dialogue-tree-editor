@@ -25,6 +25,8 @@ const g_appName = "Dialogue Tree Editor";
 TODO:
 
 - use fontawesome for icons?
+- archor node
+- jumpToAnchor node
 
 -----
 
