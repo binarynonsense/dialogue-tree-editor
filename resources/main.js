@@ -24,16 +24,6 @@ const g_appName = "Dialogue Tree Editor";
 /*
 TODO:
 
-- switch node?
-  - challenges / plan: 
-    - node: 
-      - dynamic num of outputs
-      - just show var id, and add the number corresponding to that output
-      connector as a title, similar to check var
-      - have a default node for those that not fit
-    - inspector: control the num of values (same as outputs)
-      create and delete functionality, easier: just a num input
-
 - node classes: add this._numInputs this._numOutputs? 
 problem: future dynamic ones like a switch?
 
@@ -44,6 +34,7 @@ they will still be saved together in the node one params_ key separated by
 commas, so it's compatible with the current simple version, but can make the 
 inspector more usable, add variable id checks so it doesn't rely on the user
 typing names right...
+- similar for the switch one?
 
 - blackboard:
   - if app closes while on it it does immediately even if there are changes, no
