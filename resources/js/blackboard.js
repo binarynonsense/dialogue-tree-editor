@@ -17,11 +17,13 @@ let g_projectActions = [];
 let g_dialogueActions = [];
 let g_projectVariables = [];
 let g_dialogueVariables = [];
+let g_dialogueAnchors = [];
 
 let g_tempProjectActions = [];
 let g_tempDialogueActions = [];
 let g_tempProjectVariables = [];
 let g_tempDialogueVariables = [];
+let g_tempDialogueAnchors = [];
 
 export function getProjectVariables() {
   return g_projectVariables;
@@ -75,6 +77,18 @@ export function getCombinedActionsMap() {
   return combinedMap;
 }
 
+export function getDialogueAnchors() {
+  return g_dialogueAnchors;
+}
+export function setDialogueAnchors(anchors) {
+  g_dialogueAnchors = anchors ?? [];
+}
+export function getCombinedAnchorsMap() {
+  const combinedMap = new Map();
+  g_dialogueAnchors.forEach((anchor) => combinedMap.set(anchor.id, anchor));
+  return combinedMap;
+}
+
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
@@ -83,13 +97,15 @@ export const Mode = {
   SHOW_ALL: "show_all",
   SELECT_ACTION: "select_action",
   SELECT_VARIABLE: "select_dialogue",
+  SELECT_ANCHOR: "select_anchor",
 };
 
 export const Tab = {
-  PROJECT_VARIABLES: "pv_variables",
-  DIALOGUE_VARIABLES: "dv_variables",
-  PROJECT_ACTIONS: "pv_actions",
-  DIALOGUE_ACTIONS: "dv_actions",
+  PROJECT_VARIABLES: "p_variables",
+  DIALOGUE_VARIABLES: "d_variables",
+  PROJECT_ACTIONS: "p_actions",
+  DIALOGUE_ACTIONS: "d_actions",
+  DIALOGUE_ANCHORS: "d_anchors",
 };
 
 let g_currentTab = Tab.PROJECT_VARIABLES;
@@ -115,6 +131,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   g_tempDialogueVariables = structuredClone(g_dialogueVariables);
   g_tempProjectActions = structuredClone(g_projectActions);
   g_tempDialogueActions = structuredClone(g_dialogueActions);
+  g_tempDialogueAnchors = structuredClone(g_dialogueAnchors);
   g_hasUnsavedChanges = false;
   g_filterText = "";
 
@@ -131,6 +148,10 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
     if (tab) g_currentTab = tab;
     else if (!g_currentTab.endsWith("actions"))
       g_currentTab = Tab.PROJECT_ACTIONS;
+  } else if (g_currentMode === Mode.SELECT_ANCHOR) {
+    if (tab) g_currentTab = tab;
+    else if (!g_currentTab.endsWith("anchors"))
+      g_currentTab = Tab.DIALOGUE_ANCHORS;
   }
 
   g_containerElement.innerHTML = `
@@ -157,6 +178,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
         <button class="bb-tab-btn" id="bb-tab-dialogue-actions"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_ACTION) ? "" : " disabled"}>Dialogue Actions</button>
         <button class="bb-tab-btn" id="bb-tab-project-vars"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE ? "" : " disabled"}>Project Variables</button>
         <button class="bb-tab-btn" id="bb-tab-dialogue-vars"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE) ? "" : " disabled"}>Dialogue Variables</button>
+        <button class="bb-tab-btn" id="bb-tab-dialogue-anchors"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_ANCHOR) ? "" : " disabled"}>Dialogue Anchors</button>
       </div>
 
       <div class="bb-content">
@@ -179,9 +201,6 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   document
     .getElementById("bb-btn-apply-changes")
     .addEventListener("click", () => askIfSaveChanges());
-  // document
-  //   .getElementById("bb-btn-export-json")
-  //   .addEventListener("click", exportBlackboard);
 
   const filterInput = document.getElementById("bb-filter-input");
   filterInput.addEventListener("input", (e) => {
@@ -193,6 +212,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   const dialogueActionsTab = document.getElementById("bb-tab-dialogue-actions");
   const projectVarsTab = document.getElementById("bb-tab-project-vars");
   const dialogueVarsTab = document.getElementById("bb-tab-dialogue-vars");
+  const dialogueAnchorsTab = document.getElementById("bb-tab-dialogue-anchors");
 
   projectActionsTab.addEventListener("click", () => {
     switchTab(Tab.PROJECT_ACTIONS);
@@ -205,6 +225,9 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   });
   dialogueVarsTab.addEventListener("click", () => {
     switchTab(Tab.DIALOGUE_VARIABLES);
+  });
+  dialogueAnchorsTab.addEventListener("click", () => {
+    switchTab(Tab.DIALOGUE_ANCHORS);
   });
 
   switchTab(g_currentTab); // calls renderBlackboardList
@@ -242,6 +265,7 @@ function close() {
   g_tempDialogueActions = [];
   g_tempProjectVariables = [];
   g_tempDialogueVariables = [];
+  g_tempDialogueAnchors = [];
   g_filterText = "";
   g_hasUnsavedChanges = false;
   g_selectCallback = null;
@@ -258,13 +282,17 @@ function switchTab(tabName) {
   const dialogueActionsTab = document.getElementById("bb-tab-dialogue-actions");
   const projectVarsTab = document.getElementById("bb-tab-project-vars");
   const dialogueVarsTab = document.getElementById("bb-tab-dialogue-vars");
+  const dialogueAnchorsTab = document.getElementById("bb-tab-dialogue-anchors");
+
   const createNewButton = document.getElementById("bb-btn-create-var");
+
   if (tabName === Tab.PROJECT_VARIABLES) {
     g_currentTab = Tab.PROJECT_VARIABLES;
     projectVarsTab.classList.add("active");
     dialogueVarsTab.classList.remove("active");
     projectActionsTab.classList.remove("active");
     dialogueActionsTab.classList.remove("active");
+    dialogueAnchorsTab.classList.remove("active");
     createNewButton.innerText = "Create Variable";
     renderCurrentTabContent();
   } else if (tabName === Tab.DIALOGUE_VARIABLES) {
@@ -273,6 +301,7 @@ function switchTab(tabName) {
     projectVarsTab.classList.remove("active");
     projectActionsTab.classList.remove("active");
     dialogueActionsTab.classList.remove("active");
+    dialogueAnchorsTab.classList.remove("active");
     createNewButton.innerText = "Create Variable";
     renderCurrentTabContent();
   } else if (tabName === Tab.PROJECT_ACTIONS) {
@@ -281,6 +310,7 @@ function switchTab(tabName) {
     projectVarsTab.classList.remove("active");
     projectActionsTab.classList.add("active");
     dialogueActionsTab.classList.remove("active");
+    dialogueAnchorsTab.classList.remove("active");
     createNewButton.innerText = "Create Action";
     renderCurrentTabContent();
   } else if (tabName === Tab.DIALOGUE_ACTIONS) {
@@ -289,7 +319,17 @@ function switchTab(tabName) {
     projectVarsTab.classList.remove("active");
     projectActionsTab.classList.remove("active");
     dialogueActionsTab.classList.add("active");
+    dialogueAnchorsTab.classList.remove("active");
     createNewButton.innerText = "Create Action";
+    renderCurrentTabContent();
+  } else if (tabName === Tab.DIALOGUE_ANCHORS) {
+    g_currentTab = Tab.DIALOGUE_ANCHORS;
+    dialogueVarsTab.classList.remove("active");
+    projectVarsTab.classList.remove("active");
+    projectActionsTab.classList.remove("active");
+    dialogueActionsTab.classList.remove("active");
+    dialogueAnchorsTab.classList.add("active");
+    createNewButton.innerText = "Create Anchor";
     renderCurrentTabContent();
   }
 }
@@ -305,6 +345,8 @@ function renderCurrentTabContent() {
     g_currentTab === Tab.DIALOGUE_ACTIONS
   ) {
     renderActionsTabContent();
+  } else if (g_currentTab === Tab.DIALOGUE_ANCHORS) {
+    renderAnchorsTabContent();
   }
 }
 
@@ -865,6 +907,186 @@ function renderActionsTabContent() {
 }
 
 //////////////////////////////////////////////////////////////////////////////
+// ANCHORS TAB ///////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function renderAnchorsTabContent() {
+  const tableHeader = document.getElementById("bb-table-header");
+  const tbody = document.getElementById("bb-variable-list");
+  if (!tbody || !tableHeader) return;
+
+  const anchors = g_tempDialogueAnchors;
+  const prefix = "an_";
+
+  tableHeader.innerHTML = `
+    <th>Anchor ID</th>
+    <th>Actions</th>
+  `;
+
+  tbody.innerHTML = "";
+
+  const visibleAnchors = anchors
+    .map((a, i) => ({ anchor: a, index: i }))
+    .filter((item) => item.anchor.id.toLowerCase().includes(g_filterText));
+
+  if (visibleAnchors.length === 0) {
+    const columnsSpan = 2;
+    tbody.innerHTML = `<tr><td colspan="${columnsSpan}">No anchors matched the criteria.</td></tr>`;
+    return;
+  }
+
+  visibleAnchors.forEach(({ anchor, index }) => {
+    const mainRow = document.createElement("tr");
+    const rawDisplayId = anchor.id.substring(3);
+
+    mainRow.innerHTML = `
+      <td>
+        <div class="bb-id-wrapper">
+          <div class="bb-id-container">
+            <span class="bb-prefix">${prefix}</span>
+            <input type="text" class="bb-input-id-raw" value="${rawDisplayId}" data-index="${index}">
+          </div>
+        </div>
+      </td>
+      <td>
+        <button class="bb-btn-used" data-index="${index}" title="Find references"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button class="bb-btn-delete" data-index="${index}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+        ${g_selectCallback ? `<button class="bb-btn-select-choice" data-index="${index}">Select</button>` : ""}
+      </td>
+    `;
+
+    if (g_selectCallback) {
+      mainRow
+        .querySelector(".bb-btn-select-choice")
+        .addEventListener("click", (e) => {
+          const index = parseInt(e.target.dataset.index);
+          const targetedTempItem = anchors[index];
+
+          if (g_hasUnsavedChanges) {
+            const targets = getChanges();
+            const listBreakdown = targets.join(" and ");
+            const msg = `You have unapplied modifications to: ${listBreakdown}. Apply changes before selecting this anchor?`;
+
+            Neutralino.os
+              .showMessageBox("Unapplied Changes", msg, "YES_NO_CANCEL")
+              .then(async (choice) => {
+                if (choice === "YES") {
+                  saveChanges();
+                  const freshDataset = g_dialogueAnchors;
+                  const freshItem = freshDataset.find(
+                    (anchor) => anchor.uuid === targetedTempItem.uuid,
+                  );
+                  g_selectCallback(structuredClone(freshItem));
+                  close();
+                } else if (choice === "NO") {
+                  const trueDataset = g_dialogueAnchors;
+                  const trueItem = trueDataset.find(
+                    (anchor) => anchor.uuid === targetedTempItem.uuid,
+                  );
+                  if (trueItem) {
+                    g_selectCallback(structuredClone(trueItem));
+                    close();
+                  } else {
+                    await Neutralino.os.showMessageBox(
+                      `Alert`,
+                      `"Cannot select a newly created anchor without applying changes first."`,
+                    );
+                  }
+                }
+              });
+          } else {
+            const trueDataset = g_dialogueAnchors;
+            const trueItem = trueDataset.find(
+              (anchor) => anchor.uuid === targetedTempItem.uuid,
+            );
+            g_selectCallback(structuredClone(trueItem));
+            close();
+          }
+        });
+    }
+
+    mainRow
+      .querySelector(".bb-btn-used")
+      .addEventListener("click", async (e) => {
+        const index = parseInt(e.target.dataset.index);
+        const anchorId = anchors[index].id;
+        const nodes = NodeView.getNodesUsingId(anchorId);
+        if (g_appState.dialogue.id) {
+          await Neutralino.os.showMessageBox(
+            `Search Nodes`,
+            `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${anchorId}":\n\n${nodes.length}`,
+          );
+        } else {
+          await Neutralino.os.showMessageBox(
+            `Search Nodes`,
+            `There is no dialogue currently opened.`,
+          );
+        }
+      });
+
+    const inputIdRaw = mainRow.querySelector(".bb-input-id-raw");
+    inputIdRaw.addEventListener("input", (e) => {
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      const oldVal = e.target.value;
+      const cleanedVal = oldVal.replace(/[^a-zA-Z0-9_-]/g, "");
+
+      if (oldVal !== cleanedVal) {
+        e.target.value = cleanedVal;
+        const offset = oldVal.length - cleanedVal.length;
+        e.target.setSelectionRange(start - offset, end - offset);
+      }
+    });
+    inputIdRaw.addEventListener("change", async (e) => {
+      const idx = parseInt(e.target.dataset.index);
+      const oldFullId = anchors[idx].id;
+      let rawInput = e.target.value.trim();
+
+      if (!rawInput) {
+        e.target.value = oldFullId.substring(3);
+        return;
+      }
+
+      const newFullId = prefix + rawInput;
+
+      const duplicate = anchors.some((v, i) => v.id === newFullId && i !== idx);
+      if (duplicate) {
+        await Neutralino.os.showMessageBox(
+          `Alert`,
+          `Anchor ID '${newFullId}' already exists.`,
+        );
+        e.target.value = oldFullId.substring(3);
+        return;
+      }
+
+      if (anchors[idx].id !== newFullId) {
+        anchors[idx].id = newFullId;
+        markAsUnsaved();
+        // onVariableChanged(idx, "id", newFullId, oldFullId);
+      }
+      e.target.value = rawInput;
+    });
+
+    mainRow.querySelector(".bb-btn-delete").addEventListener("click", (e) => {
+      const idx = parseInt(e.target.dataset.index);
+      const removedAnchor = anchors[idx];
+
+      Neutralino.os
+        .showMessageBox("Confirm", `Delete '${removedAnchor.id}'?`, "YES_NO")
+        .then((choice) => {
+          if (choice !== "YES") return;
+          anchors.splice(idx, 1);
+          renderCurrentTabContent();
+          markAsUnsaved();
+          // onVariableDeleted(removedAnchor);
+        });
+    });
+
+    tbody.appendChild(mainRow);
+  });
+}
+
+//////////////////////////////////////////////////////////////////////////////
 // UI ////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
@@ -889,6 +1111,8 @@ function createNew() {
     g_currentTab === Tab.DIALOGUE_ACTIONS
   ) {
     createNewAction();
+  } else if (g_currentTab === Tab.DIALOGUE_ANCHORS) {
+    createNewAnchor();
   }
 }
 
@@ -950,6 +1174,31 @@ function createNewVariable() {
   renderCurrentTabContent();
   markAsUnsaved();
   onVariableCreated(newVar);
+}
+
+function createNewAnchor() {
+  const activeDataset = g_tempDialogueAnchors;
+  const prefix = "an_";
+
+  let baseName = "new_anchor";
+  let uniqueId = prefix + baseName;
+  let counter = 1;
+
+  while (activeDataset.some((anchor) => anchor.id === uniqueId)) {
+    uniqueId = `${prefix}${baseName}_${counter}`;
+    counter++;
+  }
+
+  const newAnchor = {
+    uuid: crypto.randomUUID(),
+    id: uniqueId,
+    description: "",
+  };
+
+  activeDataset.push(newAnchor);
+  renderCurrentTabContent();
+  markAsUnsaved();
+  // onActionCreated(newAnchor);
 }
 
 function markAsUnsaved() {
@@ -1014,12 +1263,23 @@ function saveChanges() {
     }
   });
 
+  const originalDialogueAnchorsMap = new Map(
+    g_dialogueAnchors.map((anchor) => [anchor.uuid, anchor]),
+  );
+  g_tempDialogueAnchors.forEach((tempAnchor) => {
+    const originalAnchor = originalDialogueAnchorsMap.get(tempAnchor.uuid);
+    if (originalAnchor && originalAnchor.id !== tempAnchor.id) {
+      changedIds.push({ oldId: originalAnchor.id, newId: tempAnchor.id });
+    }
+  });
+
   const numNodesUpdated = NodeView.propagateIdChanges(changedIds);
 
   g_projectVariables = structuredClone(g_tempProjectVariables);
   g_dialogueVariables = structuredClone(g_tempDialogueVariables);
   g_projectActions = structuredClone(g_tempProjectActions);
   g_dialogueActions = structuredClone(g_tempDialogueActions);
+  g_dialogueAnchors = structuredClone(g_tempDialogueAnchors);
 
   // NOTE: any change should mark dialogue as unsaved
   // this way when saving dialogue, project will be saved too
@@ -1043,12 +1303,15 @@ function getChanges() {
   const dialogueVarsChanged =
     JSON.stringify(g_dialogueVariables) !==
     JSON.stringify(g_tempDialogueVariables);
+  const dialogueAnchorsChanged =
+    JSON.stringify(g_dialogueAnchors) !== JSON.stringify(g_tempDialogueAnchors);
 
   let targets = [];
   if (projectActionsChanged) targets.push("Project Actions");
   if (dialogueActionsChanged) targets.push("Dialogue Actions");
   if (projectVarsChanged) targets.push("Project Variables");
   if (dialogueVarsChanged) targets.push("Dialogue Variables");
+  if (dialogueAnchorsChanged) targets.push("Dialogue Anchors");
 
   return targets;
 }

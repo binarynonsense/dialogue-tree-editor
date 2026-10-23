@@ -71,6 +71,7 @@ const g_appState = {
   async saveDialogueData() {
     this.dialogue.data.blackboard.variables = Blackboard.getDialogueVariables();
     this.dialogue.data.blackboard.actions = Blackboard.getDialogueActions();
+    this.dialogue.data.blackboard.anchors = Blackboard.getDialogueAnchors();
     const result = await Workspace.saveDataInDialogueFile(
       this.project.folderPath,
       this.dialogue.id,
@@ -115,9 +116,13 @@ const g_appState = {
       Blackboard.setDialogueActions(
         this.dialogue.data.blackboard.actions ?? [],
       );
+      Blackboard.setDialogueAnchors(
+        this.dialogue.data.blackboard.anchors ?? [],
+      );
     } else {
       Blackboard.setDialogueVariables([]);
       Blackboard.setDialogueActions([]);
+      Blackboard.setDialogueAnchors([]);
     }
 
     Log.debug(`[Main] Active dialogue changed to: ${dialogueId}`);
