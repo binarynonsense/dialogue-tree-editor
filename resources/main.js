@@ -788,10 +788,12 @@ Version: ${NL_APPVERSION}
 TODO:
 
 - Anchor and GoToAnchor nodes
-  - use blackboard ids
+  - alert if using a go to id with no corresponding anchor?
+      - yellow margin?
 
 - modals:
   - use custom info modal instead of Neutralino.os.showMessageBox
+  - add licenses folder texts reader modal
 
 -----
 
