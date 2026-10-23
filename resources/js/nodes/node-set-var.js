@@ -51,6 +51,6 @@ export class NodeSetVar extends Node {
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
     this._insAddBlackboardId(0, container, nodeElement, nodeInfo);
-    this._insAddValue(0, container, nodeElement, nodeInfo);
+    this._insAddBlackboardValue(0, container, nodeElement, nodeInfo);
   }
 }

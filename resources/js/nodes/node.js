@@ -586,7 +586,7 @@ export class Node {
 
   // VALUE ///////////////////////////////////////////////////////////////////
 
-  _insAddValue(index, container, nodeElement, nodeInfo) {
+  _insAddBlackboardValue(index, container, nodeElement, nodeInfo) {
     const nodeInfoData = nodeInfo.data || {};
     const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
     const isSwitch = nodeInfo.name === Type.BRANCH_VALUES;
