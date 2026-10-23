@@ -492,7 +492,7 @@ export class Node {
             typeBadge.classList.remove("ins-hidden", "is-missing");
           }
         } else {
-          idInput.value = `⚠️ MISSING: ${newId}`;
+          idInput.value = `${newId}`;
           idInput.dataset[`id-${index}`] = newId;
           idInput.title = `Missing Reference: ${newId}`;
           idInput.style.color = "#ff4d4d";
@@ -589,7 +589,6 @@ export class Node {
   _insAddBlackboardValue(index, container, nodeElement, nodeInfo) {
     const nodeInfoData = nodeInfo.data || {};
     const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
-    const isSwitch = nodeInfo.name === Type.BRANCH_VALUES;
     const valueDataKey = isAction ? "params_" + index : "var_val_" + index;
 
     ////
@@ -597,14 +596,14 @@ export class Node {
     <label
       for=${"ins-value-input-" + index}"
       class="inspector-label"
-      >${isAction ? "Parameters" : isSwitch ? "Values" : "Value"}</label
+      >${isAction ? "Parameters" : "Value"}</label
     >
     <!-- text input type -->
     <input
       type="text"
       id="${"ins-value-input-" + index}"
       class="inspector-input"
-      placeholder="${isAction ? "Add parameters here..." : isSwitch ? "Add values here..." : "Add value here..."}"
+      placeholder="${isAction ? "Add parameters here..." : "Add value here..."}"
     />
     <!-- checkbox input type -->
     <div
@@ -623,7 +622,7 @@ export class Node {
       ></label>
     </div>
     <small class="inspector-help-text"
-      >${isAction ? "List of comma-separated parameters." : isSwitch ? "List of comma-separated values corresponding to the output connections. Text values should go inside double quotes. Double quotes can be scaped as \\\".\nAn extra connection is always added for the 'default' path." : "Value must match the variable type (number, text, boolean)."}</small
+      >${isAction ? "List of comma-separated parameters." : "Value must match the variable type (number, text, boolean)."}</small
     >
     `;
     container.insertAdjacentHTML("beforeend", html);
@@ -646,11 +645,7 @@ export class Node {
       ? Blackboard.getCombinedActions()
       : Blackboard.getCombinedVariables();
     const bbData = bb.find((entry) => entry.id === datasetId);
-    const bbDataType = bbData
-      ? isAction || isSwitch
-        ? "text"
-        : bbData.type
-      : "text";
+    const bbDataType = bbData ? (isAction ? "text" : bbData.type) : "text";
 
     const updateValueElements = (newValue) => {
       if (bbDataType === "bool") {

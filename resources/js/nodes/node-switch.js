@@ -86,7 +86,7 @@ export class NodeSwitch extends Node {
     const nodeInfoData = nodeInfo.data;
     const varIdDivs = nodeElement.querySelectorAll(".field-var_id");
 
-    const result = separateValues(nodeInfoData.var_val_0);
+    const valuesArray = separateValues(nodeInfoData.var_val_0);
 
     varIdDivs.forEach((varIdDiv) => {
       // id
@@ -118,38 +118,13 @@ export class NodeSwitch extends Node {
       if (varValDiv) {
         const rawVal = nodeInfoData["var_val_" + index];
         if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
-          let areAllValid = true;
-          if (activeVarType === "bool") {
-            for (let index = 0; index < result.length; index++) {
-              const value = result[index];
-              const trimmed = String(value).trim();
-              if (trimmed !== "true" && trimmed !== "false") {
-                areAllValid = false;
-                break;
-              }
-            }
-          } else if (activeVarType === "number") {
-            for (let index = 0; index < result.length; index++) {
-              const value = result[index];
-              const trimmed = String(value).trim();
-              if (
-                !/^-?\d*\.?\d*$/.test(trimmed) &&
-                trimmed !== "" &&
-                trimmed !== "-"
-              ) {
-                areAllValid = false;
-                break;
-              }
-            }
-          } else {
-            // TODO: check all had double quotes or just admit anything?
-          }
-          if (result.length === 0 || !areAllValid) {
+          const areAllValid = this._areValuesValid(valuesArray, activeVarType);
+          if (valuesArray.length === 0 || !areAllValid) {
             varValDiv.textContent = `⚠️ ${rawVal}`;
             varValDiv.classList.add("ins-node-error");
             varValDiv.classList.remove("is-placeholder");
           } else {
-            varValDiv.textContent = result.join(" | ");
+            varValDiv.textContent = valuesArray.join(" | ");
             varValDiv.classList.remove("ins-node-error");
             varValDiv.classList.remove("is-placeholder");
           }
@@ -169,7 +144,89 @@ export class NodeSwitch extends Node {
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
     this._insAddBlackboardId(0, container, nodeElement, nodeInfo);
-    this._insAddBlackboardValue(0, container, nodeElement, nodeInfo);
+    this._insAddValues(0, container, nodeElement, nodeInfo);
+  }
+
+  _insAddValues(index, container, nodeElement, nodeInfo) {
+    const nodeInfoData = nodeInfo.data || {};
+    const valueDataKey = "var_val_" + index;
+
+    ////
+    const html = `
+      <label
+        for=${"ins-value-input-" + index}"
+        class="inspector-label"
+        >Values</label
+      >
+      <!-- text input type -->
+      <input
+        type="text"
+        id="${"ins-value-input-" + index}"
+        class="inspector-input"
+        placeholder="Add values here..."
+      />
+      <small class="inspector-help-text"
+        >List of comma-separated values corresponding to the output connections. Text values should go inside double quotes. Double quotes can be escaped as \\\".\nAn extra connection is always added for the 'default' path.</small
+      >
+      `;
+    container.insertAdjacentHTML("beforeend", html);
+
+    ////
+    const idInput = container.querySelector("#ins-id-input-" + index);
+    const valueInput = container.querySelector("#ins-value-input-" + index);
+
+    const datasetId = idInput.dataset[`id-${index}`];
+    const bb = Blackboard.getCombinedVariables();
+    const bbData = bb.find((entry) => entry.id === datasetId);
+    const bbDataType = bbData ? bbData.type : "text";
+
+    const updateValueElements = (newValue) => {
+      const valuesArray = separateValues(newValue);
+      if (newValue !== null && valueInput) {
+        valueInput.value = newValue;
+      }
+      if (newValue !== undefined && newValue !== null && newValue !== "") {
+        const areAllValid = this._areValuesValid(valuesArray, bbDataType);
+        if (valuesArray.length === 0 || !areAllValid) {
+          valueInput.style.borderColor = "#dc3545";
+        } else {
+          valueInput.style.borderColor = "";
+        }
+      } else {
+        valueInput.style.borderColor = "";
+      }
+      // if (bbDataType === "bool") {
+      //   if (newValue !== null && valueInput) {
+      //     valueInput.value = newValue;
+      //   }
+      // } else {
+      //   if (newValue !== null && valueInput) {
+      //     valueInput.value = newValue;
+      //   }
+      //   // if (valueInput) {
+      //   //   const trimmed = valueInput.value.trim();
+      //   //   const isNumberValid =
+      //   //     /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
+      //   //   if (bbDataType === "number" && !isNumberValid && trimmed !== "") {
+      //   //     valueInput.style.borderColor = "#dc3545";
+      //   //   } else {
+      //   //     valueInput.style.borderColor = "";
+      //   //   }
+      //   // }
+      // }
+    };
+
+    updateValueElements(nodeInfoData[valueDataKey]);
+
+    ////
+
+    valueInput.addEventListener("input", () => {
+      const updatedData = { ...nodeInfo.data };
+      updatedData[valueDataKey] = valueInput.value;
+      updateValueElements(valueInput.value);
+      //
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
+    });
   }
 
   _insUpdateNodeInfo(nodeInfo, updatedData) {
@@ -182,5 +239,39 @@ export class NodeSwitch extends Node {
     nodeInfo.data = updatedData;
     this._editor.updateNodeDataFromId(nodeInfo.id, updatedData);
     this._editor.dispatch("nodeInfoChanged", nodeInfo.id);
+  }
+
+  ////////////////////////////////////////////////////////////////////////////
+  // HELPERS /////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+
+  _areValuesValid(valuesArray, type) {
+    let areAllValid = true;
+    if (type === "bool") {
+      for (let index = 0; index < valuesArray.length; index++) {
+        const value = valuesArray[index];
+        const trimmed = String(value).trim();
+        if (trimmed !== "true" && trimmed !== "false") {
+          areAllValid = false;
+          break;
+        }
+      }
+    } else if (type === "number") {
+      for (let index = 0; index < valuesArray.length; index++) {
+        const value = valuesArray[index];
+        const trimmed = String(value).trim();
+        if (
+          !/^-?\d*\.?\d*$/.test(trimmed) &&
+          trimmed !== "" &&
+          trimmed !== "-"
+        ) {
+          areAllValid = false;
+          break;
+        }
+      }
+    } else {
+      // TODO: check all had double quotes or just admit anything?
+    }
+    return areAllValid;
   }
 }
