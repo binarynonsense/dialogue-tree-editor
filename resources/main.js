@@ -413,10 +413,15 @@ async function exportProject() {
         let localization = {};
         // localization first pass
         const nodes = treeData.drawflow.Home.data;
+        Log.test(nodes);
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
-          if (node.name === Nodes.Type.SHOW_TEXT && node.data.text) {
-            const textValue = node.data.text.trim();
+          if (
+            (node.name === Nodes.Type.SHOW_TEXT ||
+              node.name === Nodes.Type.CHOICE_TEXT) &&
+            node.data.text_0
+          ) {
+            const textValue = node.data.text_0.trim();
             const textHashId = await generateTextIdFromTextHash(textValue);
             localization[textHashId] = textValue;
             node.data.localization_key = textHashId;
@@ -433,11 +438,12 @@ async function exportProject() {
           }
           // localization second pass
           if (
-            node.name === Nodes.Type.SHOW_TEXT &&
-            node.data.text &&
+            (node.name === Nodes.Type.SHOW_TEXT ||
+              node.name === Nodes.Type.CHOICE_TEXT) &&
+            node.data.text_0 &&
             node.data.localization_key
           ) {
-            node.data.text = node.data.localization_key;
+            node.data.text_0 = node.data.localization_key;
             delete node.data.localization_key;
           }
           // get and sort outputs
@@ -506,7 +512,7 @@ async function exportProject() {
       .join("");
     // 20 chars (80 bits) should provide enough safety against collsions
     // and be visually more pleasant than the whole thing.
-    return `idv_${hashHex.substring(0, 20)}`;
+    return `loc_${hashHex.substring(0, 20)}`;
     // return `text_${hashHex}`;
   }
 }
