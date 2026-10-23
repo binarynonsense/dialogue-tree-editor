@@ -782,7 +782,7 @@ Version: ${NL_APPVERSION}
 TODO:
 
 - Anchor and GoToAnchor nodes
-  - add Dialogue Anchors section to blackboard
+  - use blackboard ids
 
 - modals:
   - use custom info modal instead of Neutralino.os.showMessageBox
