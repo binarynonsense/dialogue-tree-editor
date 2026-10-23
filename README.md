@@ -17,6 +17,16 @@ I designed the editor to be the source of truth for dialogues in the game, the t
 - Variable Ids and Action Ids are created and used in the editor (for a whole project or a particular dialogue) and it's the games's task to implement the needed bridge code for them to work (I've added some example bridge code from my Unity game to the examples folder).
 - Text lines are written in full in the editor in the nodes that require them, in the reference language (English, for example), and will be exported to the dialogue .loc files containing an id and the corresponding full text for every text input in the dialogue's nodes, and that can be used to create localization files (a node will point to an id and that id can be used to retrive the localized text).
 
+## Controls
+
+- Left click on a node selects it (press shift to select multiple).
+- Left click on empty space deselects all.
+- Left click on empty space and drag creates a selection box, any node inside it will be selected.
+- Left click on a node and drag moves it (and any other selected one).
+- Right click and drag moves the canvas.
+- Mouse wheel changes the zoom.
+- Supr deletes the selected node/s.
+
 ## Development: Updating Neutralino
 
 Needed downloads:
