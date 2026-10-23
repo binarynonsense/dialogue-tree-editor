@@ -1,7 +1,7 @@
 {
-  "applicationId": "com.binarynonsense.dialoguetool",
+  "applicationId": "com.binarynonsense.adte",
   "version": "0.1.0",
-  "applicationName": "Dialogue Tree Editor",
+  "applicationName": "ADTE - Dialogue Tree Editor",
   "author": "Álvaro Garcia - www.binarynonsense.com",
 
   "defaultMode": "window",
@@ -21,7 +21,7 @@
 
   "modes": {
     "window": {
-      "title": "Dialogue Tree Editor",
+      "title": "ADTE - Dialogue Tree Editor",
       "width": 1200,
       "height": 800,
       "minWidth": 800,
