@@ -5,6 +5,13 @@ A dialogue tree editor for games.
 This is a tool made for myself to use in my game development projects. I'm releasing it as open source in case the tool itself or the source is useful to others but I'll only be focusing on things I want or need it to do and making it work on my computers.
 If someone suggests some feature that I think fits my goals for the tool and have time to implement it I may try, but no promises (same for bug fixes).
 
+## Contents:
+
+- [Current State](#current_state)
+- [Design Decisions](#design_decisions)
+- [Controls](#controls)
+- [Development](#development)
+
 ## Current State
 
 This is still a work in progress and it's not yet finished or ready for outside use.
@@ -27,9 +34,9 @@ I designed the editor to be the source of truth for dialogues in the game, the t
 - Mouse wheel changes the zoom.
 - Supr deletes the selected node/s.
 
-## Development: Updating Neutralino
+## Development
 
-Needed downloads:
+Updating Neutralino, needed downloads:
 
 - The binaries:
   - https://github.com/neutralinojs/neutralinojs/releases
