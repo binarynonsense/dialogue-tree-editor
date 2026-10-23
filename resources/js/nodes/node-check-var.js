@@ -78,7 +78,7 @@ export class NodeCheckVar extends Node {
 
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
-    this._insAddId(0, container, nodeElement, nodeInfo);
+    this._insAddBlackboardId(0, container, nodeElement, nodeInfo);
     this._insAddCondition(0, container, nodeElement, nodeInfo);
     this._insAddValue(0, container, nodeElement, nodeInfo);
   }

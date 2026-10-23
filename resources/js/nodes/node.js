@@ -414,9 +414,9 @@ export class Node {
     });
   }
 
-  // ID //////////////////////////////////////////////////////////////////////
+  // BB ID ////////////////////////////////////////////////////////////////////
 
-  _insAddId(index, container, nodeElement, nodeInfo) {
+  _insAddBlackboardId(index, container, nodeElement, nodeInfo) {
     const nodeInfoData = nodeInfo.data || {};
     const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
     const idDataKey = isAction ? "action_id_" + index : "var_id_" + index;
