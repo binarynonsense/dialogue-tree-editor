@@ -40,12 +40,19 @@ export class Node {
     return false;
   }
 
-  nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
+  nvUpdateNodeHtml(
+    nodeElement,
+    nodeInfo,
+    bbVariablesMap,
+    bbActionsMap,
+    bbAnchorsMap,
+  ) {
     return this._nvUpdateNodeHtmlAll(
       nodeElement,
       nodeInfo,
       bbVariablesMap,
       bbActionsMap,
+      bbAnchorsMap,
     );
   }
 
@@ -200,7 +207,13 @@ export class Node {
     }
   }
 
-  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
+  _nvUpdateNodeHtmlAll(
+    nodeElement,
+    nodeInfo,
+    bbVariablesMap,
+    bbActionsMap,
+    bbAnchorsMap,
+  ) {
     return true;
   }
 
@@ -341,6 +354,31 @@ export class Node {
     });
   }
 
+  _nvUpdateNodeHtmlAnchors(nodeElement, nodeInfo, bbAnchorsMap) {
+    const nodeInfoData = nodeInfo.data;
+    const anchorIdDiv = nodeElement.querySelector(".field-anchor_id");
+    // id
+    const index = anchorIdDiv.dataset.index;
+    if (!bbAnchorsMap) bbAnchorsMap = Blackboard.getCombinedAnchorsMap();
+    if (nodeInfoData["anchor_id_" + index]) {
+      const anchorDef = bbAnchorsMap.get(nodeInfoData["anchor_id_" + index]);
+
+      if (anchorDef) {
+        anchorIdDiv.textContent = nodeInfoData["anchor_id_" + index];
+        anchorIdDiv.classList.remove("ins-node-error");
+        anchorIdDiv.classList.remove("is-placeholder");
+      } else {
+        anchorIdDiv.textContent = `⚠️ ${nodeInfoData["anchor_id_" + index]}`;
+        anchorIdDiv.classList.add("ins-node-error");
+        anchorIdDiv.classList.remove("is-placeholder");
+      }
+    } else {
+      anchorIdDiv.textContent = "(No anchor chosen)";
+      anchorIdDiv.classList.add("is-placeholder");
+      anchorIdDiv.classList.remove("ins-node-error");
+    }
+  }
+
   ////////////////////////////////////////////////////////////////////////////
   // INSPECTOR HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
@@ -418,9 +456,35 @@ export class Node {
 
   _insAddBlackboardId(index, container, nodeElement, nodeInfo) {
     const nodeInfoData = nodeInfo.data || {};
-    const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
-    const idDataKey = isAction ? "action_id_" + index : "var_id_" + index;
 
+    let idDataKey = "var_id_" + index;
+    let idLabel = "Variable ID";
+    let idPlaceHolder = "-- No Variable Selected --";
+    let idHelpText = "Variable IDs can be managed in the blackboard.";
+    let bb = Blackboard.getCombinedVariables();
+    let bbMode = Blackboard.Mode.SELECT_VARIABLE;
+    let updateTypeBadge = true;
+
+    if (nodeInfo.name === Type.EXECUTE_ACTION) {
+      idDataKey = "action_id_" + index;
+      idLabel = "Action ID";
+      idPlaceHolder = "-- No Action Selected --";
+      idHelpText = "Action IDs can be managed in the blackboard.";
+      bb = Blackboard.getCombinedActions();
+      bbMode = Blackboard.Mode.SELECT_ACTION;
+      updateTypeBadge = false;
+    } else if (
+      nodeInfo.name === Type.ANCHOR ||
+      nodeInfo.name === Type.GO_TO_ANCHOR
+    ) {
+      idDataKey = "anchor_id_" + index;
+      idLabel = "Anchor ID";
+      idPlaceHolder = "-- No Anchor Selected --";
+      idHelpText = "Anchor IDs can be managed in the blackboard.";
+      bb = Blackboard.getDialogueAnchors();
+      bbMode = Blackboard.Mode.SELECT_ANCHOR;
+      updateTypeBadge = false;
+    }
     ////
     const html = `
     <div
@@ -432,7 +496,7 @@ export class Node {
       "
     >
       <label for="${"ins-id-input-" + index}" class="inspector-label"
-        >${isAction ? "Action" : "Variable"} ID</label
+        >${idLabel}</label
       >
       <span
         id="${"ins-id-type-badge-" + index}"
@@ -446,7 +510,7 @@ export class Node {
         class="inspector-input"
         disabled
         data-id-${index}=""
-        placeholder="-- No ${isAction ? "Action" : "Variable"} Selected --"
+        placeholder="${idPlaceHolder}"
       />
       <button
         type="button"
@@ -458,7 +522,7 @@ export class Node {
       </button>
     </div>
     <small class="inspector-help-text"
-      >${isAction ? "Action" : "Variable"} IDs can be managed in the blackboard.</small
+      >${idHelpText}</small
     >
     `;
     container.insertAdjacentHTML("beforeend", html);
@@ -478,16 +542,13 @@ export class Node {
         idInput.style.color = "#dfdfdf";
         if (typeBadge) typeBadge.classList.add("ins-hidden");
       } else {
-        const bb = isAction
-          ? Blackboard.getCombinedActions()
-          : Blackboard.getCombinedVariables();
         const bbData = bb.find((entry) => entry.id === newId);
         if (bbData) {
           idInput.value = bbData.id;
           idInput.dataset[`id-${index}`] = bbData.id;
           idInput.title = bbData.id;
           idInput.style.color = "#dfdfdf";
-          if (!isAction) {
+          if (updateTypeBadge) {
             typeBadge.textContent = bbData.type;
             typeBadge.classList.remove("ins-hidden", "is-missing");
           }
@@ -496,7 +557,7 @@ export class Node {
           idInput.dataset[`id-${index}`] = newId;
           idInput.title = `Missing Reference: ${newId}`;
           idInput.style.color = "#ff4d4d";
-          if (!isAction) {
+          if (updateTypeBadge) {
             typeBadge.textContent = "MISSING";
             typeBadge.classList.remove("ins-hidden");
             typeBadge.classList.add("is-missing");
@@ -510,23 +571,17 @@ export class Node {
     ////
 
     selectButton.addEventListener("click", () => {
-      Blackboard.open(
-        isAction
-          ? Blackboard.Mode.SELECT_ACTION
-          : Blackboard.Mode.SELECT_VARIABLE,
-        undefined,
-        (bbData) => {
-          if (bbData && bbData.id) {
-            const newId = bbData.id || "";
-            updateIdInput(newId);
-            const updatedData = { ...nodeInfo.data };
-            updatedData[idDataKey] = newId;
-            this._insUpdateNodeInfo(nodeInfo, updatedData);
-            // brute force, rebuild all
-            this._insAddAll(container, nodeElement, nodeInfo);
-          }
-        },
-      );
+      Blackboard.open(bbMode, undefined, (bbData) => {
+        if (bbData && bbData.id) {
+          const newId = bbData.id || "";
+          updateIdInput(newId);
+          const updatedData = { ...nodeInfo.data };
+          updatedData[idDataKey] = newId;
+          this._insUpdateNodeInfo(nodeInfo, updatedData);
+          // brute force, rebuild all
+          this._insAddAll(container, nodeElement, nodeInfo);
+        }
+      });
     });
   }
 

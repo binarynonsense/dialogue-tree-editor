@@ -61,7 +61,13 @@ export class NodeSwitch extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
+  _nvUpdateNodeHtmlAll(
+    nodeElement,
+    nodeInfo,
+    bbVariablesMap,
+    bbActionsMap,
+    bbAnchorsMap,
+  ) {
     const result = separateValues(nodeInfo.data.var_val_0);
     this._nvAdjustNodeOutputs(nodeElement, nodeInfo, result.length + 1);
     this._addPinTitles(nodeElement, nodeInfo, result);

@@ -7,6 +7,7 @@
 
 import { Node } from "./node.js";
 import { Type } from "./nodes.js";
+import * as Log from "../logger.js";
 
 export class NodeGoToAnchor extends Node {
   constructor(appState) {
@@ -18,32 +19,37 @@ export class NodeGoToAnchor extends Node {
     const html = `
   <div class="title cyan-bg">Go to Anchor</div>
   <div class="node-body">
-    <div class="readonly-input-view field-anchor_id"></div>
-    <input type="text" df-anchor_id style="display: none;">
+    <div class="readonly-input-view field-anchor_id" data-index="0"></div>
+    <input type="text" df-anchor_id_0 style="display: none;">
   </div>`;
     return html;
   }
 
   nvAddNewNode() {
-    return this._nvAddNewNode(this._type, { anchor_id: "" }, 1, 0);
+    return this._nvAddNewNode(this._type, { anchor_id_0: "" }, 1, 0);
   }
 
   ////////////////////////////////////////////////////////////////////////////
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  //   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
-  //     // this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbVariablesMap);
-  //     return true;
-  //   }
+  _nvUpdateNodeHtmlAll(
+    nodeElement,
+    nodeInfo,
+    bbVariablesMap,
+    bbActionsMap,
+    bbAnchorsMap,
+  ) {
+    this._nvUpdateNodeHtmlAnchors(nodeElement, nodeInfo, bbAnchorsMap);
+    return true;
+  }
 
   ////////////////////////////////////////////////////////////////////////////
   // INSPECTOR HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  //   _insAddAll(container, nodeElement, nodeInfo) {
-  //     container.innerHTML = "";
-  //     // this._insAddId(0, container, nodeElement, nodeInfo);
-  //     // this._insAddValue(0, container, nodeElement, nodeInfo);
-  //   }
+  _insAddAll(container, nodeElement, nodeInfo) {
+    container.innerHTML = "";
+    this._insAddBlackboardId(0, container, nodeElement, nodeInfo);
+  }
 }

@@ -637,6 +637,7 @@ export function updateAllNodesHtml(doUnsaveCheck = true) {
       doUnsaveCheck,
       Blackboard.getCombinedVariablesMap(),
       Blackboard.getCombinedActionsMap(),
+      Blackboard.getCombinedAnchorsMap(),
     );
   });
 }
@@ -646,6 +647,7 @@ export function updateNodeHtml(
   doUnsaveCheck = true,
   bbVariablesMap = undefined,
   bbActionsMap = undefined,
+  bbAnchorsMap = undefined,
 ) {
   if (doUnsaveCheck) markAsUnsavedIfNotImporting();
 
@@ -662,6 +664,7 @@ export function updateNodeHtml(
       nodeInfo,
       bbVariablesMap,
       bbActionsMap,
+      bbAnchorsMap,
     );
     return;
   });
@@ -721,11 +724,12 @@ function unselectNodeElement(nodeElement) {
     const wasInList = g_appState.selection.selectedNodes.has(id);
     if (g_appState.selection.selectedNodes.has(id)) {
       g_appState.selection.selectedNodes.delete(id);
-    } else if (hasSelectedClass) {
-      Log.warning(
-        `[NodeView] Unselected a node that wasn't in the selected list. ${id}`,
-      );
     }
+    // else if (hasSelectedClass) {
+    //   Log.warning(
+    //     `[NodeView] Unselected a node that wasn't in the selected list. ${id}`,
+    //   );
+    // }
     if (wasInList) Inspector.nodeElementUnselected(nodeElement);
   } catch (error) {
     Log.error(error);

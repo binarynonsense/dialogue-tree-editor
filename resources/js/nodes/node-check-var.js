@@ -56,7 +56,13 @@ export class NodeCheckVar extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
+  _nvUpdateNodeHtmlAll(
+    nodeElement,
+    nodeInfo,
+    bbVariablesMap,
+    bbActionsMap,
+    bbAnchorsMap,
+  ) {
     // check pins
     this._nvAdjustNodeOutputs(nodeElement, nodeInfo, 2);
     this._addPinTitles(nodeElement);

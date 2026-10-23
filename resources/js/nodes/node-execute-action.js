@@ -39,7 +39,13 @@ export class NodeExecuteAction extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap) {
+  _nvUpdateNodeHtmlAll(
+    nodeElement,
+    nodeInfo,
+    bbVariablesMap,
+    bbActionsMap,
+    bbAnchorsMap,
+  ) {
     this._nvUpdateNodeHtmlActions(nodeElement, nodeInfo, bbActionsMap);
     return true;
   }

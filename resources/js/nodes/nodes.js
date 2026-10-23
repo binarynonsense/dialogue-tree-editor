@@ -87,11 +87,18 @@ export function updateNodeHtmlInNodeView(
   nodeInfo,
   bbVariablesMap,
   bbActionsMap,
+  bbAnchorsMap,
 ) {
   if (
     !g_nodes
       .get(nodeInfo.name)
-      ?.nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap, bbActionsMap)
+      ?.nvUpdateNodeHtml(
+        nodeElement,
+        nodeInfo,
+        bbVariablesMap,
+        bbActionsMap,
+        bbAnchorsMap,
+      )
   ) {
     console.warn(`No update node function for: "${nodeInfo.name}"`);
   }
