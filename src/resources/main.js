@@ -795,6 +795,10 @@ TODO:
   - use custom info modal instead of Neutralino.os.showMessageBox
   - add licenses folder texts reader modal
 
+- logger
+  - try await Neutralino.app.writeProcessOutput("Log to stdout"); 
+  to log to the terminal
+
 -----
 
 - use in game (partitally started)
