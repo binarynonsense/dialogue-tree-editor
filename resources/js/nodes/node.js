@@ -589,7 +589,7 @@ export class Node {
   _insAddValue(index, container, nodeElement, nodeInfo) {
     const nodeInfoData = nodeInfo.data || {};
     const isAction = nodeInfo.name === Type.EXECUTE_ACTION;
-    const isSwitch = nodeInfo.name === Type.SWITCH;
+    const isSwitch = nodeInfo.name === Type.BRANCH_VALUES;
     const valueDataKey = isAction ? "params_" + index : "var_val_" + index;
 
     ////

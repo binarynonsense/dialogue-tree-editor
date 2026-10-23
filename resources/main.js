@@ -423,7 +423,7 @@ async function exportProject() {
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
           // switch
-          if (node.name === Nodes.Type.SWITCH && node.data.var_val_0) {
+          if (node.name === Nodes.Type.BRANCH_VALUES && node.data.var_val_0) {
             node.data.var_val_0 = separateValues(node.data.var_val_0);
           }
           // localization second pass

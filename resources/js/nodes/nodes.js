@@ -17,8 +17,8 @@ export const Type = {
   START: "start",
   SHOW_TEXT: "show_text",
   SET_VAR: "set_var",
-  CHECK_VAR: "check_var",
-  SWITCH: "switch",
+  BRANCH_CONDITION: "branch_condition",
+  BRANCH_VALUES: "branch_values",
   EXECUTE_ACTION: "execute_action",
   SHOW_CHOICES: "show_choices",
   CHOICE_CONDITION: "choice_condition",
@@ -35,8 +35,8 @@ export function init(appState) {
   g_nodes.set(Type.START, new NodeStart(g_appState));
   g_nodes.set(Type.SHOW_TEXT, new NodeShowText(g_appState));
   g_nodes.set(Type.SET_VAR, new NodeSetVar(g_appState));
-  g_nodes.set(Type.CHECK_VAR, new NodeCheckVar(g_appState));
-  g_nodes.set(Type.SWITCH, new NodeSwitch(g_appState));
+  g_nodes.set(Type.BRANCH_CONDITION, new NodeCheckVar(g_appState));
+  g_nodes.set(Type.BRANCH_VALUES, new NodeSwitch(g_appState));
   g_nodes.set(Type.EXECUTE_ACTION, new NodeExecuteAction(g_appState));
   g_nodes.set(Type.SHOW_CHOICES, new NodeShowChoices(g_appState));
   g_nodes.set(Type.CHOICE_CONDITION, new NodeChoiceCondition(g_appState));
@@ -48,8 +48,8 @@ export function init(appState) {
   const html = `
   <h3>Create Node</h3>
   <button data-node-type="${Type.SHOW_TEXT}" class="blue-border-left">Show Text</button>
-  <button data-node-type="${Type.CHECK_VAR}" class="purple-border-left">Check Variable</button>
-  <button data-node-type="${Type.SWITCH}" class="purple-border-left">Switch</button>
+  <button data-node-type="${Type.BRANCH_CONDITION}" class="purple-border-left">Branch (Condition)</button>
+  <button data-node-type="${Type.BRANCH_VALUES}" class="purple-border-left">Branch (Values)</button>
   <button data-node-type="${Type.SHOW_CHOICES}" class="orange-border-left">Show Choices</button>
   <button data-node-type="${Type.CHOICE_CONDITION}" class="orange-border-left">Choice Condition</button>
   <button data-node-type="${Type.CHOICE_TEXT}" class="orange-border-left">Choice Text</button>

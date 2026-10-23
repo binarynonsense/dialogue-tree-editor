@@ -12,12 +12,12 @@ import * as Log from "../logger.js";
 export class NodeCheckVar extends Node {
   constructor(appState) {
     super(appState);
-    this._type = Type.CHECK_VAR;
+    this._type = Type.BRANCH_CONDITION;
   }
 
   getHtml(nodeInfo) {
     const html = `
-  <div class="title purple-bg">Check Variable</div>
+  <div class="title purple-bg">Branch (Condition)</div>
   <div class="node-body">
     <div class="readonly-input-view field-var_id" data-index="0"></div>
     <div class="readonly-select-view field-condition" data-index="0"></div>

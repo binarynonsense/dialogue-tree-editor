@@ -16,12 +16,12 @@ import * as Log from "../logger.js";
 export class NodeSwitch extends Node {
   constructor(appState) {
     super(appState);
-    this._type = Type.SWITCH;
+    this._type = Type.BRANCH_VALUES;
   }
 
   getHtml(nodeInfo) {
     const html = `
-  <div class="title purple-bg">Switch</div>
+  <div class="title purple-bg">Branch (Values)</div>
   <div class="node-body">
     <div class="readonly-input-view field-var_id" data-index="0"></div>
     <div class="readonly-select-view field-condition" data-index="0">=</div>    
