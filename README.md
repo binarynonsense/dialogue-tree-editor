@@ -10,7 +10,7 @@ This is still a work in progress and it's not yet finished or ready for outside 
 
 ## Design Decisions
 
-I designed the editor to be the source of truth for dialogues in the game, the tree editor has no knowledge of the game's engine and exports the necessary data for the engine to adapt to it:
+I designed the editor to be the source of truth for dialogues in the game, the tree editor has no knowledge of the game's engine and exports the necessary data for the engine to adapt to it. The dialogues are built in the editor independently of anything else:
 
 - Exporting a project will generate a series of files: a project blackboard file "project.board" and a ".dialogue" file and a ".loc" per dialogue. It's the engine's task to implement the code needed to interpret them to be able to navigate a dialogue, do the corresponding node logic, manage the blackboard...
 - Variable Ids and Action Ids are created and used in the editor (for a whole project or a particular dialogue) and it's the engine's task to implement the needed bridge code for them to work (I've added some example bridge code from my Unity game to the examples folder).
