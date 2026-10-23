@@ -621,7 +621,7 @@ export function propagateIdChanges(changedIds) {
 
   if (totalPropagations > 0) {
     Log.debug(
-      `[NodeView] Successfully propagated ${totalPropagations} changed node variables.`,
+      `[NodeView] Successfully propagated ${totalPropagations} changed ids.`,
     );
   }
   return totalPropagations;
