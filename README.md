@@ -14,7 +14,7 @@ I designed the editor to be the source of truth for dialogues in the game, the t
 
 - Exporting a project will generate a series of files: a project blackboard file "project.board" and a ".dialogue" file and a ".loc" per dialogue. It's the engine's task to implement the code needed to interpret them to be able to navigate a dialogue, do the corresponding node logic, manage the blackboard...
 - Variable Ids and Action Ids are created and used in the editor (for a whole project or a particular dialogue) and it's the engine's task to implement the needed bridge code for them to work (I've added some example bridge code from my Unity game to the examples folder).
-- Text lines are written in full (in English if that's the main language for the project) in the editor as they will be seen by the player and will be exported to the dialogue .loc files containing a hash and the full text for each entry, so they can be used for localization (a node will point to a hash and that hash can be used to retrive the localizaed text).
+- Text lines are written in full (in English if that's the main language for the project) in the editor as they will be seen by the player and will be exported to the dialogue .loc files containing a hash and the full text for each entry, and that can be used to create localization files (a node will point to a hash and that hash can be used to retrive the localized text).
 
 ## Development: Updating Neutralino
 
