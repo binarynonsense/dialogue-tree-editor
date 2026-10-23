@@ -15,12 +15,24 @@ function getConfigPath() {
 
 export async function saveGlobalConfig(configData) {
   try {
+    const appDataDir = window.NL_DATAPATH;
+    if (!appDataDir) {
+      Log.error("[AppUtils] appDataDir is not defined.");
+      return;
+    }
     const configPath = getConfigPath();
     const dataString = JSON.stringify(configData, null, 2);
+    try {
+      await Neutralino.filesystem.readDirectory(appDataDir);
+    } catch (error) {
+      // NOTE: this happens on the first run
+      await Neutralino.filesystem.createDirectory(appDataDir);
+      Log.debug(`[AppUtils] Created ${appDataDir} as it didn't exist yet.`);
+    }
     await Neutralino.filesystem.writeFile(configPath, dataString);
     Log.debug(`[AppUtils] Saved global config to ${configPath}`);
   } catch (error) {
-    Log.error("[AppUtils] Failed to save global app config:", error);
+    Log.error("[AppUtils] Failed to save global app config: " + error);
   }
 }
 
@@ -33,7 +45,7 @@ export async function loadGlobalConfig() {
       return JSON.parse(text);
     }
   } catch (error) {
-    Log.debug("[AppUtils] No global config found or read error:", error);
+    Log.debug("[AppUtils] No global config found or read error: " + error);
   }
   return { lastProjectPath: null }; // default state
 }
