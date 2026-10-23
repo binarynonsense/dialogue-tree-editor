@@ -7,8 +7,8 @@ If someone suggests some feature that I think fits my goals for the tool and hav
 
 ## Contents:
 
-- [Current State](#current_state)
-- [Design Decisions](#design_decisions)
+- [Current State](#current-state)
+- [Design Decisions](#design-decisions)
 - [Controls](#controls)
 - [Development](#development)
 
