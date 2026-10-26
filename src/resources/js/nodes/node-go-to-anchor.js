@@ -41,6 +41,17 @@ export class NodeGoToAnchor extends Node {
     bbAnchorsMap,
   ) {
     this._nvUpdateNodeHtmlAnchors(nodeElement, nodeInfo, bbAnchorsMap);
+    ///
+    const title = nodeElement.querySelector(".title");
+    if (!title) return;
+    const check = nodeElement.querySelectorAll(
+      ".field-error, .field-placeholder",
+    );
+    if (check.length > 0) {
+      title.classList.add("title-icon-unlinked");
+    } else {
+      title.classList.remove("title-icon-unlinked");
+    }
     return true;
   }
 
