@@ -809,7 +809,6 @@ TODO:
       - yellow margin?
 
 - modals:
-  - use custom info modal instead of Neutralino.os.showMessageBox
   - add licenses folder texts reader modal
 
 - logger
