@@ -217,12 +217,8 @@ async function init() {
 
   Inspector.init(g_appState, updateUI);
   // initDialoguesSelect();
-
   updateUI();
-
-  await showSelectProjectModal(g_appState.globalConfig.lastProjectPath, false);
-
-  updateUI();
+  showSelectProjectModal(g_appState.globalConfig.lastProjectPath, false);
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -273,8 +269,8 @@ function updateUI() {
 // PROJECTS //////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-async function showSelectProjectModal(startingFolder, canCancel) {
-  await Modals.showSelectProjectModal(
+function showSelectProjectModal(startingFolder, canCancel) {
+  Modals.showSelectProjectModal(
     startingFolder,
     Workspace.getDataInProjectFile, // function pointer
     async (result) => {
