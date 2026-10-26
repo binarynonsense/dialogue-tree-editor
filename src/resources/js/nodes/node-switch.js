@@ -160,7 +160,6 @@ export class NodeSwitch extends Node {
     ////
     const html = `
       <label
-        for=${"ins-value-input-" + index}"
         class="inspector-label"
         >Values</label
       >

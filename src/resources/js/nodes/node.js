@@ -680,7 +680,6 @@ export class Node {
     ////
     const html = `
     <label
-      for=${"ins-value-input-" + index}"
       class="inspector-label"
       >${isAction ? "Parameters" : "Value"}</label
     >
@@ -702,7 +701,6 @@ export class Node {
         class="inspector-checkbox"
       />
       <label
-        for="${"ins-value-checkbox-" + index}"
         id="${"ins-value-checkbox-label-" + index}"
         class="inspector-checkbox-label"
       ></label>
