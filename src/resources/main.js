@@ -296,7 +296,8 @@ async function showSelectProjectModal(startingFolder, canCancel) {
 
 async function deleteCurrentProject() {
   if (!g_appState.project.data) return;
-  let choice = await Neutralino.os.showMessageBox(
+  Modals.showInfoModal(
+    Modals.Level.APP,
     `Delete Project`,
     `
 Are you sure you want to delete the project folder and all its contents? 
@@ -306,13 +307,14 @@ ${g_appState.project.data.name}
 
 Project Folder:
 ${g_appState.project.folderPath}`,
-    "YES_NO",
+    "Yes",
+    async () => {
+      await Workspace.deleteProjectFolder(g_appState.project.folderPath);
+      NodeView.clearView();
+      await showSelectProjectModal(undefined, false);
+    },
+    "No",
   );
-  if (choice === "YES") {
-    await Workspace.deleteProjectFolder(g_appState.project.folderPath);
-    NodeView.clearView();
-    await showSelectProjectModal(undefined, false);
-  }
 }
 
 async function renameCurrentProject() {
@@ -390,15 +392,19 @@ async function exportProject() {
       }
     }
     if (failed > 0) {
-      await Neutralino.os.showMessageBox(
+      Modals.showInfoModal(
+        Modals.Level.APP,
         `Failure`,
         `${failed} files couldn't be exported to ${result.folderPath}.`,
+        "OK",
       );
     } else {
       // TODO: show notification/toast instead?
-      await Neutralino.os.showMessageBox(
+      Modals.showInfoModal(
+        Modals.Level.APP,
         `Success`,
         `Files correctly exported to ${result.folderPath}.`,
+        "OK",
       );
     }
   });
@@ -593,27 +599,27 @@ async function saveCurrentDialogue() {
 async function deleteDialogue(dialogueId) {
   if (!dialogueId) return false;
 
-  let choice = await Neutralino.os.showMessageBox(
+  Modals.showInfoModal(
+    Modals.Level.APP,
     "Delete " + dialogueId,
     `Are you sure you want to delete the dialogue?
 
-Dialogue File:
-${dialogueId}.dia`,
-    "YES_NO",
+    Dialogue File:
+    ${dialogueId}.dia`,
+    "Yes",
+    async () => {
+      await Workspace.deleteDialogueFile(
+        g_appState.project.folderPath,
+        dialogueId,
+      );
+      if (g_appState.dialogue.id && dialogueId === g_appState.dialogue.id) {
+        NodeView.clearView();
+        g_appState.setActiveDialogue(null);
+      }
+      await rebuildDialoguesList();
+    },
+    "No",
   );
-  if (choice === "YES") {
-    const didDelete = await Workspace.deleteDialogueFile(
-      g_appState.project.folderPath,
-      dialogueId,
-    );
-    if (g_appState.dialogue.id && dialogueId === g_appState.dialogue.id) {
-      NodeView.clearView();
-      g_appState.setActiveDialogue(null);
-    }
-    await rebuildDialoguesList();
-    return didDelete;
-  }
-  return false;
 }
 
 async function deleteCurrentDialogue() {
@@ -698,25 +704,33 @@ function initNeutralino() {
 
   Neutralino.events.on("windowClose", async () => {
     if (g_appState.dialogue.state === DialogueState.UNSAVED) {
-      let choice = await Neutralino.os.showMessageBox(
-        "Unsaved Changes",
-        "You have unsaved changes. Do you want to save before exiting?",
-        "YES_NO_CANCEL",
-      );
-      if (choice === "YES") {
+      const choice = await new Promise((resolve) => {
+        Modals.showInfoModal(
+          // TODO: is this the right level?
+          Modals.Level.APP,
+          "Unsaved Changes",
+          "You have unsaved changes. Do you want to save before exiting?",
+          "Yes",
+          () => resolve("Yes"),
+          "No",
+          () => resolve("No"),
+          "Cancel",
+          () => resolve("Cancel"),
+        );
+      });
+      if (choice === "Yes") {
         await saveCurrentDialogue();
-      } else if (choice === "NO") {
-        // don't really needed
-      } else if (choice === "CANCEL") {
-        return; // don't close
+      } else if (choice === "Cancel") {
+        return; //don't close
       }
+      //////////
+      if (g_appState.project.folderPath && g_appState.project.data) {
+        await g_appState.saveProjectData();
+      }
+      await g_appState.saveGlobalConfig();
+      // TODO: clean up more here if needed
+      Neutralino.app.exit();
     }
-    if (g_appState.project.folderPath && g_appState.project.data) {
-      await g_appState.saveProjectData();
-    }
-    await g_appState.saveGlobalConfig();
-    // TODO: clean up more here if needed
-    Neutralino.app.exit();
   });
 
   Neutralino.events.on("mainMenuItemClicked", async (event) => {
@@ -768,7 +782,8 @@ function initNeutralino() {
     }
     ///////////////////
     else if (clickedMenuId === "showAbout") {
-      await Neutralino.os.showMessageBox(
+      Modals.showInfoModal(
+        Modals.Level.APP,
         g_appName,
         `
 Made by: Álvaro García
@@ -776,6 +791,7 @@ www.binarynonsense.com
 
 Version: ${NL_APPVERSION}          
         `,
+        "OK",
       );
     }
     ///////////////////

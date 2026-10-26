@@ -8,10 +8,13 @@
 import * as Menu from "../menu.js";
 import * as Log from "../logger.js";
 
+// CUSTOM
 export * from "./modal-select-project.js";
 export * from "./modal-dialogue-name.js";
 export * from "./modal-edit-text.js";
 export * from "./modal-export-project.js";
+// GENERIC
+export * from "./modal-info.js";
 
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////

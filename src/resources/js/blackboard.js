@@ -7,6 +7,7 @@
 
 import * as Inspector from "./inspector.js";
 import * as NodeView from "./node-view.js";
+import * as Modals from "./modals/modals.js";
 import * as Log from "./logger.js";
 
 //////////////////////////////////////////////////////////////////////////////
@@ -479,9 +480,11 @@ function renderVariablesTabContent() {
                     g_selectCallback(structuredClone(trueItem));
                     close();
                   } else {
-                    await Neutralino.os.showMessageBox(
+                    Modals.showInfoModal(
+                      Modals.Level.BLACKBOARD,
                       `Alert`,
                       `"Cannot select a newly created variable without applying changes first."`,
+                      "OK",
                     );
                   }
                 }
@@ -507,14 +510,18 @@ function renderVariablesTabContent() {
         const variableId = variables[index].id;
         const nodes = NodeView.getNodesUsingId(variableId);
         if (g_appState.dialogue.id) {
-          await Neutralino.os.showMessageBox(
+          Modals.showInfoModal(
+            Modals.Level.BLACKBOARD,
             `Search Nodes`,
             `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${variableId}":\n\n${nodes.length}`,
+            "OK",
           );
         } else {
-          await Neutralino.os.showMessageBox(
+          Modals.showInfoModal(
+            Modals.Level.BLACKBOARD,
             `Search Nodes`,
             `There is no dialogue currently opened.`,
+            "OK",
           );
         }
       });
@@ -563,9 +570,11 @@ function renderVariablesTabContent() {
         (v, i) => v.id === newFullId && i !== idx,
       );
       if (duplicate) {
-        await Neutralino.os.showMessageBox(
+        Modals.showInfoModal(
+          Modals.Level.BLACKBOARD,
           `Alert`,
           `Variable ID '${newFullId}' already exists.`,
+          "OK",
         );
         e.target.value = oldFullId.substring(3);
         return;
@@ -788,9 +797,11 @@ function renderActionsTabContent() {
                     g_selectCallback(structuredClone(trueItem));
                     close();
                   } else {
-                    await Neutralino.os.showMessageBox(
+                    Modals.showInfoModal(
+                      Modals.Level.BLACKBOARD,
                       `Alert`,
                       `"Cannot select a newly created action without applying changes first."`,
+                      "OK",
                     );
                   }
                 }
@@ -816,14 +827,18 @@ function renderActionsTabContent() {
         const actionId = actions[index].id;
         const nodes = NodeView.getNodesUsingId(actionId);
         if (g_appState.dialogue.id) {
-          await Neutralino.os.showMessageBox(
+          Modals.showInfoModal(
+            Modals.Level.BLACKBOARD,
             `Search Nodes`,
             `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${actionId}":\n\n${nodes.length}`,
+            "OK",
           );
         } else {
-          await Neutralino.os.showMessageBox(
+          Modals.showInfoModal(
+            Modals.Level.BLACKBOARD,
             `Search Nodes`,
             `There is no dialogue currently opened.`,
+            "OK",
           );
         }
       });
@@ -870,9 +885,11 @@ function renderActionsTabContent() {
 
       const duplicate = actions.some((v, i) => v.id === newFullId && i !== idx);
       if (duplicate) {
-        await Neutralino.os.showMessageBox(
+        Modals.showInfoModal(
+          Modals.Level.BLACKBOARD,
           `Alert`,
           `Action ID '${newFullId}' already exists.`,
+          "OK",
         );
         e.target.value = oldFullId.substring(3);
         return;
@@ -987,9 +1004,11 @@ function renderAnchorsTabContent() {
                     g_selectCallback(structuredClone(trueItem));
                     close();
                   } else {
-                    await Neutralino.os.showMessageBox(
+                    Modals.showInfoModal(
+                      Modals.Level.BLACKBOARD,
                       `Alert`,
                       `"Cannot select a newly created anchor without applying changes first."`,
+                      "OK",
                     );
                   }
                 }
@@ -1012,14 +1031,18 @@ function renderAnchorsTabContent() {
         const anchorId = anchors[index].id;
         const nodes = NodeView.getNodesUsingId(anchorId);
         if (g_appState.dialogue.id) {
-          await Neutralino.os.showMessageBox(
+          Modals.showInfoModal(
+            Modals.Level.BLACKBOARD,
             `Search Nodes`,
             `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${anchorId}":\n\n${nodes.length}`,
+            "OK",
           );
         } else {
-          await Neutralino.os.showMessageBox(
+          Modals.showInfoModal(
+            Modals.Level.BLACKBOARD,
             `Search Nodes`,
             `There is no dialogue currently opened.`,
+            "OK",
           );
         }
       });
@@ -1051,9 +1074,11 @@ function renderAnchorsTabContent() {
 
       const duplicate = anchors.some((v, i) => v.id === newFullId && i !== idx);
       if (duplicate) {
-        await Neutralino.os.showMessageBox(
+        Modals.showInfoModal(
+          Modals.Level.BLACKBOARD,
           `Alert`,
           `Anchor ID '${newFullId}' already exists.`,
+          "OK",
         );
         e.target.value = oldFullId.substring(3);
         return;

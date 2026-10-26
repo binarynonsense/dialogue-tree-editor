@@ -178,7 +178,8 @@
   color: #ddd;
   line-height: 1.5;
   margin: 0;
-  text-align: center;
+  text-align: left;
+  word-wrap: break-word;
 }
 
 .modal-text-danger {

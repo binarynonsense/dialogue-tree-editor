@@ -6,6 +6,7 @@
  */
 
 import * as Menu from "./menu.js";
+import * as Modals from "./modals/modals.js";
 import * as Log from "./logger.js";
 
 export function open(initialText, onSave, onCancel = null) {
@@ -190,12 +191,21 @@ export function open(initialText, onSave, onCancel = null) {
   async function handleCancel() {
     const hasChanges = textarea.value !== (initialText || "");
     if (hasChanges) {
-      const choice = await Neutralino.os.showMessageBox(
-        "Unsaved Changes",
-        "There are unsaved changes, are you sure you want to exit the editor?",
-        "YES_NO",
-      );
-      if (choice !== "YES") return;
+      const choice = await new Promise((resolve) => {
+        Modals.showInfoModal(
+          Modals.Level.BLACKBOARD,
+          "Unsaved Changes",
+          "There are unsaved changes, are you sure you want to exit the editor?",
+          "Yes",
+          () => resolve("Yes"),
+          "No",
+          () => resolve("No"),
+        );
+      });
+      if (choice === "No") {
+        return;
+      }
+      //////
     }
     closeEditor();
     if (onCancel) onCancel();

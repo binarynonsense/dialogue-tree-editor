@@ -9,6 +9,7 @@ import { DialogueState } from "./constants.js";
 import * as Nodes from "./nodes/nodes.js";
 import * as Inspector from "./inspector.js";
 import * as Blackboard from "./blackboard.js";
+import * as Modals from "./modals/modals.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -89,7 +90,7 @@ function initEvents() {
     ).nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo);
 
     if (errorMessage) {
-      await Neutralino.os.showMessageBox(`Alert`, errorMessage);
+      Modals.showInfoModal(Modals.Level.NODE_VIEW, `Alert`, errorMessage, "OK");
       g_appState.editor.removeSingleConnection(
         output_id,
         input_id,
@@ -106,7 +107,7 @@ function initEvents() {
     );
 
     if (errorMessage) {
-      await Neutralino.os.showMessageBox(`Alert`, errorMessage);
+      Modals.showInfoModal(Modals.Level.NODE_VIEW, `Alert`, errorMessage, "OK");
       g_appState.editor.removeSingleConnection(
         output_id,
         input_id,
@@ -496,9 +497,11 @@ function initCustomSelectionHandling() {
         }
       });
       if (triedToDeleteStart) {
-        await Neutralino.os.showMessageBox(
+        Modals.showInfoModal(
+          Modals.Level.NODE_VIEW,
           `Info`,
           `You are not allowed to delete the Start node of a dialogue.`,
+          "OK",
         );
       }
 
