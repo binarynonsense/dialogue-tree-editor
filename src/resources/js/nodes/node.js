@@ -769,7 +769,6 @@ export class Node {
             /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
 
           if (bbDataType === "number" && !isNumberValid && trimmed !== "") {
-            Log.test(isNumberValid);
             valueInput.classList.add("ins-field-error");
           } else {
             valueInput.classList.remove("ins-field-error");

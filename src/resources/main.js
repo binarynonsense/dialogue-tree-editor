@@ -418,7 +418,6 @@ async function exportProject() {
         let localization = {};
         // localization first pass
         const nodes = treeData.drawflow.Home.data;
-        Log.test(nodes);
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
           if (
