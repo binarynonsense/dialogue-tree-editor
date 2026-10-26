@@ -723,14 +723,14 @@ function initNeutralino() {
       } else if (choice === "Cancel") {
         return; //don't close
       }
-      //////////
-      if (g_appState.project.folderPath && g_appState.project.data) {
-        await g_appState.saveProjectData();
-      }
-      await g_appState.saveGlobalConfig();
-      // TODO: clean up more here if needed
-      Neutralino.app.exit();
     }
+    //////////
+    if (g_appState.project.folderPath && g_appState.project.data) {
+      await g_appState.saveProjectData();
+    }
+    await g_appState.saveGlobalConfig();
+    // TODO: clean up more here if needed
+    Neutralino.app.exit();
   });
 
   Neutralino.events.on("mainMenuItemClicked", async (event) => {
