@@ -49,7 +49,7 @@ export function open(initialText, onSave, onCancel = null) {
 
       <div class="te-footer">
         <button class="bb-btn bb-btn-apply" id="te-btn-save">Apply Changes</button>
-        <button class="bb-btn" id="te-btn-cancel" style="background-color: #21262d; color: #c9d1d9; border: 1px solid rgba(240, 246, 252, 0.1);">Cancel</button>
+        <button class="bb-btn" id="te-btn-cancel">Cancel</button>
       </div>
     </div>
   `;

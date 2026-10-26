@@ -24,7 +24,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #444;
   padding-bottom: 15px;
 }
 
@@ -34,16 +33,11 @@
   color: #fff;
 }
 
-.bb-content {
-  flex: 1;
-  overflow-y: auto;
-}
-
 .bb-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 20px 0;
+  margin: 20px 25px;
 }
 
 .bb-toolbar .bb-actions {
@@ -61,7 +55,7 @@
 }
 
 .bb-filter-container:focus-within {
-  border-color: #388bfd;
+  border-color: #fff;
 }
 
 .bb-filter-input {
@@ -83,13 +77,14 @@
 }
 
 .bb-filter-container:focus-within .bb-search-icon {
-  color: #388bfd;
+  color: #fff;
 }
 
 .bb-tabs {
   display: flex;
-  border-bottom: 2px solid #333;
-  margin-bottom: 15px;
+  /* border-bottom: 2px solid #333; */
+  margin: 0 25px;
+  margin-bottom: 10px;
 }
 
 .bb-tab-btn {
@@ -100,9 +95,9 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-  transition: all 0.2s;
+  border: 1px solid #444;
+  /* margin-bottom: -2px; */
+  margin-right: 5px;
 }
 
 .bb-tab-btn:hover {
@@ -110,8 +105,8 @@
 }
 
 .bb-tab-btn.active {
-  color: #388bfd;
-  border-bottom-color: #388bfd;
+  color: #fff;
+  border-bottom-color: #fff;
 }
 
 .bb-tab-btn:disabled {
@@ -152,7 +147,7 @@
 } */
 
 /* .bb-btn-apply {
-  background-color: #388bfd;
+  background-color: #fff;
   color: white;
   margin-left: 8px;
 }
@@ -172,7 +167,7 @@
 } */
 
 .bb-btn-export {
-  /* background-color: #388bfd;
+  /* background-color: #fff;
   color: white; */
   margin-left: 8px;
 }
@@ -192,7 +187,7 @@
 }
 
 .bb-close-btn:hover {
-  color: #999;
+  color: #aaa;
 }
 
 .bb-btn-used,
@@ -222,7 +217,7 @@
 }
 
 .bb-btn-used:hover {
-  background-color: #388bfd;
+  background-color: #fff;
 } */
 
 .bb-btn-delete {
@@ -257,16 +252,22 @@
 
 .bb-desc-toggle-btn:hover,
 .bb-desc-toggle-btn.has-content {
-  color: #388bfd;
+  color: #fff;
+}
+
+.bb-content {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0 25px;
 }
 
 .bb-table {
-  width: 95%;
+  width: 100%;
   border-collapse: collapse;
   text-align: left;
   margin: auto;
   border: 1px solid #333;
-  margin-top: 20px;
+  /* margin-top: 20px; */
 }
 
 .bb-table th,
@@ -306,7 +307,7 @@
 }
 
 .bb-id-container:focus-within {
-  border-color: #388bfd;
+  border-color: #fff;
 }
 
 .bb-prefix {
@@ -363,7 +364,7 @@
 }
 
 .bb-select-type:focus {
-  border-color: #388bfd;
+  border-color: #fff;
   outline: none;
 }
 
@@ -385,7 +386,7 @@
 }
 
 .bb-textarea-desc:focus {
-  border-color: #388bfd;
+  border-color: #fff;
   color: #fff;
   outline: none;
 }
@@ -400,7 +401,7 @@
 }
 
 .bb-input-value:focus {
-  border-color: #388bfd;
+  border-color: #fff;
   outline: none;
 }
 
@@ -411,12 +412,6 @@
 }
 
 /* Toolbar Extension for Filter Bar */
-.bb-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 20px 0;
-}
 
 .bb-toolbar .bb-actions {
   margin: 0;
@@ -432,7 +427,7 @@
 }
 
 .bb-filter-container:focus-within {
-  border-color: #388bfd;
+  border-color: #fff;
 }
 
 .bb-filter-input {
@@ -459,7 +454,7 @@
 
 .bb-desc-toggle-btn:hover,
 .bb-desc-toggle-btn.has-content {
-  color: #388bfd;
+  color: #fff;
 }
 
 .bb-drawer-row {
@@ -488,7 +483,7 @@
 }
 
 .bb-textarea-desc:focus {
-  border-color: #388bfd;
+  border-color: #fff;
   color: #fff;
   outline: none;
 }
