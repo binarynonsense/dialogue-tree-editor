@@ -19,7 +19,7 @@ import { separateValues } from "./js/nodes/node.js";
 import { DialogueState, Extension } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
-const g_appName = "Dialogue Tree Editor";
+const g_appName = "ADTE - Dialogue Tree Editor";
 
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////
@@ -232,13 +232,15 @@ async function init() {
 async function updateTitle() {
   let title = g_appName;
   if (g_appState.project.folderPath && g_appState.project.data) {
-    title = (g_appState.project.data.name ?? "Unnamed Project") + " - " + title;
+    title =
+      (g_appState.project.data.name ?? "Unnamed Project") + " :: " + title;
     if (g_appState.dialogue.id) {
-      let dialogueName = `${g_appState.dialogue.id}.${Extension.TOOL_DIALOGUE} (${g_appState.dialogue.data.name})`;
+      // let dialogueName = `${g_appState.dialogue.id}.${Extension.TOOL_DIALOGUE} (${g_appState.dialogue.data.name})`;
+      let dialogueName = `${g_appState.dialogue.data.name}`;
       if (g_appState.dialogue.state === DialogueState.UNSAVED) {
         dialogueName = "*" + dialogueName;
       }
-      title = dialogueName + " - " + title;
+      title = dialogueName + " :: " + title;
     }
   }
   await Neutralino.window.setTitle(title);
