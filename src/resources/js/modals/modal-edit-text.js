@@ -10,7 +10,7 @@ import * as Log from "../logger.js";
 import { openModal, closeModal, Level } from "./modals.js";
 
 export function showEditText(
-  titleLabelText,
+  titleText,
   inputLabelText,
   currentValue,
   onConfirm,
@@ -23,7 +23,7 @@ export function showEditText(
   window.className = "modal-container";
 
   window.innerHTML = `
-        <div class="modal-title">${titleLabelText}</div>
+        <div class="modal-title">${titleText}</div>
         
         <div class="modal-field">
             <label for="edit-input-field">${inputLabelText}</label>
