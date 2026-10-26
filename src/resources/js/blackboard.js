@@ -237,22 +237,30 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   g_updateUI();
 }
 
-export function requestClose() {
+export async function requestClose() {
   if (g_hasUnsavedChanges) {
     const targets = getChanges();
     const listBreakdown = targets.join(" and ");
     const messageText = `You have unapplied modifications to: ${listBreakdown}. Save changes before leaving?`;
-
-    Neutralino.os
-      .showMessageBox("Unapplied Changes", messageText, "YES_NO_CANCEL")
-      .then((choice) => {
-        if (choice === "YES") {
-          saveChanges();
-          close();
-        } else if (choice === "NO") {
-          close();
-        }
-      });
+    const choice = await new Promise((resolve) => {
+      Modals.showInfoModal(
+        Modals.Level.BLACKBOARD,
+        "Unapplied Changes",
+        messageText,
+        "Yes",
+        () => resolve("Yes"),
+        "No",
+        () => resolve("No"),
+        "Cancel",
+        () => resolve("Cancel"),
+      );
+    });
+    if (choice === "Yes") {
+      saveChanges();
+      close();
+    } else if (choice === "No") {
+      close();
+    }
   } else {
     close();
   }
@@ -453,42 +461,46 @@ function renderVariablesTabContent() {
             const targets = getChanges();
             const listBreakdown = targets.join(" and ");
             const msg = `You have unapplied modifications to: ${listBreakdown}. Apply changes before selecting this variable?`;
+            Modals.showInfoModal(
+              Modals.Level.BLACKBOARD,
+              "Unapplied Changes",
+              msg,
+              "Yes",
+              () => {
+                saveChanges();
+                const freshDataset = isDialogue
+                  ? g_dialogueVariables
+                  : g_projectVariables;
+                const freshItem = freshDataset.find(
+                  (v) => v.uuid === targetedTempItem.uuid,
+                );
 
-            Neutralino.os
-              .showMessageBox("Unapplied Changes", msg, "YES_NO_CANCEL")
-              .then(async (choice) => {
-                if (choice === "YES") {
-                  saveChanges();
-                  const freshDataset = isDialogue
-                    ? g_dialogueVariables
-                    : g_projectVariables;
-                  const freshItem = freshDataset.find(
-                    (v) => v.uuid === targetedTempItem.uuid,
-                  );
+                g_selectCallback(structuredClone(freshItem));
+                close();
+              },
+              "No",
+              () => {
+                const trueDataset = isDialogue
+                  ? g_dialogueVariables
+                  : g_projectVariables;
+                const trueItem = trueDataset.find(
+                  (v) => v.uuid === targetedTempItem.uuid,
+                );
 
-                  g_selectCallback(structuredClone(freshItem));
+                if (trueItem) {
+                  g_selectCallback(structuredClone(trueItem));
                   close();
-                } else if (choice === "NO") {
-                  const trueDataset = isDialogue
-                    ? g_dialogueVariables
-                    : g_projectVariables;
-                  const trueItem = trueDataset.find(
-                    (v) => v.uuid === targetedTempItem.uuid,
+                } else {
+                  Modals.showInfoModal(
+                    Modals.Level.BLACKBOARD,
+                    `Alert`,
+                    `"Cannot select a newly created variable without applying changes first."`,
+                    "OK",
                   );
-
-                  if (trueItem) {
-                    g_selectCallback(structuredClone(trueItem));
-                    close();
-                  } else {
-                    Modals.showInfoModal(
-                      Modals.Level.BLACKBOARD,
-                      `Alert`,
-                      `"Cannot select a newly created variable without applying changes first."`,
-                      "OK",
-                    );
-                  }
                 }
-              });
+              },
+              "Cancel",
+            );
           } else {
             const trueDataset = isDialogue
               ? g_dialogueVariables
@@ -628,16 +640,19 @@ function renderVariablesTabContent() {
     mainRow.querySelector(".bb-btn-delete").addEventListener("click", (e) => {
       const idx = parseInt(e.target.dataset.index);
       const removedVariable = variables[idx];
-
-      Neutralino.os
-        .showMessageBox("Confirm", `Delete '${removedVariable.id}'?`, "YES_NO")
-        .then((choice) => {
-          if (choice !== "YES") return;
+      Modals.showInfoModal(
+        Modals.Level.BLACKBOARD,
+        "Confirm",
+        `Delete '${removedVariable.id}'?`,
+        "Yes",
+        () => {
           variables.splice(idx, 1);
           renderCurrentTabContent();
           markAsUnsaved();
           onVariableDeleted(removedVariable);
-        });
+        },
+        "No",
+      );
     });
 
     tbody.appendChild(mainRow);
@@ -770,42 +785,46 @@ function renderActionsTabContent() {
             const targets = getChanges();
             const listBreakdown = targets.join(" and ");
             const msg = `You have unapplied modifications to: ${listBreakdown}. Apply changes before selecting this variable?`;
+            Modals.showInfoModal(
+              Modals.Level.BLACKBOARD,
+              "Unapplied Changes",
+              msg,
+              "Yes",
+              () => {
+                saveChanges();
+                const freshDataset = isDialogue
+                  ? g_dialogueActions
+                  : g_projectActions;
+                const freshItem = freshDataset.find(
+                  (action) => action.uuid === targetedTempItem.uuid,
+                );
 
-            Neutralino.os
-              .showMessageBox("Unapplied Changes", msg, "YES_NO_CANCEL")
-              .then(async (choice) => {
-                if (choice === "YES") {
-                  saveChanges();
-                  const freshDataset = isDialogue
-                    ? g_dialogueActions
-                    : g_projectActions;
-                  const freshItem = freshDataset.find(
-                    (action) => action.uuid === targetedTempItem.uuid,
-                  );
+                g_selectCallback(structuredClone(freshItem));
+                close();
+              },
+              "No",
+              () => {
+                const trueDataset = isDialogue
+                  ? g_dialogueActions
+                  : g_projectActions;
+                const trueItem = trueDataset.find(
+                  (action) => action.uuid === targetedTempItem.uuid,
+                );
 
-                  g_selectCallback(structuredClone(freshItem));
+                if (trueItem) {
+                  g_selectCallback(structuredClone(trueItem));
                   close();
-                } else if (choice === "NO") {
-                  const trueDataset = isDialogue
-                    ? g_dialogueActions
-                    : g_projectActions;
-                  const trueItem = trueDataset.find(
-                    (action) => action.uuid === targetedTempItem.uuid,
+                } else {
+                  Modals.showInfoModal(
+                    Modals.Level.BLACKBOARD,
+                    `Alert`,
+                    `"Cannot select a newly created action without applying changes first."`,
+                    "OK",
                   );
-
-                  if (trueItem) {
-                    g_selectCallback(structuredClone(trueItem));
-                    close();
-                  } else {
-                    Modals.showInfoModal(
-                      Modals.Level.BLACKBOARD,
-                      `Alert`,
-                      `"Cannot select a newly created action without applying changes first."`,
-                      "OK",
-                    );
-                  }
                 }
-              });
+              },
+              "Cancel",
+            );
           } else {
             const trueDataset = isDialogue
               ? g_dialogueActions
@@ -906,16 +925,19 @@ function renderActionsTabContent() {
     mainRow.querySelector(".bb-btn-delete").addEventListener("click", (e) => {
       const idx = parseInt(e.target.dataset.index);
       const removedAction = actions[idx];
-
-      Neutralino.os
-        .showMessageBox("Confirm", `Delete '${removedAction.id}'?`, "YES_NO")
-        .then((choice) => {
-          if (choice !== "YES") return;
+      Modals.showInfoModal(
+        Modals.Level.BLACKBOARD,
+        "Confirm",
+        `Delete '${removedAction.id}'?`,
+        "Yes",
+        () => {
           actions.splice(idx, 1);
           renderCurrentTabContent();
           markAsUnsaved();
           onActionDeleted(removedAction);
-        });
+        },
+        "No",
+      );
     });
 
     tbody.appendChild(mainRow);
@@ -983,36 +1005,40 @@ function renderAnchorsTabContent() {
             const targets = getChanges();
             const listBreakdown = targets.join(" and ");
             const msg = `You have unapplied modifications to: ${listBreakdown}. Apply changes before selecting this anchor?`;
-
-            Neutralino.os
-              .showMessageBox("Unapplied Changes", msg, "YES_NO_CANCEL")
-              .then(async (choice) => {
-                if (choice === "YES") {
-                  saveChanges();
-                  const freshDataset = g_dialogueAnchors;
-                  const freshItem = freshDataset.find(
-                    (anchor) => anchor.uuid === targetedTempItem.uuid,
-                  );
-                  g_selectCallback(structuredClone(freshItem));
+            Modals.showInfoModal(
+              Modals.Level.BLACKBOARD,
+              "Unapplied Changes",
+              msg,
+              "Yes",
+              () => {
+                saveChanges();
+                const freshDataset = g_dialogueAnchors;
+                const freshItem = freshDataset.find(
+                  (anchor) => anchor.uuid === targetedTempItem.uuid,
+                );
+                g_selectCallback(structuredClone(freshItem));
+                close();
+              },
+              "No",
+              () => {
+                const trueDataset = g_dialogueAnchors;
+                const trueItem = trueDataset.find(
+                  (anchor) => anchor.uuid === targetedTempItem.uuid,
+                );
+                if (trueItem) {
+                  g_selectCallback(structuredClone(trueItem));
                   close();
-                } else if (choice === "NO") {
-                  const trueDataset = g_dialogueAnchors;
-                  const trueItem = trueDataset.find(
-                    (anchor) => anchor.uuid === targetedTempItem.uuid,
+                } else {
+                  Modals.showInfoModal(
+                    Modals.Level.BLACKBOARD,
+                    `Alert`,
+                    `"Cannot select a newly created anchor without applying changes first."`,
+                    "OK",
                   );
-                  if (trueItem) {
-                    g_selectCallback(structuredClone(trueItem));
-                    close();
-                  } else {
-                    Modals.showInfoModal(
-                      Modals.Level.BLACKBOARD,
-                      `Alert`,
-                      `"Cannot select a newly created anchor without applying changes first."`,
-                      "OK",
-                    );
-                  }
                 }
-              });
+              },
+              "Cancel",
+            );
           } else {
             const trueDataset = g_dialogueAnchors;
             const trueItem = trueDataset.find(
@@ -1095,16 +1121,19 @@ function renderAnchorsTabContent() {
     mainRow.querySelector(".bb-btn-delete").addEventListener("click", (e) => {
       const idx = parseInt(e.target.dataset.index);
       const removedAnchor = anchors[idx];
-
-      Neutralino.os
-        .showMessageBox("Confirm", `Delete '${removedAnchor.id}'?`, "YES_NO")
-        .then((choice) => {
-          if (choice !== "YES") return;
+      Modals.showInfoModal(
+        Modals.Level.BLACKBOARD,
+        "Confirm",
+        `Delete '${removedAnchor.id}'?`,
+        "Yes",
+        () => {
           anchors.splice(idx, 1);
           renderCurrentTabContent();
           markAsUnsaved();
           // onVariableDeleted(removedAnchor);
-        });
+        },
+        "No",
+      );
     });
 
     tbody.appendChild(mainRow);
@@ -1235,14 +1264,17 @@ export function askIfSaveChanges() {
   const targets = getChanges();
   const listBreakdown = targets.join(" and ");
   const messageText = `Are you sure you want to apply the changes to: ${listBreakdown}?`;
-
-  Neutralino.os
-    .showMessageBox("Confirm Apply Changes", messageText, "YES_NO")
-    .then((choice) => {
-      if (choice !== "YES") return;
+  Modals.showInfoModal(
+    Modals.Level.BLACKBOARD,
+    "Confirm Apply Changes",
+    messageText,
+    "Yes",
+    () => {
       saveChanges();
       g_updateUI();
-    });
+    },
+    "No",
+  );
 }
 
 function saveChanges() {
