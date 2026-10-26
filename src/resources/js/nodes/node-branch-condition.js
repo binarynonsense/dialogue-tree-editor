@@ -9,7 +9,7 @@ import { Node } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Log from "../logger.js";
 
-export class NodeCheckVar extends Node {
+export class NodeBranchCondition extends Node {
   constructor(appState) {
     super(appState);
     this._type = Type.BRANCH_CONDITION;

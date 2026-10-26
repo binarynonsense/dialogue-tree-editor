@@ -13,7 +13,7 @@ import * as Log from "../logger.js";
 // NOTE: the output values are stored all in only one input (var_val_0) as, at
 // least right now, that feels easier than having dynamic inputs to add / remove
 
-export class NodeSwitch extends Node {
+export class NodeBranchValues extends Node {
   constructor(appState) {
     super(appState);
     this._type = Type.BRANCH_VALUES;

@@ -1,8 +1,8 @@
 import { NodeStart } from "./node-start.js";
 import { NodeShowText } from "./node-show-text.js";
 import { NodeSetVar } from "./node-set-var.js";
-import { NodeCheckVar } from "./node-check-var.js";
-import { NodeSwitch } from "./node-switch.js";
+import { NodeBranchCondition } from "./node-branch-condition.js";
+import { NodeBranchValues } from "./node-branch-values.js";
 import { NodeExecuteAction } from "./node-execute-action.js";
 import { NodeShowChoices } from "./node-show-choices.js";
 import { NodeChoiceCondition } from "./node-choice-condition.js";
@@ -35,8 +35,8 @@ export function init(appState) {
   g_nodes.set(Type.START, new NodeStart(g_appState));
   g_nodes.set(Type.SHOW_TEXT, new NodeShowText(g_appState));
   g_nodes.set(Type.SET_VAR, new NodeSetVar(g_appState));
-  g_nodes.set(Type.BRANCH_CONDITION, new NodeCheckVar(g_appState));
-  g_nodes.set(Type.BRANCH_VALUES, new NodeSwitch(g_appState));
+  g_nodes.set(Type.BRANCH_CONDITION, new NodeBranchCondition(g_appState));
+  g_nodes.set(Type.BRANCH_VALUES, new NodeBranchValues(g_appState));
   g_nodes.set(Type.EXECUTE_ACTION, new NodeExecuteAction(g_appState));
   g_nodes.set(Type.SHOW_CHOICES, new NodeShowChoices(g_appState));
   g_nodes.set(Type.CHOICE_CONDITION, new NodeChoiceCondition(g_appState));
