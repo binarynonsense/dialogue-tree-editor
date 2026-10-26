@@ -119,6 +119,7 @@
   background-color: #444;
   color: #ffffff;
   transition: background-color 0.2s;
+  text-transform: uppercase;
 }
 
 .modal-container button:hover {
