@@ -7,7 +7,7 @@
 
 import * as AppUtils from "./js/app-utils.js";
 import * as Workspace from "./js/workspace.js";
-import * as Modals from "./js/modals.js";
+import * as Modals from "./js/modals/modals.js";
 import * as Path from "./js/path-utils.js";
 import * as Menu from "./js/menu.js";
 import * as NodeView from "./js/node-view.js";
@@ -150,6 +150,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 async function init() {
   Log.init(true); // TODO: command args for debug mode
+  Modals.init();
   initNeutralino();
 
   Blackboard.init(g_appState, updateUI);

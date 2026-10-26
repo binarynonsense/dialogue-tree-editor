@@ -1,0 +1,91 @@
+/**
+ * @license
+ * Copyright 2026 Álvaro García
+ * www.binarynonsense.com
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+import * as Log from "../logger.js";
+
+import { openModal, closeModal, Level } from "./modals.js";
+
+export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
+  const level = Level.NODE_VIEW;
+  const modal = document.createElement("div");
+  modal.className = "modal-overlay";
+  modal.id = "create-dialogue-modal";
+  const window = document.createElement("div");
+  window.className = "modal-container";
+  window.innerHTML = `
+        <div class="modal-title">${dialogueInfo ? "Rename Dialogue" : "Create Dialogue"}</div>
+
+        <div class="modal-field">
+            <label for="dialogue-name">Dialogue Name</label>
+            <input type="text" id="modal-dialogue-name-input" placeholder="Choose a name..." ${dialogueInfo?.name ? `value="` + dialogueInfo.name + `" ` : ``}/>
+        </div>
+
+        <div class="modal-field">
+            <label>File Name</label>
+            <div class="modal-row">
+                <input type="text" id="modal-file-name-input" placeholder="Choose a file name..." ${dialogueInfo?.id ? `value="` + dialogueInfo.id + `" ` : ``}/>
+                <span>.dia</span>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" id="btn-action" class="modal-btn-primary">${dialogueInfo ? "Rename Dialogue" : "Create Dialogue"}</button>
+            ${canCancel ? `<button type="button" id="btn-cancel" class="modal-btn-cancel">Cancel</button>` : ""}
+        </div>
+    `;
+  modal.appendChild(window);
+  document.body.appendChild(modal);
+
+  const nameInput = window.querySelector("#modal-dialogue-name-input");
+  const fileNameInput = window.querySelector("#modal-file-name-input");
+  const actionBtn = window.querySelector("#btn-action");
+  const cancelBtn = window.querySelector("#btn-cancel");
+
+  function checkValid() {
+    if (nameInput.value === "" || fileNameInput.value === "") {
+      actionBtn.disabled = true;
+    } else {
+      actionBtn.disabled = false;
+    }
+  }
+
+  checkValid();
+
+  nameInput.addEventListener("input", (event) => {
+    checkValid();
+  });
+
+  fileNameInput.addEventListener("input", (event) => {
+    let sanitizedValue = event.target.value.replace(
+      /[\\/:*?"<>|\x00-\x1F]/g,
+      "",
+    );
+    // don't allow starting dot or space
+    sanitizedValue = sanitizedValue.replace(/^[.\s]+/g, "");
+    event.target.value = sanitizedValue;
+    checkValid();
+  });
+
+  actionBtn.addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    const fileName = fileNameInput.value.trim();
+    const result = { name, fileName };
+    if (await onClick(result)) {
+      closeModal(modal, level);
+    } else {
+      // TODO
+    }
+  });
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", () => {
+      closeModal(modal, level);
+    });
+  }
+
+  openModal(modal, level);
+}
