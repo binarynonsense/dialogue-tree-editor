@@ -20,7 +20,7 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
         <div class="modal-title">${dialogueInfo ? "Rename Dialogue" : "Create Dialogue"}</div>
 
         <div class="modal-field">
-            <label for="dialogue-name">Dialogue Name</label>
+            <label>Dialogue Name</label>
             <input type="text" id="modal-dialogue-name-input" placeholder="Choose a name..." ${dialogueInfo?.name ? `value="` + dialogueInfo.name + `" ` : ``}/>
         </div>
 

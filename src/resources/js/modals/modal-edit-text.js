@@ -26,7 +26,7 @@ export function showEditText(
         <div class="modal-title">${titleText}</div>
         
         <div class="modal-field">
-            <label for="edit-input-field">${inputLabelText}</label>
+            <label>${inputLabelText}</label>
             <input type="text" id="edit-input-field" value="${currentValue}" autocomplete="off" />
         </div>
 

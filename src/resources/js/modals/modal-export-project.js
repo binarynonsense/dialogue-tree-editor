@@ -41,7 +41,7 @@ export async function showExportProjectModal(
         </div>
 
         <div class="modal-field">
-            <label for="export-dialogues">Export Dialogues</label>
+            <label>Export Dialogues</label>
             <select id="export-dialogues">
                 <option value="none">None</option>
                 <option value="all" selected>All</option>

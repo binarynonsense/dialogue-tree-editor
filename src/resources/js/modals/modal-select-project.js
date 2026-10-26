@@ -35,7 +35,7 @@ export async function showSelectProjectModal(
         </div>
 
         <div class="modal-field modal-faded" id="name-field-container">
-            <label for="project-name">Project Name</label>
+            <label>Project Name</label>
             <input type="text" id="project-name" placeholder="Choose a name..." disabled />
         </div>
 
