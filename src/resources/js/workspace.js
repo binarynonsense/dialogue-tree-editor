@@ -186,7 +186,7 @@ export async function getDataInDialogueFile(projectPath, dialogueId) {
       Log.error("[Workspace] Invalid file content.");
     }
   } catch (error) {
-    Log.error("[Workspace] Read failed:", error.message);
+    Log.error("[Workspace] Read failed: " + error.message);
   }
   return null;
 }
