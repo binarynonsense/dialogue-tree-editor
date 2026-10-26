@@ -189,6 +189,10 @@
   gap: 15px;
 }
 
+.ins-field-error {
+  border-color: #dc3545 !important;
+}
+
 /* SCROLLBARS ****************************** */
 
 .inspector-body,

@@ -105,17 +105,17 @@ export class NodeSwitch extends Node {
         if (variableDef) {
           activeVarType = variableDef.type;
           varIdDiv.textContent = nodeInfoData["var_id_" + 0];
-          varIdDiv.classList.remove("ins-node-error");
-          varIdDiv.classList.remove("is-placeholder");
+          varIdDiv.classList.remove("field-error");
+          varIdDiv.classList.remove("field-placeholder");
         } else {
-          varIdDiv.textContent = `⚠️ ${nodeInfoData["var_id_" + index]}`;
-          varIdDiv.classList.add("ins-node-error");
-          varIdDiv.classList.remove("is-placeholder");
+          varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}`;
+          varIdDiv.classList.add("field-error");
+          varIdDiv.classList.remove("field-placeholder");
         }
       } else {
         varIdDiv.textContent = "(No variable chosen)";
-        varIdDiv.classList.add("is-placeholder");
-        varIdDiv.classList.remove("ins-node-error");
+        varIdDiv.classList.add("field-placeholder");
+        varIdDiv.classList.remove("field-error");
       }
       // value
       const varValDiv = nodeElement.querySelector(
@@ -126,18 +126,18 @@ export class NodeSwitch extends Node {
         if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
           const areAllValid = this._areValuesValid(valuesArray, activeVarType);
           if (valuesArray.length === 0 || !areAllValid) {
-            varValDiv.textContent = `⚠️ ${rawVal}`;
-            varValDiv.classList.add("ins-node-error");
-            varValDiv.classList.remove("is-placeholder");
+            varValDiv.textContent = `${rawVal}`;
+            varValDiv.classList.add("field-error");
+            varValDiv.classList.remove("field-placeholder");
           } else {
             varValDiv.textContent = valuesArray.join(" | ");
-            varValDiv.classList.remove("ins-node-error");
-            varValDiv.classList.remove("is-placeholder");
+            varValDiv.classList.remove("field-error");
+            varValDiv.classList.remove("field-placeholder");
           }
         } else {
           varValDiv.textContent = "(No value entered)";
-          varValDiv.classList.add("is-placeholder");
-          varValDiv.classList.remove("ins-node-error");
+          varValDiv.classList.add("field-placeholder");
+          varValDiv.classList.remove("field-error");
         }
       }
     });

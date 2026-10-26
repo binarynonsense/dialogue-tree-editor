@@ -7,6 +7,7 @@
 import { Type } from "./nodes.js";
 import * as TextEditor from "../text-editor.js";
 import * as Blackboard from "../blackboard.js";
+import * as NodeView from "../node-view.js";
 import { DialogueState } from "../constants.js";
 import * as Log from "../logger.js";
 
@@ -224,7 +225,7 @@ export class Node {
       const index = textDiv.dataset.index;
       textDiv.textContent = nodeInfoData["text_" + index] || "(No text added)";
       textDiv.classList.toggle(
-        "is-placeholder",
+        "field-placeholder",
         !nodeInfoData["text_" + index],
       );
     });
@@ -244,17 +245,17 @@ export class Node {
         if (variableDef) {
           activeVarType = variableDef.type;
           varIdDiv.textContent = nodeInfoData["var_id_" + 0];
-          varIdDiv.classList.remove("ins-node-error");
-          varIdDiv.classList.remove("is-placeholder");
+          varIdDiv.classList.remove("field-error");
+          varIdDiv.classList.remove("field-placeholder");
         } else {
-          varIdDiv.textContent = `⚠️ ${nodeInfoData["var_id_" + index]}`;
-          varIdDiv.classList.add("ins-node-error");
-          varIdDiv.classList.remove("is-placeholder");
+          varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}`;
+          varIdDiv.classList.add("field-error");
+          varIdDiv.classList.remove("field-placeholder");
         }
       } else {
         varIdDiv.textContent = "(No variable chosen)";
-        varIdDiv.classList.add("is-placeholder");
-        varIdDiv.classList.remove("ins-node-error");
+        varIdDiv.classList.add("field-placeholder");
+        varIdDiv.classList.remove("field-error");
       }
       // value
       const varValDiv = nodeElement.querySelector(
@@ -266,8 +267,8 @@ export class Node {
           if (activeVarType === "bool") {
             varValDiv.textContent =
               rawVal === true || rawVal === "true" ? "TRUE" : "FALSE";
-            varValDiv.classList.remove("ins-node-error");
-            varValDiv.classList.remove("is-placeholder");
+            varValDiv.classList.remove("field-error");
+            varValDiv.classList.remove("field-placeholder");
           } else if (activeVarType === "number") {
             const trimmed = String(rawVal).trim();
             const isNumberValid =
@@ -275,23 +276,23 @@ export class Node {
               trimmed !== "" &&
               trimmed !== "-";
             if (!isNumberValid) {
-              varValDiv.textContent = `⚠️ ${rawVal}`;
-              varValDiv.classList.add("ins-node-error");
-              varValDiv.classList.remove("is-placeholder");
+              varValDiv.textContent = `${rawVal}`;
+              varValDiv.classList.add("field-error");
+              varValDiv.classList.remove("field-placeholder");
             } else {
               varValDiv.textContent = rawVal;
-              varValDiv.classList.remove("ins-node-error");
-              varValDiv.classList.remove("is-placeholder");
+              varValDiv.classList.remove("field-error");
+              varValDiv.classList.remove("field-placeholder");
             }
           } else {
             varValDiv.textContent = rawVal;
-            varValDiv.classList.remove("ins-node-error");
-            varValDiv.classList.remove("is-placeholder");
+            varValDiv.classList.remove("field-error");
+            varValDiv.classList.remove("field-placeholder");
           }
         } else {
           varValDiv.textContent = "(No value entered)";
-          varValDiv.classList.add("is-placeholder");
-          varValDiv.classList.remove("ins-node-error");
+          varValDiv.classList.add("field-placeholder");
+          varValDiv.classList.remove("field-error");
         }
       }
       // condition
@@ -323,17 +324,17 @@ export class Node {
         const actionDef = bbActionsMap.get(nodeInfoData["action_id_" + index]);
         if (actionDef) {
           actionIdDiv.textContent = nodeInfoData["action_id_" + index];
-          actionIdDiv.classList.remove("ins-node-error");
-          actionIdDiv.classList.remove("is-placeholder");
+          actionIdDiv.classList.remove("field-error");
+          actionIdDiv.classList.remove("field-placeholder");
         } else {
-          actionIdDiv.textContent = `⚠️ ${nodeInfoData["action_id_" + index]}`;
-          actionIdDiv.classList.add("ins-node-error");
-          actionIdDiv.classList.remove("is-placeholder");
+          actionIdDiv.textContent = `${nodeInfoData["action_id_" + index]}`;
+          actionIdDiv.classList.add("field-error");
+          actionIdDiv.classList.remove("field-placeholder");
         }
       } else {
         actionIdDiv.textContent = "(No action chosen)";
-        actionIdDiv.classList.add("is-placeholder");
-        actionIdDiv.classList.remove("ins-node-error");
+        actionIdDiv.classList.add("field-placeholder");
+        actionIdDiv.classList.remove("field-error");
       }
       // value
       const paramsDiv = nodeElement.querySelector(
@@ -343,12 +344,12 @@ export class Node {
         const rawVal = nodeInfoData["params_" + index];
         if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
           paramsDiv.textContent = rawVal;
-          paramsDiv.classList.remove("ins-node-error");
-          paramsDiv.classList.remove("is-placeholder");
+          paramsDiv.classList.remove("field-error");
+          paramsDiv.classList.remove("field-placeholder");
         } else {
           paramsDiv.textContent = "(No value entered)";
-          paramsDiv.classList.add("is-placeholder");
-          paramsDiv.classList.remove("ins-node-error");
+          paramsDiv.classList.add("field-placeholder");
+          paramsDiv.classList.remove("field-error");
         }
       }
     });
@@ -362,20 +363,35 @@ export class Node {
     if (!bbAnchorsMap) bbAnchorsMap = Blackboard.getCombinedAnchorsMap();
     if (nodeInfoData["anchor_id_" + index]) {
       const anchorDef = bbAnchorsMap.get(nodeInfoData["anchor_id_" + index]);
-
       if (anchorDef) {
-        anchorIdDiv.textContent = nodeInfoData["anchor_id_" + index];
-        anchorIdDiv.classList.remove("ins-node-error");
-        anchorIdDiv.classList.remove("is-placeholder");
+        let valid = true;
+        if (nodeInfo.name === Type.GO_TO_ANCHOR) {
+          const matches = NodeView.getTypeNodesUsingId(
+            Type.ANCHOR,
+            anchorDef.id,
+          );
+          if (matches.length === 0) {
+            valid = false;
+          }
+        }
+        if (valid) {
+          anchorIdDiv.textContent = nodeInfoData["anchor_id_" + index];
+          anchorIdDiv.classList.remove("field-error");
+          anchorIdDiv.classList.remove("field-placeholder");
+        } else {
+          anchorIdDiv.textContent = `${nodeInfoData["anchor_id_" + index]}`;
+          anchorIdDiv.classList.add("field-error");
+          anchorIdDiv.classList.remove("field-placeholder");
+        }
       } else {
-        anchorIdDiv.textContent = `⚠️ ${nodeInfoData["anchor_id_" + index]}`;
-        anchorIdDiv.classList.add("ins-node-error");
-        anchorIdDiv.classList.remove("is-placeholder");
+        anchorIdDiv.textContent = `${nodeInfoData["anchor_id_" + index]}`;
+        anchorIdDiv.classList.add("field-error");
+        anchorIdDiv.classList.remove("field-placeholder");
       }
     } else {
       anchorIdDiv.textContent = "(No anchor chosen)";
-      anchorIdDiv.classList.add("is-placeholder");
-      anchorIdDiv.classList.remove("ins-node-error");
+      anchorIdDiv.classList.add("field-placeholder");
+      anchorIdDiv.classList.remove("field-error");
     }
   }
 
@@ -404,7 +420,7 @@ export class Node {
 
   _insAddText(index, container, nodeElement, nodeInfo) {
     const html = `
-    <label for="${"ins-text-area-" + index}" class="inspector-label"
+    <label class="inspector-label"
                 >${"Dialogue Text"}</label
               >
     <textarea
@@ -495,7 +511,7 @@ export class Node {
         align-items: center;
       "
     >
-      <label for="${"ins-id-input-" + index}" class="inspector-label"
+      <label class="inspector-label"
         >${idLabel}</label
       >
       <span
@@ -535,19 +551,34 @@ export class Node {
     );
 
     function updateIdInput(newId) {
+      idInput.classList.remove("ins-field-error");
       if (!newId) {
         idInput.value = "";
         idInput.dataset[`id-${index}`] = "";
         idInput.title = "";
-        idInput.style.color = "#dfdfdf";
         if (typeBadge) typeBadge.classList.add("ins-hidden");
       } else {
         const bbData = bb.find((entry) => entry.id === newId);
         if (bbData) {
+          ///
+          let valid = true;
+          if (nodeInfo.name === Type.GO_TO_ANCHOR) {
+            const matches = NodeView.getTypeNodesUsingId(
+              Type.ANCHOR,
+              bbData.id,
+            );
+            if (matches.length === 0) {
+              valid = false;
+            }
+          }
           idInput.value = bbData.id;
           idInput.dataset[`id-${index}`] = bbData.id;
-          idInput.title = bbData.id;
-          idInput.style.color = "#dfdfdf";
+          if (valid) {
+            idInput.title = bbData.id;
+          } else {
+            idInput.title = `No anchor using: ${newId}`;
+            idInput.classList.add("ins-field-error");
+          }
           if (updateTypeBadge) {
             typeBadge.textContent = bbData.type;
             typeBadge.classList.remove("ins-hidden", "is-missing");
@@ -556,7 +587,7 @@ export class Node {
           idInput.value = `${newId}`;
           idInput.dataset[`id-${index}`] = newId;
           idInput.title = `Missing Reference: ${newId}`;
-          idInput.style.color = "#ff4d4d";
+          idInput.classList.add("ins-field-error");
           if (updateTypeBadge) {
             typeBadge.textContent = "MISSING";
             typeBadge.classList.remove("ins-hidden");
@@ -590,7 +621,7 @@ export class Node {
   _insAddCondition(index, container, nodeElement, nodeInfo) {
     // TOOD: show only equals option for not numbers?
     const html = `
-    <label for="${"ins-condition-select-" + index}" class="inspector-label"
+    <label class="inspector-label"
       >Condition</label
     >
     <select id="${"ins-condition-select-" + index}" class="inspector-select">
@@ -728,19 +759,20 @@ export class Node {
       } else {
         if (valueCheckboxWrapper)
           valueCheckboxWrapper.classList.add("ins-hidden");
-        if (valueInput) valueInput.classList.remove("ins-hidden");
-        if (newValue !== null && valueInput) {
-          valueInput.value = newValue;
-        }
-
         if (valueInput) {
+          valueInput.classList.remove("ins-hidden");
+          if (newValue !== null) {
+            valueInput.value = newValue;
+          }
           const trimmed = valueInput.value.trim();
           const isNumberValid =
             /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
+
           if (bbDataType === "number" && !isNumberValid && trimmed !== "") {
-            valueInput.style.borderColor = "#dc3545";
+            Log.test(isNumberValid);
+            valueInput.classList.add("ins-field-error");
           } else {
-            valueInput.style.borderColor = "";
+            valueInput.classList.remove("ins-field-error");
           }
         }
       }

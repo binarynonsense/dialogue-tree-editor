@@ -691,6 +691,24 @@ export function getNodesUsingId(variableId) {
   return matches;
 }
 
+export function getTypeNodesUsingId(type, variableId) {
+  const drawflowData = g_appState.editor.drawflow.drawflow;
+  let matches = [];
+  Object.keys(drawflowData).forEach((moduleName) => {
+    const nodes = drawflowData[moduleName].data;
+    Object.keys(nodes).forEach((nodeId) => {
+      const node = nodes[nodeId];
+      if (!node.data) return;
+      Object.keys(node.data).forEach((dataKey) => {
+        if (node.name === type && node.data[dataKey] === variableId) {
+          matches.push(node.data);
+        }
+      });
+    });
+  });
+  return matches;
+}
+
 function removeNode(nodeElement, nodeId) {
   Inspector.nodeElementRemoved(nodeElement, nodeId);
   g_appState.selection.selectedNodes.delete(nodeId);
