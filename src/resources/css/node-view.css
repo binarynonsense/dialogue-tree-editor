@@ -144,6 +144,16 @@ ref> other BG options:
     flex-direction: column;
     justify-content: center;
   }
+
+  .input,
+  .output {
+    background: rgb(187, 187, 187) !important;
+    height: 15px !important;
+    width: 15px !important;
+  }
+  .input {
+    left: -22px !important;
+  }
 }
 
 /* ************************************************************************* */
