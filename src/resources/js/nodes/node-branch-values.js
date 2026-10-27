@@ -70,62 +70,61 @@ export class NodeBranchValues extends Node {
 
   _nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap) {
     const nodeInfoData = nodeInfo.data;
-    const varIdDiv = nodeElement.querySelector(".field-var_id");
+    const idDiv = nodeElement.querySelector(".field-var_id");
     // id
-    const index = varIdDiv.dataset.index; // 0
-    const varId = "var_id_" + index;
-    let activeVarType = "text";
+    const index = idDiv.dataset.index; // 0
+    const id = "var_id_" + index;
+    let type = "text";
     if (!bbVariablesMap) bbVariablesMap = Blackboard.getCombinedVariablesMap();
-    if (nodeInfoData[varId]) {
-      const varDef = bbVariablesMap.get(nodeInfoData[varId]);
-      if (varDef) {
-        activeVarType = varDef.type;
-        varIdDiv.textContent = nodeInfoData[varId];
-        varIdDiv.classList.remove("field-error");
-        varIdDiv.classList.remove("field-placeholder");
+    if (nodeInfoData[id]) {
+      const bbData = bbVariablesMap.get(nodeInfoData[id]);
+      idDiv.textContent = nodeInfoData[id];
+      if (bbData) {
+        type = bbData.type;
+        idDiv.classList.remove("field-error");
+        idDiv.classList.remove("field-placeholder");
       } else {
-        varIdDiv.textContent = `${nodeInfoData[varId]}`;
-        varIdDiv.classList.add("field-error");
-        varIdDiv.classList.remove("field-placeholder");
+        idDiv.classList.add("field-error");
+        idDiv.classList.remove("field-placeholder");
       }
     } else {
-      varIdDiv.textContent = "(No variable chosen)";
-      varIdDiv.classList.add("field-placeholder");
-      varIdDiv.classList.remove("field-error");
+      idDiv.textContent = "(No variable chosen)";
+      idDiv.classList.add("field-placeholder");
+      idDiv.classList.remove("field-error");
     }
     // values
-    const varValDiv = nodeElement.querySelector(
+    const valsDiv = nodeElement.querySelector(
       `.field-var_val[data-index="${index}"]`,
     );
-    if (varValDiv) {
+    if (valsDiv) {
       const values = getOrderedDataValues(nodeInfo.data);
-      let rawVal = "";
+      let mixedVal = "";
       let areAllValid = true;
       values.forEach((value, index) => {
-        if (index > 0) rawVal += `<span style="opacity: 0.5;"> | </span>`;
-        rawVal += value;
+        if (index > 0) mixedVal += `<span style="opacity: 0.5;"> | </span>`;
+        mixedVal += value;
         if (value && value !== "") {
-          const isValid = this._isValueValid(value, activeVarType);
+          const isValid = this._isValueValid(value, type);
           if (!isValid) {
             areAllValid = false;
           }
         }
       });
       //
-      if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
+      if (mixedVal !== undefined && mixedVal !== null && mixedVal !== "") {
         if (!areAllValid) {
-          varValDiv.innerHTML = `${rawVal}`;
-          varValDiv.classList.add("field-error");
-          varValDiv.classList.remove("field-placeholder");
+          valsDiv.innerHTML = `${mixedVal}`;
+          valsDiv.classList.add("field-error");
+          valsDiv.classList.remove("field-placeholder");
         } else {
-          varValDiv.innerHTML = `${rawVal}`;
-          varValDiv.classList.remove("field-error");
-          varValDiv.classList.remove("field-placeholder");
+          valsDiv.innerHTML = `${mixedVal}`;
+          valsDiv.classList.remove("field-error");
+          valsDiv.classList.remove("field-placeholder");
         }
       } else {
-        varValDiv.innerHTML = "(No values entered)";
-        varValDiv.classList.add("field-placeholder");
-        varValDiv.classList.remove("field-error");
+        valsDiv.innerHTML = "(No values entered)";
+        valsDiv.classList.add("field-placeholder");
+        valsDiv.classList.remove("field-error");
       }
     }
   }
@@ -141,9 +140,6 @@ export class NodeBranchValues extends Node {
   }
 
   _insAddValues(index, container, nodeElement, nodeInfo) {
-    const nodeInfoData = nodeInfo.data || {};
-    const valueDataKey = "var_val_" + index;
-
     const getInputHtml = (index, value) => {
       return `
       <input
@@ -155,10 +151,10 @@ export class NodeBranchValues extends Node {
       />
       `;
     };
-    const addInputHandler = (nodeInfo, input, valueDataKey) => {
+    const addInputHandler = (nodeInfo, input, dataKey) => {
       input.addEventListener("input", () => {
         const updatedData = { ...nodeInfo.data };
-        updatedData[valueDataKey] = input.value || null;
+        updatedData[dataKey] = input.value || null;
         this._insUpdateNodeInfo(nodeInfo, updatedData);
         checkValues();
       });
@@ -202,8 +198,8 @@ export class NodeBranchValues extends Node {
 
     ////
     const idInput = container.querySelector("#ins-id-input-" + index);
-    const addValueButton = container.querySelector("#ins-btn-values-add");
-    const removeValueButton = container.querySelector("#ins-btn-values-remove");
+    const addButton = container.querySelector("#ins-btn-values-add");
+    const removeButton = container.querySelector("#ins-btn-values-remove");
     const inputsDiv = container.querySelector("#ins-values-inputs");
     ///
     values.forEach((value, index) => {
@@ -221,7 +217,7 @@ export class NodeBranchValues extends Node {
     const bbData = bb.find((entry) => entry.id === datasetId);
     const bbDataType = bbData ? bbData.type : "text";
 
-    addValueButton.addEventListener("click", () => {
+    addButton.addEventListener("click", () => {
       // const count = Object.keys(nodeInfoData).filter((key) =>
       //   key.startsWith("var_val_0_"),
       // ).length;
@@ -240,7 +236,7 @@ export class NodeBranchValues extends Node {
       // TODO: check data to see if correct?
     });
 
-    removeValueButton.addEventListener("click", () => {
+    removeButton.addEventListener("click", () => {
       const count = inputsDiv.childElementCount;
       if (count <= 0) return;
       inputsDiv.lastElementChild.remove();
@@ -272,11 +268,10 @@ export class NodeBranchValues extends Node {
         }
       });
       //
-      Log.test(values.length);
       if (values.length <= 0) {
-        removeValueButton.disabled = true;
+        removeButton.disabled = true;
       } else {
-        removeValueButton.disabled = false;
+        removeButton.disabled = false;
       }
     };
 
