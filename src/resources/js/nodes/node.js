@@ -48,13 +48,27 @@ export class Node {
     bbActionsMap,
     bbAnchorsMap,
   ) {
-    return this._nvUpdateNodeHtmlAll(
+    const result = this._nvUpdateNodeHtmlAll(
       nodeElement,
       nodeInfo,
       bbVariablesMap,
       bbActionsMap,
       bbAnchorsMap,
     );
+    //
+    const title = nodeElement.querySelector(".title");
+    if (title) {
+      const check = nodeElement.querySelectorAll(
+        ".field-error, .field-placeholder",
+      );
+      if (check.length > 0) {
+        title.classList.add("title-icon-errors");
+      } else {
+        title.classList.remove("title-icon-errors");
+      }
+    }
+    //
+    return result;
   }
 
   nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo) {
