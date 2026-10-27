@@ -15,7 +15,7 @@ import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
 import * as Nodes from "./js/nodes/nodes.js";
-import { getOrderedDataValues } from "./js/nodes/node.js";
+import { getOrderedDataParams, getOrderedDataValues } from "./js/nodes/node.js";
 import { DialogueState, Extension } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
@@ -436,11 +436,18 @@ async function exportProject() {
         const simplifiedData = {};
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
-          // bracj values custom
+          // CUSTOM NODE CODE
           if (node.name === Nodes.Type.BRANCH_VALUES) {
             node.data.var_val_0 = getOrderedDataValues(node.data);
             Object.keys(node.data).forEach((key) => {
               if (key.startsWith("var_val_0_")) {
+                delete node.data[key];
+              }
+            });
+          } else if (node.name === Nodes.Type.EXECUTE_ACTION) {
+            node.data.action_params_0 = getOrderedDataParams(node.data);
+            Object.keys(node.data).forEach((key) => {
+              if (key.startsWith("action_param_0_")) {
                 delete node.data[key];
               }
             });
@@ -808,8 +815,7 @@ TODO:
 
 - Delete all unneeded hidden inputs
 
-- Execute Action
-  - make multi value like the new brach values
+- Nodes export function to clean up and customize data?
 
 - modals:
   - add licenses folder texts reader modal

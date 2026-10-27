@@ -313,47 +313,47 @@ export class Node {
     });
   }
 
-  _nvUpdateNodeHtmlActions(nodeElement, nodeInfo, bbActionsMap) {
-    const nodeInfoData = nodeInfo.data;
-    const actionIdDivs = nodeElement.querySelectorAll(".field-action_id");
-    actionIdDivs.forEach((actionIdDiv) => {
-      // id
-      const index = actionIdDiv.dataset.index;
-      if (!bbActionsMap) bbActionsMap = Blackboard.getCombinedActionsMap();
-      if (nodeInfoData["action_id_" + index]) {
-        const actionDef = bbActionsMap.get(nodeInfoData["action_id_" + index]);
-        if (actionDef) {
-          actionIdDiv.textContent = nodeInfoData["action_id_" + index];
-          actionIdDiv.classList.remove("field-error");
-          actionIdDiv.classList.remove("field-placeholder");
-        } else {
-          actionIdDiv.textContent = `${nodeInfoData["action_id_" + index]}`;
-          actionIdDiv.classList.add("field-error");
-          actionIdDiv.classList.remove("field-placeholder");
-        }
-      } else {
-        actionIdDiv.textContent = "(No action chosen)";
-        actionIdDiv.classList.add("field-placeholder");
-        actionIdDiv.classList.remove("field-error");
-      }
-      // value
-      const paramsDiv = nodeElement.querySelector(
-        `.field-params[data-index="${index}"]`,
-      );
-      if (paramsDiv) {
-        const rawVal = nodeInfoData["params_" + index];
-        if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
-          paramsDiv.textContent = rawVal;
-          paramsDiv.classList.remove("field-error");
-          paramsDiv.classList.remove("field-placeholder");
-        } else {
-          paramsDiv.textContent = "(No value entered)";
-          paramsDiv.classList.add("field-placeholder");
-          paramsDiv.classList.remove("field-error");
-        }
-      }
-    });
-  }
+  // _nvUpdateNodeHtmlActions(nodeElement, nodeInfo, bbActionsMap) {
+  //   const nodeInfoData = nodeInfo.data;
+  //   const actionIdDivs = nodeElement.querySelectorAll(".field-action_id");
+  //   actionIdDivs.forEach((actionIdDiv) => {
+  //     // id
+  //     const index = actionIdDiv.dataset.index;
+  //     if (!bbActionsMap) bbActionsMap = Blackboard.getCombinedActionsMap();
+  //     if (nodeInfoData["action_id_" + index]) {
+  //       const actionDef = bbActionsMap.get(nodeInfoData["action_id_" + index]);
+  //       if (actionDef) {
+  //         actionIdDiv.textContent = nodeInfoData["action_id_" + index];
+  //         actionIdDiv.classList.remove("field-error");
+  //         actionIdDiv.classList.remove("field-placeholder");
+  //       } else {
+  //         actionIdDiv.textContent = `${nodeInfoData["action_id_" + index]}`;
+  //         actionIdDiv.classList.add("field-error");
+  //         actionIdDiv.classList.remove("field-placeholder");
+  //       }
+  //     } else {
+  //       actionIdDiv.textContent = "(No action chosen)";
+  //       actionIdDiv.classList.add("field-placeholder");
+  //       actionIdDiv.classList.remove("field-error");
+  //     }
+  //     // value
+  //     const paramsDiv = nodeElement.querySelector(
+  //       `.field-params[data-index="${index}"]`,
+  //     );
+  //     if (paramsDiv) {
+  //       const rawVal = nodeInfoData["params_" + index];
+  //       if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
+  //         paramsDiv.textContent = rawVal;
+  //         paramsDiv.classList.remove("field-error");
+  //         paramsDiv.classList.remove("field-placeholder");
+  //       } else {
+  //         paramsDiv.textContent = "(No value entered)";
+  //         paramsDiv.classList.add("field-placeholder");
+  //         paramsDiv.classList.remove("field-error");
+  //       }
+  //     }
+  //   });
+  // }
 
   _nvUpdateNodeHtmlAnchors(nodeElement, nodeInfo, bbAnchorsMap) {
     const nodeInfoData = nodeInfo.data;
@@ -804,6 +804,22 @@ export class Node {
 export function getOrderedDataValues(data) {
   const validEntries = Object.entries(data)
     .filter(([key]) => key.startsWith("var_val_0_"))
+    .map(([key, value]) => ({
+      index: parseInt(key.split("_").pop(), 10),
+      value: value,
+    }));
+  if (validEntries.length === 0) return [];
+  const maxIndex = Math.max(...validEntries.map((item) => item.index));
+  const result = Array(maxIndex + 1).fill("");
+  validEntries.forEach((item) => {
+    result[item.index] = item.value;
+  });
+  return result;
+}
+
+export function getOrderedDataParams(data) {
+  const validEntries = Object.entries(data)
+    .filter(([key]) => key.startsWith("action_param_0_"))
     .map(([key, value]) => ({
       index: parseInt(key.split("_").pop(), 10),
       value: value,
