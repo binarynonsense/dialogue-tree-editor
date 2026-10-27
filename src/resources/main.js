@@ -833,12 +833,6 @@ TODO:
 
 -----
 
-- execute action node: add inspector params in separated inputs, 
-they will still be saved together in the node one params_ key separated by 
-commas, so it's compatible with the current simple version, but can make the 
-inspector more usable, add variable id checks so it doesn't rely on the user
-typing names right... 
-- similar for the switch one?
 - node classes: add this._numInputs this._numOutputs? 
 problem: future dynamic ones like a switch?
 - make all node classes static?
