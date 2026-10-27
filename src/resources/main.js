@@ -806,6 +806,8 @@ Version: ${NL_APPVERSION}
 /*
 TODO:
 
+- Delete all unneeded hidden inputs
+
 - Execute Action
   - make multi value like the new brach values
 
