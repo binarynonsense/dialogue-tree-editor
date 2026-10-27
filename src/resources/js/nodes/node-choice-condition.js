@@ -21,15 +21,6 @@ export class NodeChoiceCondition extends Node {
     <div class="readonly-input-view field-var_id" data-index="0"></div>
     <div class="readonly-select-view field-condition" data-index="0"></div>
     <div class="readonly-input-view field-var_val" data-index="0"></div>
-    <input type="text" df-var_id_0 style="display: none;">
-    <select df-condition_0 style="display: none;">
-      <option value="equal">=</option>
-      <option value="greater">&gt;</option>
-      <option value="greaterOrEqual">&gt;=</option>
-      <option value="less">&lt;</option>
-      <option value="lessOrEqual">&lt;=</option>
-    </select>
-    <input type="text" df-var_val_0 style="display: none;">
   </div>`;
     return html;
   }

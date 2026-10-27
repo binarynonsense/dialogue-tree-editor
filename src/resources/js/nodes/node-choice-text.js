@@ -19,7 +19,6 @@ export class NodeChoiceText extends Node {
   <div class="title orange-bg">Choice Text</div>
   <div class="node-body">
     <div class="readonly-ellipsis-view ins-min-height" data-index="0"></div>
-    <textarea df-text_0 style="display: none;"></textarea>
   </div>`;
     return html;
   }

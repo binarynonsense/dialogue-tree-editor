@@ -20,8 +20,6 @@ export class NodeSetVar extends Node {
   <div class="node-body">
     <div class="readonly-input-view field-var_id" data-index="0"></div>
     <div class="readonly-input-view field-var_val" data-index="0"></div>
-    <input type="text" df-var_id_0 style="display: none;">
-    <input type="text" df-var_val_0 style="display: none;">
   </div>`;
     return html;
   }

@@ -20,7 +20,6 @@ export class NodeGoToAnchor extends Node {
   <div class="title cyan-bg">Go to Anchor</div>
   <div class="node-body">
     <div class="readonly-input-view field-anchor_id" data-index="0"></div>
-    <input type="text" df-anchor_id_0 style="display: none;">
   </div>`;
     return html;
   }
