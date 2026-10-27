@@ -1,9 +1,10 @@
 # ADTE - Dialogue Tree Editor
 
-A dialogue tree editor for games.
+A dialogue tree editor for game development.
 
-This is a tool made for myself to use in my game development projects. I'm releasing it as open source in case the tool itself or the source code is useful to others but I'll only be focusing on things I want or need it to do and making it work on my computers.
-If someone suggests some feature that I think fits my goals for the tool and have time to implement it I may try, but no promises (same for bug fixes).
+This is a tool I make for myself to help me with my game development projects. I'm releasing it as open source in case the tool itself or the source code is useful to others but I'll only be focusing on developing the things I want or need it to do and making it work on my computers.
+
+I'm making it with me as the target user, so no promises about adding feature suggestions or bug fixes. They may be great suggestions but I may not have the time to work on them or they may not align with my design or workflow (see below for more info about some of my design decissions). If I think something fits my goals for the tool and have time to implement it I may try but, as I say, my focus is in making the tool I need within whatever time I can dedicate to program it.
 
 ## Contents:
 
@@ -14,7 +15,7 @@ If someone suggests some feature that I think fits my goals for the tool and hav
 
 ## Current State
 
-This is still a work in progress and it's not yet finished or ready for outside use.
+This is still a work in progress and it's not yet finished or ready for my use or outside use.
 
 ## Design Decisions
 
@@ -35,6 +36,8 @@ I designed the editor to be the source of truth for dialogues in the game, the t
 - Supr deletes the selected node/s.
 
 ## Development
+
+I program the tool in javascript + html/css for quick development and it's built using Neutralino (I didn't want to use something as heavy as Electron for a simple tool like this and was interested in trying Neutralino and learning how to use it). The node rendering and handling is based on a library called drawflow.
 
 Updating Neutralino, needed downloads:
 
