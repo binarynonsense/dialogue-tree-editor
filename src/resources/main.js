@@ -813,7 +813,7 @@ Version: ${NL_APPVERSION}
 /*
 TODO:
 
-- Delete all unneeded hidden inputs
+- export, don't allow if warnings or errors?
 
 - Nodes export function to clean up and customize data?
 
