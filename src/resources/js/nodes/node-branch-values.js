@@ -5,13 +5,10 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-import { Node, separateValues } from "./node.js";
+import { Node, getOrderedDataValues } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Blackboard from "../blackboard.js";
 import * as Log from "../logger.js";
-
-// NOTE: the output values are stored all in only one input (var_val_0) as, at
-// least right now, that feels easier than having dynamic inputs to add / remove
 
 export class NodeBranchValues extends Node {
   constructor(appState) {
@@ -26,35 +23,18 @@ export class NodeBranchValues extends Node {
     <div class="readonly-input-view field-var_id" data-index="0"></div>
     <div class="readonly-select-view field-condition" data-index="0">=</div>    
     <div class="readonly-input-view field-var_val" data-index="0"></div>
-    <input type="text" df-var_id_0 style="display: none;">
-    <input type="text" df-var_val_0 style="display: none;">
   </div>`;
     return html;
   }
 
   nvAddNewNode() {
-    const nodeId = this._nvAddNewNode(
-      this._type,
-      { var_id_0: "", var_val_0: "" },
-      1,
-      1,
-    );
+    const nodeId = this._nvAddNewNode(this._type, { var_id_0: "" }, 1, 1);
     if (!nodeId) return undefined;
     const nodeEl = document.getElementById(`node-${nodeId}`);
     if (nodeEl) {
       this._addPinTitles(nodeEl);
     }
     return nodeId;
-  }
-
-  nvOnConnectionCreated(connection, sourceNodeInfo, targetNodeInfo) {
-    if (sourceNodeInfo.name === this._type) {
-    }
-  }
-
-  nvOnConnectionRemoved(connection, sourceNodeInfo, targetNodeInfo) {
-    if (sourceNodeInfo && sourceNodeInfo.name === this._type) {
-    }
   }
 
   ////////////////////////////////////////////////////////////////////////////
@@ -68,79 +48,86 @@ export class NodeBranchValues extends Node {
     bbActionsMap,
     bbAnchorsMap,
   ) {
-    const result = separateValues(nodeInfo.data.var_val_0);
-    this._nvAdjustNodeOutputs(nodeElement, nodeInfo, result.length + 1);
-    this._addPinTitles(nodeElement, nodeInfo, result);
-    //
+    const values = getOrderedDataValues(nodeInfo.data);
+    this._nvAdjustNodeOutputs(nodeElement, nodeInfo, values.length + 1);
+    this._addPinTitles(nodeElement, nodeInfo);
     this._nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap);
     return true;
   }
 
-  _addPinTitles(nodeElement, nodeInfo, result) {
+  _addPinTitles(nodeElement, nodeInfo) {
     if (!nodeElement) return;
+    const values = getOrderedDataValues(nodeInfo.data);
     const outputs = nodeElement.querySelectorAll(".outputs .output");
     outputs.forEach((output, index) => {
-      if (result && index < result.length) {
-        output.setAttribute("title", result[index]);
+      if (values && index < values.length) {
+        output.setAttribute("title", values[index] || "{empty}");
       } else {
-        output.setAttribute("title", "default");
+        output.setAttribute("title", "{other}");
       }
     });
   }
 
   _nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap) {
     const nodeInfoData = nodeInfo.data;
-    const varIdDivs = nodeElement.querySelectorAll(".field-var_id");
-
-    const valuesArray = separateValues(nodeInfoData.var_val_0);
-
-    varIdDivs.forEach((varIdDiv) => {
-      // id
-      const index = varIdDiv.dataset.index;
-      let activeVarType = "text";
-      if (!bbVariablesMap)
-        bbVariablesMap = Blackboard.getCombinedVariablesMap();
-      if (nodeInfoData["var_id_" + index]) {
-        const variableDef = bbVariablesMap.get(nodeInfoData["var_id_" + index]);
-        if (variableDef) {
-          activeVarType = variableDef.type;
-          varIdDiv.textContent = nodeInfoData["var_id_" + 0];
-          varIdDiv.classList.remove("field-error");
-          varIdDiv.classList.remove("field-placeholder");
+    const varIdDiv = nodeElement.querySelector(".field-var_id");
+    // id
+    const index = varIdDiv.dataset.index; // 0
+    const varId = "var_id_" + index;
+    let activeVarType = "text";
+    if (!bbVariablesMap) bbVariablesMap = Blackboard.getCombinedVariablesMap();
+    if (nodeInfoData[varId]) {
+      const varDef = bbVariablesMap.get(nodeInfoData[varId]);
+      if (varDef) {
+        activeVarType = varDef.type;
+        varIdDiv.textContent = nodeInfoData[varId];
+        varIdDiv.classList.remove("field-error");
+        varIdDiv.classList.remove("field-placeholder");
+      } else {
+        varIdDiv.textContent = `${nodeInfoData[varId]}`;
+        varIdDiv.classList.add("field-error");
+        varIdDiv.classList.remove("field-placeholder");
+      }
+    } else {
+      varIdDiv.textContent = "(No variable chosen)";
+      varIdDiv.classList.add("field-placeholder");
+      varIdDiv.classList.remove("field-error");
+    }
+    // values
+    const varValDiv = nodeElement.querySelector(
+      `.field-var_val[data-index="${index}"]`,
+    );
+    if (varValDiv) {
+      const values = getOrderedDataValues(nodeInfo.data);
+      let rawVal = "";
+      let areAllValid = true;
+      values.forEach((value, index) => {
+        if (index > 0) rawVal += `<span style="opacity: 0.5;"> | </span>`;
+        rawVal += value;
+        if (value && value !== "") {
+          const isValid = this._isValueValid(value, activeVarType);
+          if (!isValid) {
+            areAllValid = false;
+          }
+        }
+      });
+      //
+      if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
+        if (!areAllValid) {
+          varValDiv.innerHTML = `${rawVal}`;
+          varValDiv.classList.add("field-error");
+          varValDiv.classList.remove("field-placeholder");
         } else {
-          varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}`;
-          varIdDiv.classList.add("field-error");
-          varIdDiv.classList.remove("field-placeholder");
+          varValDiv.innerHTML = `${rawVal}`;
+          varValDiv.classList.remove("field-error");
+          varValDiv.classList.remove("field-placeholder");
         }
       } else {
-        varIdDiv.textContent = "(No variable chosen)";
-        varIdDiv.classList.add("field-placeholder");
-        varIdDiv.classList.remove("field-error");
+        varValDiv.innerHTML = "(No values entered)";
+        varValDiv.classList.add("field-placeholder");
+        varValDiv.classList.remove("field-error");
       }
-      // value
-      const varValDiv = nodeElement.querySelector(
-        `.field-var_val[data-index="${index}"]`,
-      );
-      if (varValDiv) {
-        const rawVal = nodeInfoData["var_val_" + index];
-        if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
-          const areAllValid = this._areValuesValid(valuesArray, activeVarType);
-          if (valuesArray.length === 0 || !areAllValid) {
-            varValDiv.textContent = `${rawVal}`;
-            varValDiv.classList.add("field-error");
-            varValDiv.classList.remove("field-placeholder");
-          } else {
-            varValDiv.textContent = valuesArray.join(" | ");
-            varValDiv.classList.remove("field-error");
-            varValDiv.classList.remove("field-placeholder");
-          }
-        } else {
-          varValDiv.textContent = "(No value entered)";
-          varValDiv.classList.add("field-placeholder");
-          varValDiv.classList.remove("field-error");
-        }
-      }
-    });
+    }
   }
 
   ////////////////////////////////////////////////////////////////////////////
@@ -157,89 +144,152 @@ export class NodeBranchValues extends Node {
     const nodeInfoData = nodeInfo.data || {};
     const valueDataKey = "var_val_" + index;
 
-    ////
+    const getInputHtml = (index, value) => {
+      return `
+      <input
+        type="text"
+        id="${"ins-value-input-0-" + index}"
+        class="inspector-input"
+        placeholder="Add value here..."
+        ${value ? `value= "${value}"` : ""}
+      />
+      `;
+    };
+    const addInputHandler = (nodeInfo, input, valueDataKey) => {
+      input.addEventListener("input", () => {
+        const updatedData = { ...nodeInfo.data };
+        updatedData[valueDataKey] = input.value || null;
+        this._insUpdateNodeInfo(nodeInfo, updatedData);
+        checkValues();
+      });
+    };
+
+    ///
+    const values = getOrderedDataValues(nodeInfo.data);
+    let inputs = `<div id="ins-values-inputs" class="inspector-inputs-group"> `;
+    values.forEach((value, index) => {
+      inputs += getInputHtml(index, value);
+    });
+    inputs += `</div> `;
+    ///
     const html = `
       <label
         class="inspector-label"
         >Values</label
       >
-      <!-- text input type -->
-      <input
-        type="text"
-        id="${"ins-value-input-" + index}"
-        class="inspector-input"
-        placeholder="Add values here..."
-      />
+      <div class="inspector-buttons-group">
+        <button
+        type="button"
+        id="ins-btn-values-add"
+        class="inspector-btn"
+        >
+          <i class="fa-solid fa-plus"></i>
+        </button>
+        <button
+        type="button"
+        id="ins-btn-values-remove"
+        class="inspector-btn"
+        >
+          <i class="fa-solid fa-minus"></i>
+        </button>
+      </div>
+      ${inputs}
       <small class="inspector-help-text"
-        >List of comma-separated values corresponding to the output connections. Text values should go inside double quotes. Double quotes can be escaped as \\\".\nAn extra connection is always added for the 'default' path.</small
+        >Each value corresponds to an output connection.\nAn extra connection is always added for the 'other' path used when no value matches the condition.</small
       >
       `;
     container.insertAdjacentHTML("beforeend", html);
 
     ////
     const idInput = container.querySelector("#ins-id-input-" + index);
-    const valueInput = container.querySelector("#ins-value-input-" + index);
+    const addValueButton = container.querySelector("#ins-btn-values-add");
+    const removeValueButton = container.querySelector("#ins-btn-values-remove");
+    const inputsDiv = container.querySelector("#ins-values-inputs");
+    ///
+    values.forEach((value, index) => {
+      addInputHandler(
+        nodeInfo,
+        container.querySelector("#ins-value-input-0-" + index),
+        "var_val_0_" + index,
+      );
+    });
+
+    ///
 
     const datasetId = idInput.dataset[`id-${index}`];
     const bb = Blackboard.getCombinedVariables();
     const bbData = bb.find((entry) => entry.id === datasetId);
     const bbDataType = bbData ? bbData.type : "text";
 
-    const updateValueElements = (newValue) => {
-      const valuesArray = separateValues(newValue);
-      if (newValue !== null && valueInput) {
-        valueInput.value = newValue;
-      }
-      if (newValue !== undefined && newValue !== null && newValue !== "") {
-        const areAllValid = this._areValuesValid(valuesArray, bbDataType);
-        if (valuesArray.length === 0 || !areAllValid) {
-          valueInput.style.borderColor = "#dc3545";
+    addValueButton.addEventListener("click", () => {
+      // const count = Object.keys(nodeInfoData).filter((key) =>
+      //   key.startsWith("var_val_0_"),
+      // ).length;
+      const count = inputsDiv.childElementCount;
+      const html = getInputHtml(count);
+      inputsDiv.insertAdjacentHTML("beforeend", html);
+      const updatedData = { ...nodeInfo.data };
+      updatedData["var_val_0_" + count] = "";
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
+      checkValues();
+      addInputHandler(
+        nodeInfo,
+        container.querySelector("#ins-value-input-0-" + count),
+        "var_val_0_" + count,
+      );
+      // TODO: check data to see if correct?
+    });
+
+    removeValueButton.addEventListener("click", () => {
+      const count = inputsDiv.childElementCount;
+      if (count <= 0) return;
+      inputsDiv.lastElementChild.remove();
+      //
+      const updatedData = { ...nodeInfo.data };
+      delete updatedData["var_val_0_" + (count - 1)];
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
+      checkValues();
+      // TODO: check data to see if correct?
+    });
+
+    const checkValues = () => {
+      const values = getOrderedDataValues(nodeInfo.data);
+      values.forEach((value, index) => {
+        const input = container.querySelector("#ins-value-input-0-" + index);
+        if (input) {
+          if (value && value !== "") {
+            const isValid = this._isValueValid(value, bbDataType);
+            if (!isValid) {
+              input.style.borderColor = "#dc3545";
+            } else {
+              input.style.borderColor = "";
+            }
+          } else {
+            input.style.borderColor = "";
+          }
         } else {
-          valueInput.style.borderColor = "";
+          Log.error("[Inspector] value with no input: " + index);
         }
+      });
+      //
+      Log.test(values.length);
+      if (values.length <= 0) {
+        removeValueButton.disabled = true;
       } else {
-        valueInput.style.borderColor = "";
+        removeValueButton.disabled = false;
       }
-      // if (bbDataType === "bool") {
-      //   if (newValue !== null && valueInput) {
-      //     valueInput.value = newValue;
-      //   }
-      // } else {
-      //   if (newValue !== null && valueInput) {
-      //     valueInput.value = newValue;
-      //   }
-      //   // if (valueInput) {
-      //   //   const trimmed = valueInput.value.trim();
-      //   //   const isNumberValid =
-      //   //     /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
-      //   //   if (bbDataType === "number" && !isNumberValid && trimmed !== "") {
-      //   //     valueInput.style.borderColor = "#dc3545";
-      //   //   } else {
-      //   //     valueInput.style.borderColor = "";
-      //   //   }
-      //   // }
-      // }
     };
 
-    updateValueElements(nodeInfoData[valueDataKey]);
-
-    ////
-
-    valueInput.addEventListener("input", () => {
-      const updatedData = { ...nodeInfo.data };
-      updatedData[valueDataKey] = valueInput.value;
-      updateValueElements(valueInput.value);
-      //
-      this._insUpdateNodeInfo(nodeInfo, updatedData);
-    });
+    checkValues();
   }
 
   _insUpdateNodeInfo(nodeInfo, updatedData) {
-    const result = separateValues(updatedData.var_val_0);
+    if (!updatedData) updatedData = { ...nodeInfo.data };
+    const values = getOrderedDataValues(updatedData);
     const nodeElement = document.getElementById(`node-${nodeInfo.id}`);
-    this._nvAdjustNodeOutputs(nodeElement, nodeInfo, result.length + 1);
+    this._nvAdjustNodeOutputs(nodeElement, nodeInfo, values.length + 1);
     ////
-    this._addPinTitles(nodeElement, nodeInfo, result);
+    this._addPinTitles(nodeElement, nodeInfo);
     /////
     nodeInfo.data = updatedData;
     this._editor.updateNodeDataFromId(nodeInfo.id, updatedData);
@@ -250,33 +300,21 @@ export class NodeBranchValues extends Node {
   // HELPERS /////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _areValuesValid(valuesArray, type) {
-    let areAllValid = true;
+  _isValueValid(value, type) {
+    let isValid = true;
     if (type === "bool") {
-      for (let index = 0; index < valuesArray.length; index++) {
-        const value = valuesArray[index];
-        const trimmed = String(value).trim();
-        if (trimmed !== "true" && trimmed !== "false") {
-          areAllValid = false;
-          break;
-        }
+      const trimmed = String(value).trim();
+      if (trimmed !== "true" && trimmed !== "false") {
+        isValid = false;
       }
     } else if (type === "number") {
-      for (let index = 0; index < valuesArray.length; index++) {
-        const value = valuesArray[index];
-        const trimmed = String(value).trim();
-        if (
-          !/^-?\d*\.?\d*$/.test(trimmed) &&
-          trimmed !== "" &&
-          trimmed !== "-"
-        ) {
-          areAllValid = false;
-          break;
-        }
+      const trimmed = String(value).trim();
+      if (!/^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-") {
+        isValid = false;
       }
     } else {
-      // TODO: check all had double quotes or just admit anything?
+      // TODO: just admit anything?
     }
-    return areAllValid;
+    return isValid;
   }
 }

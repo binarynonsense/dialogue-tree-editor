@@ -551,7 +551,7 @@ export class Node {
     );
 
     function updateIdInput(newId) {
-      idInput.classList.remove("ins-field-error");
+      idInput.classList.remove("inspector-field-error");
       if (!newId) {
         idInput.value = "";
         idInput.dataset[`id-${index}`] = "";
@@ -577,7 +577,7 @@ export class Node {
             idInput.title = bbData.id;
           } else {
             idInput.title = `No anchor using: ${newId}`;
-            idInput.classList.add("ins-field-error");
+            idInput.classList.add("inspector-field-error");
           }
           if (updateTypeBadge) {
             typeBadge.textContent = bbData.type;
@@ -587,7 +587,7 @@ export class Node {
           idInput.value = `${newId}`;
           idInput.dataset[`id-${index}`] = newId;
           idInput.title = `Missing Reference: ${newId}`;
-          idInput.classList.add("ins-field-error");
+          idInput.classList.add("inspector-field-error");
           if (updateTypeBadge) {
             typeBadge.textContent = "MISSING";
             typeBadge.classList.remove("ins-hidden");
@@ -767,9 +767,9 @@ export class Node {
             /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
 
           if (bbDataType === "number" && !isNumberValid && trimmed !== "") {
-            valueInput.classList.add("ins-field-error");
+            valueInput.classList.add("inspector-field-error");
           } else {
-            valueInput.classList.remove("ins-field-error");
+            valueInput.classList.remove("inspector-field-error");
           }
         }
       }
@@ -800,6 +800,22 @@ export class Node {
 ////////////////////////////////////////////////////////////////////////////
 // HELPERS /////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////
+
+export function getOrderedDataValues(data) {
+  const validEntries = Object.entries(data)
+    .filter(([key]) => key.startsWith("var_val_0_"))
+    .map(([key, value]) => ({
+      index: parseInt(key.split("_").pop(), 10),
+      value: value,
+    }));
+  if (validEntries.length === 0) return [];
+  const maxIndex = Math.max(...validEntries.map((item) => item.index));
+  const result = Array(maxIndex + 1).fill("");
+  validEntries.forEach((item) => {
+    result[item.index] = item.value;
+  });
+  return result;
+}
 
 export function separateValues(input) {
   // text must be inside double quotes, double quotes can be escaped \"

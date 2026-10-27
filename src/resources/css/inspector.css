@@ -61,6 +61,27 @@
   letter-spacing: 0.5px;
 }
 
+.inspector-inputs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inspector-buttons-group {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  height: 38px;
+}
+.inspector-buttons-group button {
+  flex-grow: 1;
+}
+
+#inspector-body button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .inspector-input,
 .inspector-textarea,
 .inspector-select {
@@ -179,17 +200,17 @@
   border-color: #5a2424;
 }
 
-#ins-field-var-id {
+#inspector-field-var-id {
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
 }
 
-#ins-group-text {
+#inspector-group-text {
   gap: 15px;
 }
 
-.ins-field-error {
+.inspector-field-error {
   border-color: #dc3545 !important;
 }
 
