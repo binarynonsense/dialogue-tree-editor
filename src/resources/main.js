@@ -806,9 +806,8 @@ Version: ${NL_APPVERSION}
 /*
 TODO:
 
-- Anchor and GoToAnchor nodes
-  - alert if using a go to id with no corresponding anchor?
-      - yellow margin?
+- Execute Action
+  - make multi value like the new brach values
 
 - modals:
   - add licenses folder texts reader modal
