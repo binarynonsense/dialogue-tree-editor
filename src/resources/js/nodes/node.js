@@ -23,11 +23,6 @@ export class Node {
   ////////////////////////////////////////////////////////////////////////////
 
   getHtml(nodeInfo) {
-    // NOTE: added nodeInfo to be able to expand this in the future
-    // if i need a node with a dynamic number of variables for
-    // example, by checking nodeInfo.data for the saved data, I'd
-    // check which start with var_id_, for example, extract the indexes,
-    // generate the custom html for each...
     return;
   }
 
@@ -824,15 +819,3 @@ export function separateValues(input) {
     : [];
   return result;
 }
-// TODO: old code reference, delete at some point
-// const result = updatedData.var_val_0
-//   ? updatedData.var_val_0
-//       .split(",")
-//       .map((item) => item.trim())
-//       .filter(Boolean) // remove "", undefined or null
-//   : [];
-// const result = updatedData.var_val_0
-//   ? (updatedData.var_val_0.match(/(".*?"|[^,\s]+)/g) || [])
-//       .map((item) => item.replace(/^"|"$/g, "").trim())
-//       .filter(Boolean)
-//   : [];
