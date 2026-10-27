@@ -100,8 +100,8 @@ export class NodeBranchValues extends Node {
       let mixedVal = "";
       let areAllValid = true;
       values.forEach((value, index) => {
-        if (index > 0) mixedVal += `<span style="opacity: 0.5;"> | </span>`;
-        mixedVal += value;
+        if (index > 0) mixedVal += ` `;
+        mixedVal += `<span style="opacity: 0.5;">[</span>${value}<span style="opacity: 0.5;">]</span>`;
         const isValid = this._isValueValid(value, type);
         if (!isValid) {
           areAllValid = false;

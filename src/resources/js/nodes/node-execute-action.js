@@ -76,8 +76,8 @@ export class NodeExecuteAction extends Node {
       let mixedVal = "";
       let areAllValid = true;
       params.forEach((param, index) => {
-        if (index > 0) mixedVal += `<span style="opacity: 0.5;"> | </span>`;
-        mixedVal += param;
+        if (index > 0) mixedVal += ` `;
+        mixedVal += `<span style="opacity: 0.5;">[</span>${param}<span style="opacity: 0.5;">]</span>`;
       });
       //
       if (mixedVal !== undefined && mixedVal !== null && mixedVal !== "") {
