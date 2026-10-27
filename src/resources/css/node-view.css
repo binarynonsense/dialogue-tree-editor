@@ -156,6 +156,16 @@ ref> other BG options:
   }
 }
 
+.drawflow .connection .main-path {
+  stroke: #444;
+}
+.drawflow .connection .main-path:hover {
+  stroke: #666;
+}
+.drawflow .connection .main-path.selected {
+  stroke: #3069aa;
+}
+
 /* ************************************************************************* */
 
 .drawflow-node .node-body {
