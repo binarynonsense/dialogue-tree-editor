@@ -106,16 +106,15 @@ export class NodeBranchValues extends Node {
           activeVarType = variableDef.type;
           varIdDiv.textContent = nodeInfoData["var_id_" + 0];
           varIdDiv.classList.remove("field-error");
-          varIdDiv.classList.remove("field-placeholder");
+          varIdDiv.classList.remove("field-warning");
         } else {
           varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}`;
           varIdDiv.classList.add("field-error");
-          varIdDiv.classList.remove("field-placeholder");
+          varIdDiv.classList.remove("field-warning");
         }
       } else {
-        varIdDiv.textContent = "(No variable chosen)";
-        varIdDiv.classList.add("field-placeholder");
-        varIdDiv.classList.remove("field-error");
+        varIdDiv.classList.remove("field-warning");
+        varIdDiv.classList.add("field-error");
       }
       // value
       const varValDiv = nodeElement.querySelector(
@@ -128,16 +127,15 @@ export class NodeBranchValues extends Node {
           if (valuesArray.length === 0 || !areAllValid) {
             varValDiv.textContent = `${rawVal}`;
             varValDiv.classList.add("field-error");
-            varValDiv.classList.remove("field-placeholder");
+            varValDiv.classList.remove("field-warning");
           } else {
             varValDiv.textContent = valuesArray.join(" | ");
             varValDiv.classList.remove("field-error");
-            varValDiv.classList.remove("field-placeholder");
+            varValDiv.classList.remove("field-warning");
           }
         } else {
-          varValDiv.textContent = "(No value entered)";
-          varValDiv.classList.add("field-placeholder");
-          varValDiv.classList.remove("field-error");
+          varValDiv.classList.remove("field-warning");
+          varValDiv.classList.add("field-error");
         }
       }
     });

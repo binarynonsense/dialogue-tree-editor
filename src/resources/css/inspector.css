@@ -200,6 +200,12 @@
   border-color: #5a2424;
 }
 
+.inspector-type-badge.is-warning {
+  background-color: #333006;
+  color: #d4c81c;
+  border-color: #4a460a;
+}
+
 #inspector-field-var-id {
   text-overflow: ellipsis;
   overflow: hidden;
@@ -212,6 +218,10 @@
 
 .inspector-field-error {
   border-color: #dc3545 !important;
+}
+
+.inspector-field-warning {
+  border-color: #d4c81c !important;
 }
 
 /* SCROLLBARS ****************************** */

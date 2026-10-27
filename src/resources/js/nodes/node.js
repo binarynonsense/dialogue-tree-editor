@@ -59,7 +59,7 @@ export class Node {
     const title = nodeElement.querySelector(".title");
     if (title) {
       const check = nodeElement.querySelectorAll(
-        ".field-error, .field-placeholder",
+        ".field-warning, .field-error",
       );
       if (check.length > 0) {
         title.classList.add("title-icon-errors");
@@ -237,11 +237,8 @@ export class Node {
     const textDivs = nodeElement.querySelectorAll(".readonly-ellipsis-view");
     textDivs.forEach((textDiv) => {
       const index = textDiv.dataset.index;
-      textDiv.textContent = nodeInfoData["text_" + index] || "(No text added)";
-      textDiv.classList.toggle(
-        "field-placeholder",
-        !nodeInfoData["text_" + index],
-      );
+      textDiv.textContent = nodeInfoData["text_" + index] || "";
+      textDiv.classList.toggle("field-warning", !nodeInfoData["text_" + index]);
     });
   }
 
@@ -260,16 +257,15 @@ export class Node {
           activeVarType = variableDef.type;
           varIdDiv.textContent = nodeInfoData["var_id_" + 0];
           varIdDiv.classList.remove("field-error");
-          varIdDiv.classList.remove("field-placeholder");
+          varIdDiv.classList.remove("field-warning");
         } else {
           varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}`;
           varIdDiv.classList.add("field-error");
-          varIdDiv.classList.remove("field-placeholder");
+          varIdDiv.classList.remove("field-warning");
         }
       } else {
-        varIdDiv.textContent = "(No variable chosen)";
-        varIdDiv.classList.add("field-placeholder");
-        varIdDiv.classList.remove("field-error");
+        varIdDiv.classList.remove("field-warning");
+        varIdDiv.classList.add("field-error");
       }
       // value
       const varValDiv = nodeElement.querySelector(
@@ -277,12 +273,12 @@ export class Node {
       );
       if (varValDiv) {
         const rawVal = nodeInfoData["var_val_" + index];
-        if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
+        if (rawVal !== undefined && rawVal !== null) {
           if (activeVarType === "bool") {
             varValDiv.textContent =
               rawVal === true || rawVal === "true" ? "TRUE" : "FALSE";
             varValDiv.classList.remove("field-error");
-            varValDiv.classList.remove("field-placeholder");
+            varValDiv.classList.remove("field-warning");
           } else if (activeVarType === "number") {
             const trimmed = String(rawVal).trim();
             const isNumberValid =
@@ -292,20 +288,20 @@ export class Node {
             if (!isNumberValid) {
               varValDiv.textContent = `${rawVal}`;
               varValDiv.classList.add("field-error");
-              varValDiv.classList.remove("field-placeholder");
+              varValDiv.classList.remove("field-warning");
             } else {
               varValDiv.textContent = rawVal;
               varValDiv.classList.remove("field-error");
-              varValDiv.classList.remove("field-placeholder");
+              varValDiv.classList.remove("field-warning");
             }
           } else {
             varValDiv.textContent = rawVal;
             varValDiv.classList.remove("field-error");
-            varValDiv.classList.remove("field-placeholder");
+            varValDiv.classList.remove("field-warning");
           }
         } else {
-          varValDiv.textContent = "(No value entered)";
-          varValDiv.classList.add("field-placeholder");
+          // varValDiv.textContent = "(No value entered)";
+          varValDiv.classList.remove("field-warning");
           varValDiv.classList.remove("field-error");
         }
       }
@@ -326,48 +322,6 @@ export class Node {
       }
     });
   }
-
-  // _nvUpdateNodeHtmlActions(nodeElement, nodeInfo, bbActionsMap) {
-  //   const nodeInfoData = nodeInfo.data;
-  //   const actionIdDivs = nodeElement.querySelectorAll(".field-action_id");
-  //   actionIdDivs.forEach((actionIdDiv) => {
-  //     // id
-  //     const index = actionIdDiv.dataset.index;
-  //     if (!bbActionsMap) bbActionsMap = Blackboard.getCombinedActionsMap();
-  //     if (nodeInfoData["action_id_" + index]) {
-  //       const actionDef = bbActionsMap.get(nodeInfoData["action_id_" + index]);
-  //       if (actionDef) {
-  //         actionIdDiv.textContent = nodeInfoData["action_id_" + index];
-  //         actionIdDiv.classList.remove("field-error");
-  //         actionIdDiv.classList.remove("field-placeholder");
-  //       } else {
-  //         actionIdDiv.textContent = `${nodeInfoData["action_id_" + index]}`;
-  //         actionIdDiv.classList.add("field-error");
-  //         actionIdDiv.classList.remove("field-placeholder");
-  //       }
-  //     } else {
-  //       actionIdDiv.textContent = "(No action chosen)";
-  //       actionIdDiv.classList.add("field-placeholder");
-  //       actionIdDiv.classList.remove("field-error");
-  //     }
-  //     // value
-  //     const paramsDiv = nodeElement.querySelector(
-  //       `.field-params[data-index="${index}"]`,
-  //     );
-  //     if (paramsDiv) {
-  //       const rawVal = nodeInfoData["params_" + index];
-  //       if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
-  //         paramsDiv.textContent = rawVal;
-  //         paramsDiv.classList.remove("field-error");
-  //         paramsDiv.classList.remove("field-placeholder");
-  //       } else {
-  //         paramsDiv.textContent = "(No value entered)";
-  //         paramsDiv.classList.add("field-placeholder");
-  //         paramsDiv.classList.remove("field-error");
-  //       }
-  //     }
-  //   });
-  // }
 
   _nvUpdateNodeHtmlAnchors(nodeElement, nodeInfo, bbAnchorsMap) {
     const nodeInfoData = nodeInfo.data;
@@ -390,22 +344,21 @@ export class Node {
         }
         if (valid) {
           anchorIdDiv.textContent = nodeInfoData["anchor_id_" + index];
+          anchorIdDiv.classList.remove("field-warning");
           anchorIdDiv.classList.remove("field-error");
-          anchorIdDiv.classList.remove("field-placeholder");
         } else {
           anchorIdDiv.textContent = `${nodeInfoData["anchor_id_" + index]}`;
-          anchorIdDiv.classList.add("field-error");
-          anchorIdDiv.classList.remove("field-placeholder");
+          anchorIdDiv.classList.add("field-warning");
+          anchorIdDiv.classList.remove("field-error");
         }
       } else {
         anchorIdDiv.textContent = `${nodeInfoData["anchor_id_" + index]}`;
+        anchorIdDiv.classList.remove("field-warning");
         anchorIdDiv.classList.add("field-error");
-        anchorIdDiv.classList.remove("field-placeholder");
       }
     } else {
-      anchorIdDiv.textContent = "(No anchor chosen)";
-      anchorIdDiv.classList.add("field-placeholder");
-      anchorIdDiv.classList.remove("field-error");
+      anchorIdDiv.classList.remove("field-warning");
+      anchorIdDiv.classList.add("field-error");
     }
   }
 
@@ -566,11 +519,13 @@ export class Node {
 
     function updateIdInput(newId) {
       idInput.classList.remove("inspector-field-error");
+      idInput.classList.remove("inspector-field-warning");
       if (!newId) {
         idInput.value = "";
         idInput.dataset[`id-${index}`] = "";
         idInput.title = "";
         if (typeBadge) typeBadge.classList.add("ins-hidden");
+        idInput.classList.add("inspector-field-error");
       } else {
         const bbData = bb.find((entry) => entry.id === newId);
         if (bbData) {
@@ -591,19 +546,27 @@ export class Node {
             idInput.title = bbData.id;
           } else {
             idInput.title = `No anchor using: ${newId}`;
-            idInput.classList.add("inspector-field-error");
+            idInput.classList.add("inspector-field-warning");
+            //
+            typeBadge.textContent = "NOT FOUND";
+            typeBadge.classList.remove("ins-hidden");
+            typeBadge.classList.add("is-warning");
           }
           if (updateTypeBadge) {
             typeBadge.textContent = bbData.type;
-            typeBadge.classList.remove("ins-hidden", "is-missing");
+            typeBadge.classList.remove(
+              "ins-hidden",
+              "is-missing",
+              "is-warning",
+            );
           }
         } else {
           idInput.value = `${newId}`;
           idInput.dataset[`id-${index}`] = newId;
-          idInput.title = `Missing Reference: ${newId}`;
+          idInput.title = `ID not in blackboard: ${newId}`;
           idInput.classList.add("inspector-field-error");
-          if (updateTypeBadge) {
-            typeBadge.textContent = "MISSING";
+          if (updateTypeBadge || nodeInfo.name === Type.GO_TO_ANCHOR) {
+            typeBadge.textContent = "INVALID";
             typeBadge.classList.remove("ins-hidden");
             typeBadge.classList.add("is-missing");
           }
@@ -702,7 +665,6 @@ export class Node {
       type="text"
       id="${"ins-value-input-" + index}"
       class="inspector-input"
-      placeholder="${isAction ? "Add parameters here..." : "Add value here..."}"
     />
     <!-- checkbox input type -->
     <div
@@ -780,7 +742,7 @@ export class Node {
           const isNumberValid =
             /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
 
-          if (bbDataType === "number" && !isNumberValid && trimmed !== "") {
+          if (bbDataType === "number" && !isNumberValid) {
             valueInput.classList.add("inspector-field-error");
           } else {
             valueInput.classList.remove("inspector-field-error");

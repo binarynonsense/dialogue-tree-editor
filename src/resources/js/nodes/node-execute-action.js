@@ -58,15 +58,14 @@ export class NodeExecuteAction extends Node {
       if (bbData) {
         type = bbData.type;
         idDiv.classList.remove("field-error");
-        idDiv.classList.remove("field-placeholder");
+        idDiv.classList.remove("field-warning");
       } else {
         idDiv.classList.add("field-error");
-        idDiv.classList.remove("field-placeholder");
+        idDiv.classList.remove("field-warning");
       }
     } else {
-      idDiv.textContent = "(No variable chosen)";
-      idDiv.classList.add("field-placeholder");
-      idDiv.classList.remove("field-error");
+      idDiv.classList.remove("field-warning");
+      idDiv.classList.add("field-error");
     }
     // params
     const paramsDiv = nodeElement.querySelector(
@@ -85,15 +84,14 @@ export class NodeExecuteAction extends Node {
         if (!areAllValid) {
           paramsDiv.innerHTML = `${mixedVal}`;
           paramsDiv.classList.add("field-error");
-          paramsDiv.classList.remove("field-placeholder");
+          paramsDiv.classList.remove("field-warning");
         } else {
           paramsDiv.innerHTML = `${mixedVal}`;
           paramsDiv.classList.remove("field-error");
-          paramsDiv.classList.remove("field-placeholder");
+          paramsDiv.classList.remove("field-warning");
         }
       } else {
-        paramsDiv.innerHTML = "(No params entered)";
-        paramsDiv.classList.add("field-placeholder");
+        paramsDiv.classList.remove("field-warning");
         paramsDiv.classList.remove("field-error");
       }
     }
@@ -116,7 +114,6 @@ export class NodeExecuteAction extends Node {
             type="text"
             id="${"ins-param-input-0-" + index}"
             class="inspector-input"
-            placeholder="Add parameter here..."
             ${value ? `value= "${value}"` : ""}
           />
           `;

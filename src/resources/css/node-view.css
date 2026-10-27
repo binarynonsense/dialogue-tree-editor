@@ -214,8 +214,14 @@ ref> other BG options:
     border-style: solid !important;
   }
 
+  .field-warning {
+    font-weight: bold;
+    border-color: #d4c81c !important;
+    border-style: solid !important;
+    position: relative;
+  }
+
   .field-error {
-    /* color: #ff6b6b !important; */
     font-weight: bold;
     border-color: #dc3545 !important;
     border-style: solid !important;

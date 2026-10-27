@@ -82,15 +82,14 @@ export class NodeBranchValues extends Node {
       if (bbData) {
         type = bbData.type;
         idDiv.classList.remove("field-error");
-        idDiv.classList.remove("field-placeholder");
+        idDiv.classList.remove("field-warning");
       } else {
         idDiv.classList.add("field-error");
-        idDiv.classList.remove("field-placeholder");
+        idDiv.classList.remove("field-warning");
       }
     } else {
-      idDiv.textContent = "(No variable chosen)";
-      idDiv.classList.add("field-placeholder");
-      idDiv.classList.remove("field-error");
+      idDiv.classList.remove("field-warning");
+      idDiv.classList.add("field-error");
     }
     // values
     const valsDiv = nodeElement.querySelector(
@@ -103,27 +102,25 @@ export class NodeBranchValues extends Node {
       values.forEach((value, index) => {
         if (index > 0) mixedVal += `<span style="opacity: 0.5;"> | </span>`;
         mixedVal += value;
-        if (value && value !== "") {
-          const isValid = this._isValueValid(value, type);
-          if (!isValid) {
-            areAllValid = false;
-          }
+        const isValid = this._isValueValid(value, type);
+        if (!isValid) {
+          areAllValid = false;
         }
       });
       //
-      if (mixedVal !== undefined && mixedVal !== null && mixedVal !== "") {
+      if (mixedVal !== undefined && mixedVal !== null) {
         if (!areAllValid) {
           valsDiv.innerHTML = `${mixedVal}`;
           valsDiv.classList.add("field-error");
-          valsDiv.classList.remove("field-placeholder");
+          valsDiv.classList.remove("field-warning");
         } else {
           valsDiv.innerHTML = `${mixedVal}`;
           valsDiv.classList.remove("field-error");
-          valsDiv.classList.remove("field-placeholder");
+          valsDiv.classList.remove("field-warning");
         }
       } else {
-        valsDiv.innerHTML = "(No values entered)";
-        valsDiv.classList.add("field-placeholder");
+        // valsDiv.innerHTML = "(No values entered)";
+        valsDiv.classList.add("field-warning");
         valsDiv.classList.remove("field-error");
       }
     }
@@ -146,7 +143,6 @@ export class NodeBranchValues extends Node {
         type="text"
         id="${"ins-value-input-0-" + index}"
         class="inspector-input"
-        placeholder="Add value here..."
         ${value ? `value= "${value}"` : ""}
       />
       `;
@@ -154,7 +150,7 @@ export class NodeBranchValues extends Node {
     const addInputHandler = (nodeInfo, input, dataKey) => {
       input.addEventListener("input", () => {
         const updatedData = { ...nodeInfo.data };
-        updatedData[dataKey] = input.value || null;
+        updatedData[dataKey] = input.value;
         this._insUpdateNodeInfo(nodeInfo, updatedData);
         checkValues();
       });
@@ -253,13 +249,9 @@ export class NodeBranchValues extends Node {
       values.forEach((value, index) => {
         const input = container.querySelector("#ins-value-input-0-" + index);
         if (input) {
-          if (value && value !== "") {
-            const isValid = this._isValueValid(value, bbDataType);
-            if (!isValid) {
-              input.style.borderColor = "#dc3545";
-            } else {
-              input.style.borderColor = "";
-            }
+          const isValid = this._isValueValid(value, bbDataType);
+          if (!isValid) {
+            input.style.borderColor = "#dc3545";
           } else {
             input.style.borderColor = "";
           }
@@ -304,7 +296,7 @@ export class NodeBranchValues extends Node {
       }
     } else if (type === "number") {
       const trimmed = String(value).trim();
-      if (!/^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-") {
+      if (!/^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "-") {
         isValid = false;
       }
     } else {
