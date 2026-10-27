@@ -200,13 +200,7 @@ ref> other BG options:
   .field-placeholder {
     color: #666666 !important;
     font-style: italic;
-    border-color: #d39e00 !important;
-    border-style: solid !important;
-  }
-
-  .field-warning {
-    font-weight: bold;
-    border-color: #d39e00 !important;
+    border-color: #d4c81c !important;
     border-style: solid !important;
   }
 
