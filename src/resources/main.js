@@ -15,7 +15,7 @@ import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
 import * as Nodes from "./js/nodes/nodes.js";
-import { separateValues } from "./js/nodes/node.js";
+import { getOrderedDataValues } from "./js/nodes/node.js";
 import { DialogueState, Extension } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
@@ -436,9 +436,14 @@ async function exportProject() {
         const simplifiedData = {};
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
-          // switch
-          if (node.name === Nodes.Type.BRANCH_VALUES && node.data.var_val_0) {
-            node.data.var_val_0 = separateValues(node.data.var_val_0);
+          // bracj values custom
+          if (node.name === Nodes.Type.BRANCH_VALUES) {
+            node.data.var_val_0 = getOrderedDataValues(node.data);
+            Object.keys(node.data).forEach((key) => {
+              if (key.startsWith("var_val_0_")) {
+                delete node.data[key];
+              }
+            });
           }
           // localization second pass
           if (
