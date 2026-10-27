@@ -145,6 +145,10 @@ ref> other BG options:
     justify-content: center;
   }
 
+  .outputs {
+    padding: 10px 0;
+  }
+
   .input,
   .output {
     background: rgb(187, 187, 187) !important;
