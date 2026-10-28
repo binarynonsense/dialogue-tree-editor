@@ -1013,22 +1013,29 @@ Version: ${NL_APPVERSION}
 
 /*
 
------
+- copy/paste nodes
 
 - use in game (already started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
+
 - blackboard:
   - if app closes while on it it does immediately even if there are changes, no
   prompt
-- save last zoom used
+
+- add lastExportPaths map to app config, to load the last one for a project as
+ default
+
+-----
+
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
 - dialogue list:
   - rename button
   - duplicate button
 
+  
 -----
 
 - Execute Action / BB Actions: add fixed num params and types???
@@ -1051,8 +1058,6 @@ problem: future dynamic ones like a switch?
 - notifications:
   - use same lib as ACBR?
   - notify export success?
-- add lastExportPaths map to app config, to load the last one for a project as
- default
 - robustness / error protection and recovery:
   - load dialogue:
     - if no nodes, add start
@@ -1063,7 +1068,6 @@ MAYBE:
 - improve menu actions "center" and "center on closest node"
   - not really centering correctly, maybe not taking into account widths, I don't 
   remember what I did, need to check the code
-- copy/paste nodes
 - change background if no dialogue is loaded?
 - custom context menu?
 */
