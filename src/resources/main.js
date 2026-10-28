@@ -813,21 +813,9 @@ Version: ${NL_APPVERSION}
 /*
 TODO:
 
-- export, don't allow if warnings or errors?
-
-- Nodes export function to clean up and customize data?
-
-- Execute Action / BB Actions: add fixed num params and types???
-
-- modals:
-  - add licenses folder texts reader modal
-
-- logger
-  - try await Neutralino.app.writeProcessOutput("Log to stdout"); 
-  to log to the terminal
-
 -----
 
+- undo / redo?
 - use in game (partitally started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
@@ -836,13 +824,20 @@ TODO:
   - if app closes while on it it does immediately even if there are changes, no
   prompt
 - save last zoom used
-- undo / redo !!!!!!!!!!!!!
+- export, don't allow if warnings or errors?
+- Nodes export function to clean up and customize data?
+- modals:
+  - add licenses folder texts reader modal
 - dialogue list:
   - rename button
   - duplicate button
 
 -----
 
+- Execute Action / BB Actions: add fixed num params and types???
+- logger
+  - try await Neutralino.app.writeProcessOutput("Log to stdout"); 
+  to log to the terminal
 - node classes: add this._numInputs this._numOutputs? 
 problem: future dynamic ones like a switch?
 - make all node classes static?
