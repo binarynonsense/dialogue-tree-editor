@@ -22,6 +22,22 @@ export function init(appState) {
     //   active.tagName === "INPUT" ||
     //   active.tagName === "TEXTAREA" ||
     //   active.isContentEditable;
+    //////////////////
+    let checkShortcuts = true;
+    if (document.querySelector(".modal-overlay")) {
+      checkShortcuts = false;
+    }
+    if (document.querySelector("#blackboard-panel")) {
+      checkShortcuts = false;
+    }
+    if (document.querySelector(".te-panel")) {
+      checkShortcuts = false;
+    }
+    if (document.querySelector("#dialogue-list-panel")) {
+      checkShortcuts = false;
+    }
+    if (!checkShortcuts) return;
+    //////////////////
     if (event.ctrlKey && event.key.toLowerCase() === "z") {
       event.preventDefault();
       g_appState.undo();

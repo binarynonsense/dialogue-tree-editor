@@ -211,11 +211,72 @@ const g_appState = {
     }
   },
 
+  // async undo() {
+  //   this.takeSnapshot(true);
+  //   if (this.snapshots.undo.length === 0) {
+  //     Log.debug("[UndoRedo] undo stack is empty");
+  //     return;
+  //   }
+  //   const currentTree = JSON.stringify(this.editor.export());
+  //   if (
+  //     this.snapshots.redo.length === 0 ||
+  //     this.snapshots.redo.at(-1) !== currentTree
+  //   ) {
+  //     this.snapshots.redo.push(currentTree);
+  //     if (this.snapshots.redo.length > 30) {
+  //       this.snapshots.redo.shift();
+  //     }
+  //   }
+  //   if (
+  //     this.snapshots.undo.at(-1) === currentTree &&
+  //     this.snapshots.undo.length > 1
+  //   ) {
+  //     this.snapshots.undo.pop();
+  //   }
+  //   const targetState =
+  //     this.snapshots.undo.length > 1
+  //       ? this.snapshots.undo.pop()
+  //       : this.snapshots.undo[0];
+  //   if (targetState === currentTree) {
+  //     Log.debug("[UndoRedo] snapshot is the same");
+  //     return false;
+  //   }
+  //   const selectedIds = [...this.selection.selectedNodes.keys()];
+  //   const savedTree = JSON.parse(targetState);
+  //   if (await NodeView.loadDialogueTree(savedTree)) {
+  //     this.setDialogueState(DialogueState.UNSAVED, false);
+  //     NodeView.updateAllNodesHtml(false);
+  //     Inspector.reset();
+  //     this.reestablishSelection(selectedIds);
+  //     return true;
+  //   }
+  //   return false;
+  // },
+  canUndo() {
+    if (this.snapshots.undo.length === 0) {
+      return false;
+    }
+    const currentTree = JSON.stringify(this.editor.export());
+    let targetIndex = this.snapshots.undo.length - 1;
+    if (
+      this.snapshots.undo[targetIndex] === currentTree &&
+      this.snapshots.undo.length > 1
+    ) {
+      targetIndex--;
+    }
+    const targetState = this.snapshots.undo[targetIndex];
+    Log.test(targetState === currentTree);
+    if (targetState === currentTree) {
+      return false;
+    }
+    return true;
+  },
+
   async undo() {
     this.takeSnapshot(true);
-    if (this.snapshots.undo.length === 0) {
-      Log.debug("[UndoRedo] undo stack is empty");
-      return;
+    if (!this.canUndo()) {
+      Log.debug("[UndoRedo] can't undo");
+      return false;
     }
     const currentTree = JSON.stringify(this.editor.export());
     if (
@@ -237,10 +298,6 @@ const g_appState = {
       this.snapshots.undo.length > 1
         ? this.snapshots.undo.pop()
         : this.snapshots.undo[0];
-    if (targetState === currentTree) {
-      Log.debug("[UndoRedo] snapshot is the same");
-      return false;
-    }
     const selectedIds = [...this.selection.selectedNodes.keys()];
     const savedTree = JSON.parse(targetState);
     if (await NodeView.loadDialogueTree(savedTree)) {
@@ -253,11 +310,69 @@ const g_appState = {
     return false;
   },
 
+  // async redo() {
+  //   this.takeSnapshot(true);
+  //   if (this.snapshots.redo.length === 0) {
+  //     Log.debug("[UndoRedo] redo stack is empty");
+  //     return;
+  //   }
+  //   const currentTree = JSON.stringify(this.editor.export());
+  //   if (
+  //     this.snapshots.undo.length === 0 ||
+  //     this.snapshots.undo.at(-1) !== currentTree
+  //   ) {
+  //     this.snapshots.undo.push(currentTree);
+  //     if (this.snapshots.undo.length > 30) {
+  //       this.snapshots.undo.shift();
+  //     }
+  //   }
+  //   if (
+  //     this.snapshots.redo.at(-1) === currentTree &&
+  //     this.snapshots.redo.length > 1
+  //   ) {
+  //     this.snapshots.redo.pop();
+  //   }
+  //   const targetState = this.snapshots.redo.pop();
+  //   if (targetState === currentTree) {
+  //     Log.debug("[UndoRedo] snapshot is the same");
+  //     return false;
+  //   }
+  //   const selectedIds = [...this.selection.selectedNodes.keys()];
+  //   const savedTree = JSON.parse(targetState);
+  //   if (await NodeView.loadDialogueTree(savedTree)) {
+  //     this.setDialogueState(DialogueState.UNSAVED, false);
+  //     NodeView.updateAllNodesHtml(false);
+  //     Inspector.reset();
+  //     this.reestablishSelection(selectedIds);
+  //     return true;
+  //   }
+  //   return false;
+  // },
+
+  canRedo() {
+    if (this.snapshots.redo.length === 0) {
+      return false;
+    }
+    const currentTree = JSON.stringify(this.editor.export());
+    let targetIndex = this.snapshots.redo.length - 1;
+    if (
+      this.snapshots.redo[targetIndex] === currentTree &&
+      this.snapshots.redo.length > 1
+    ) {
+      targetIndex--;
+    }
+    const targetState = this.snapshots.redo[targetIndex];
+    if (targetState === currentTree) {
+      return false;
+    }
+    return true;
+  },
+
   async redo() {
     this.takeSnapshot(true);
-    if (this.snapshots.redo.length === 0) {
-      Log.debug("[UndoRedo] redo stack is empty");
-      return;
+    if (!this.canRedo()) {
+      Log.debug("[UndoRedo] can'tt redo");
+      return false;
     }
     const currentTree = JSON.stringify(this.editor.export());
     if (
@@ -276,10 +391,6 @@ const g_appState = {
       this.snapshots.redo.pop();
     }
     const targetState = this.snapshots.redo.pop();
-    if (targetState === currentTree) {
-      Log.debug("[UndoRedo] snapshot is the same");
-      return false;
-    }
     const selectedIds = [...this.selection.selectedNodes.keys()];
     const savedTree = JSON.parse(targetState);
     if (await NodeView.loadDialogueTree(savedTree)) {
@@ -911,6 +1022,12 @@ function initNeutralino() {
       await deleteCurrentProject();
     } else if (clickedMenuId === "export") {
       await exportProject();
+    }
+    ///////////////////
+    else if (clickedMenuId === "editUndo") {
+      g_appState.undo();
+    } else if (clickedMenuId === "editRedo") {
+      g_appState.redo();
     }
     ///////////////////
     else if (clickedMenuId === "viewCenter") {

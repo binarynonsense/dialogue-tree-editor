@@ -61,6 +61,25 @@ const baseMenu = [
     customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
   },
   {
+    id: "editMenu",
+    text: "Edit",
+    menuItems: [
+      {
+        id: "editUndo",
+        text: "Undo",
+        shortcut: "Ctrl+Z",
+        customData: "needsDialogue canUndo",
+      },
+      {
+        id: "editRedo",
+        text: "Redo",
+        shortcut: "Ctrl+Y",
+        customData: "needsDialogue canRedo",
+      },
+    ],
+    customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
+  },
+  {
     id: "viewMenu",
     text: "View",
     menuItems: [
@@ -137,7 +156,19 @@ export function updateMenu() {
     if (!tagsText || !tagsText.trim()) return disable;
     const tags = tagsText.trim().split(/\s+/);
     for (const tag of tags) {
-      if (tag === "needsProject") {
+      if (tag === "canUndo") {
+        if (!g_appState || !g_appState.canUndo()) {
+          disable = true;
+          break;
+        }
+      } else if (tag === "canRedo") {
+        if (!g_appState || !g_appState.canRedo()) {
+          disable = true;
+          break;
+        }
+      }
+      //
+      else if (tag === "needsProject") {
         if (!g_appState.project.folderPath) {
           disable = true;
           break;
