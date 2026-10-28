@@ -1015,36 +1015,35 @@ Version: ${NL_APPVERSION}
 
 /*
 
-- copy/paste nodes
+----- SOON -----
 
 - use in game (already started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
+- add lastExportPaths map to app config, to load the last one for a project as
+ default
+
+----- BUGS ------
+
 - blackboard:
   - if app closes while on it it does immediately even if there are changes, no
   prompt
 
-- add lastExportPaths map to app config, to load the last one for a project as
- default
-
------
+----------------
 
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
 - dialogue list:
   - rename button
   - duplicate button
-
   
 -----
 
 - Execute Action / BB Actions: add fixed num params and types???
 - logger
   - log to terminal some times too?
-- node classes: add this._numInputs this._numOutputs? 
-problem: future dynamic ones like a switch?
 - make all node classes static?
 - workspace
   - on dialogue and project file load, check all keys and add defaults 
@@ -1054,9 +1053,6 @@ problem: future dynamic ones like a switch?
     - Start node only
     - Example dialogue
     - ...
-    - duplicate existing dialogue? (add select button to open blackboard?)
-    this would need to have modal layers and the create one be below the 
-    blackboard
 - notifications:
   - use same lib as ACBR?
   - notify export success?
