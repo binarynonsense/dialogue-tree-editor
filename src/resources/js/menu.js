@@ -16,49 +16,61 @@ export const Type = {
 
 const baseMenu = [
   {
-    id: "projectMenu",
-    text: "Project",
+    id: "fileMenu",
+    text: "File",
     menuItems: [
-      { id: "projectOpenSelectModal", text: "Open/Create..." },
-      { id: "renameProject", text: "Rename...", customData: "needsProject" },
-      { id: "deleteProject", text: "Delete", customData: "needsProject" },
+      {
+        id: "projectMenu",
+        text: "Project",
+        menuItems: [
+          { id: "projectOpenSelectModal", text: "Open/Create..." },
+          {
+            id: "renameProject",
+            text: "Rename...",
+            customData: "needsProject",
+          },
+          { id: "deleteProject", text: "Delete", customData: "needsProject" },
+          { text: "-" }, // separator line
+          { id: "export", text: "Export...", customData: "needsProject" },
+        ],
+        customData: "noModal noBlackboard noTextEditor noDialogueList",
+      },
+      {
+        id: "dialogueMenu",
+        text: "Dialogue",
+        menuItems: [
+          {
+            id: "createDialogue",
+            text: "Create New...",
+          },
+          {
+            id: "selectDialogue",
+            text: "Select...",
+          },
+          {
+            id: "saveDialogue",
+            text: "Save",
+            shortcut: "Ctrl+S",
+            customData: "needsDialogue needsUnsaved",
+          },
+          {
+            id: "deleteDialogue",
+            text: "Delete",
+            customData: "needsDialogue",
+          },
+          {
+            id: "renameDialogue",
+            text: "Rename...",
+            customData: "needsDialogue",
+          },
+        ],
+        customData:
+          "needsProject noModal noBlackboard noTextEditor noDialogueList",
+      },
       { text: "-" }, // separator line
-      { id: "export", text: "Export...", customData: "needsProject" },
-      { text: "-" }, // separator line
-      { id: "quitApp", text: "Quit Editor" },
+      { id: "quitApp", text: "Quit" },
     ],
     customData: "noModal noBlackboard noTextEditor noDialogueList",
-  },
-  {
-    id: "dialogueMenu",
-    text: "Dialogue",
-    menuItems: [
-      {
-        id: "createDialogue",
-        text: "Create New...",
-      },
-      {
-        id: "selectDialogue",
-        text: "Select...",
-      },
-      {
-        id: "saveDialogue",
-        text: "Save",
-        shortcut: "Ctrl+S",
-        customData: "needsDialogue needsUnsaved",
-      },
-      {
-        id: "deleteDialogue",
-        text: "Delete",
-        customData: "needsDialogue",
-      },
-      {
-        id: "renameDialogue",
-        text: "Rename...",
-        customData: "needsDialogue",
-      },
-    ],
-    customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
   },
   {
     id: "editMenu",
