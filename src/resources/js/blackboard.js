@@ -170,7 +170,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
         
         <div class="bb-filter-container">
           <span class="bb-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
-          <input type="text" class="bb-filter-input" id="bb-filter-input" placeholder="Filter by identifier...">
+          <input type="text" class="bb-filter-input" id="bb-filter-input" placeholder="Filter by ID...">
         </div>
       </div>
 
