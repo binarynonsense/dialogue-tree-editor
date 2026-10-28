@@ -42,7 +42,21 @@ export async function loadGlobalConfig() {
     if (await Path.exists(configPath)) {
       const text = await Neutralino.filesystem.readFile(configPath);
       Log.debug(`[AppUtils] Read global config from ${configPath}`);
-      return JSON.parse(text);
+      const result = JSON.parse(text);
+      if (!result.lastZoomValue || !Number.isFinite(result.lastZoomValue)) {
+        result.lastZoomValue = 0.7;
+      } else {
+        // avoid underflows/overflows and limit to 1 decimal
+        let safeZoom = Math.round(result.lastZoomValue * 100) / 100;
+        safeZoom = Math.round(safeZoom * 10) / 10;
+        result.lastZoomValue = safeZoom;
+        // clamp
+        result.lastZoomValue = Math.max(
+          0.5,
+          Math.min(result.lastZoomValue, 1.5),
+        );
+      }
+      return result;
     }
   } catch (error) {
     Log.debug("[AppUtils] No global config found or read error: " + error);

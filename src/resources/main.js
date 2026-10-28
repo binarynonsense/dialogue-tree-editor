@@ -30,6 +30,10 @@ const g_appState = {
   globalConfig: null,
   async saveGlobalConfig() {
     this.globalConfig.lastProjectPath = this.project.folderPath;
+    // avoid zoom value underflows/overflows and limit to 1 decimal
+    let safeZoom = Math.round(NodeView.getZoomValue() * 100) / 100;
+    safeZoom = Math.round(safeZoom * 10) / 10;
+    this.globalConfig.lastZoomValue = safeZoom;
     await AppUtils.saveGlobalConfig(this.globalConfig);
   },
 
@@ -334,15 +338,16 @@ async function init() {
   Modals.init();
   initNeutralino();
 
+  g_appState.globalConfig = await AppUtils.loadGlobalConfig();
+
   Blackboard.init(g_appState, updateUI);
   Menu.setMenu(Menu.Type.Base, g_appState);
-  NodeView.init(g_appState);
+  NodeView.init(g_appState, g_appState.globalConfig.lastZoomValue);
   Nodes.init(g_appState);
   Input.init(g_appState);
 
   ///////////////////
 
-  g_appState.globalConfig = await AppUtils.loadGlobalConfig();
   if (
     g_appState.globalConfig.lastProjectPath &&
     !(await Path.exists(g_appState.globalConfig.lastProjectPath))
@@ -956,7 +961,7 @@ function initNeutralino() {
     } else if (clickedMenuId === "viewZoomOut") {
       g_appState.editor.zoom_out();
     } else if (clickedMenuId === "viewZoomReset") {
-      g_appState.editor.zoom = 1;
+      g_appState.editor.zoom = 0.7;
       g_appState.editor.zoom_refresh();
     }
     ///////////////////
@@ -1028,8 +1033,7 @@ Version: ${NL_APPVERSION}
 
 - Execute Action / BB Actions: add fixed num params and types???
 - logger
-  - try await Neutralino.app.writeProcessOutput("Log to stdout"); 
-  to log to the terminal
+  - log to terminal some times too?
 - node classes: add this._numInputs this._numOutputs? 
 problem: future dynamic ones like a switch?
 - make all node classes static?

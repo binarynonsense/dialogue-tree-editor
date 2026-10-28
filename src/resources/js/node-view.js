@@ -26,7 +26,7 @@ const markAsUnsavedIfNotImporting = () => {
   g_appState.setDialogueState(DialogueState.UNSAVED);
 };
 
-function getZoomValue() {
+export function getZoomValue() {
   return g_appState.editor.zoom;
 }
 
@@ -41,7 +41,7 @@ function setZoomValue(value) {
 // SETUP /////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-export function init(appState) {
+export function init(appState, zoomValue) {
   g_appState = appState;
 
   const container = document.getElementById("drawflow-container");
@@ -52,7 +52,7 @@ export function init(appState) {
   g_appState.editor.draggable_inputs = false;
   g_appState.editor.useuuid = true;
   g_appState.editor.start();
-  setZoomValue(0.7);
+  setZoomValue(zoomValue);
 
   initCustomSelectionHandling();
   initEvents();

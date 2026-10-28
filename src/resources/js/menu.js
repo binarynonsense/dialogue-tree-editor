@@ -109,7 +109,7 @@ const baseMenu = [
       },
       {
         id: "viewZoomReset",
-        text: "ResetZoom",
+        text: "Reset Zoom",
         customData: "needsDialogue",
       },
     ],
