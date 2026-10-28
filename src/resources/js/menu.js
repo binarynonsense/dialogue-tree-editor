@@ -88,6 +88,13 @@ const baseMenu = [
         shortcut: "Ctrl+Y",
         customData: "needsDialogue canRedo",
       },
+      { text: "-" }, // separator line
+      {
+        id: "editDuplicate",
+        text: "Duplicate",
+        shortcut: "Ctrl+D",
+        customData: "needsDialogue canDuplicate",
+      },
     ],
     customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
   },
@@ -171,12 +178,17 @@ export function updateMenu() {
       if (tag === "canUndo") {
         if (!g_appState || !g_appState.canUndo()) {
           disable = true;
-          break;
+          continue;
         }
       } else if (tag === "canRedo") {
         if (!g_appState || !g_appState.canRedo()) {
           disable = true;
-          break;
+          continue;
+        }
+      } else if (tag === "canDuplicate") {
+        if (g_appState.selection.selectedNodes.size === 0) {
+          disable = true;
+          continue;
         }
       }
       //

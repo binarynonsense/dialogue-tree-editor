@@ -869,6 +869,7 @@ export function centerViewOnNodes(useClosestNode = true) {
 
 // TODO: use some day? maybe from inspector or a custom context menu?
 function centerViewOnNode(nodeId) {
+  const editor = g_appState.editor;
   const node = editor.getNodeFromId(nodeId);
   if (!node) {
     console.error(`Node with ID ${nodeId} not found.`);
@@ -896,4 +897,79 @@ function centerViewOnNode(nodeId) {
   editor.zoom = activeZoom;
   editor.zoom_last_value = 1;
   editor.zoom_refresh();
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// COPY / PASTE //////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+export function duplicateSelectedNodes() {
+  const editor = g_appState.editor;
+  const selectedNodes = g_appState.selection.selectedNodes;
+  if (selectedNodes.size === 0) return;
+
+  const oldToNewIdsMap = new Map();
+  const positionOffset = 40;
+  const selectedIds = Array.from(selectedNodes.keys());
+
+  // duplicate the nodes
+  selectedIds.forEach((oldId) => {
+    const originalNode = editor.getNodeFromId(oldId);
+    if (!originalNode) return;
+    const nodeData = JSON.parse(JSON.stringify(originalNode.data));
+    // name, inputs, outputs, pos_x, pos_y, class, data, html, typenode
+    const newId = editor.addNode(
+      originalNode.name,
+      originalNode.inputs ? Object.keys(originalNode.inputs).length : 0,
+      originalNode.outputs ? Object.keys(originalNode.outputs).length : 0,
+      originalNode.pos_x + positionOffset,
+      originalNode.pos_y + positionOffset,
+      originalNode.class,
+      nodeData,
+      originalNode.html,
+      originalNode.typenode,
+    );
+    oldToNewIdsMap.set(oldId, newId);
+  });
+
+  // recreate connections between them
+  selectedIds.forEach((oldId) => {
+    const originalNode = editor.getNodeFromId(oldId);
+    if (!originalNode) return;
+    Object.keys(originalNode.outputs).forEach((outputKey) => {
+      const connections = originalNode.outputs[outputKey].connections;
+      connections.forEach((connection) => {
+        const oldTargetId = connection.node;
+        if (oldToNewIdsMap.has(oldTargetId)) {
+          const newSourceId = oldToNewIdsMap.get(oldId);
+          const newTargetId = oldToNewIdsMap.get(oldTargetId);
+          editor.addConnection(
+            newSourceId,
+            newTargetId,
+            outputKey,
+            connection.output,
+          );
+        }
+      });
+    });
+  });
+
+  // just in case, make sure there's no connection selected
+  // not sure if needed
+  if (editor.connection_selected) {
+    editor.connection_selected.classList.remove("selected");
+    editor.connection_selected = null;
+  }
+  // replace selected list with the new ones
+  selectedNodes.forEach((element) => {
+    if (element) element.classList.remove("selected");
+  });
+  selectedNodes.clear();
+  oldToNewIdsMap.forEach((newId) => {
+    const newElement = document.getElementById(`node-${newId}`);
+    if (newElement) {
+      newElement.classList.add("selected");
+      selectedNodes.set(newId, newElement);
+    }
+  });
 }

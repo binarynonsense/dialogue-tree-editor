@@ -950,6 +950,8 @@ function initNeutralino() {
       g_appState.undo();
     } else if (clickedMenuId === "editRedo") {
       g_appState.redo();
+    } else if (clickedMenuId === "editDuplicate") {
+      NodeView.duplicateSelectedNodes();
     }
     ///////////////////
     else if (clickedMenuId === "viewCenter") {
