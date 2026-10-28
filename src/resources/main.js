@@ -1006,7 +1006,7 @@ TODO:
 
 -----
 
-- use in game (partitally started)
+- use in game (already started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
