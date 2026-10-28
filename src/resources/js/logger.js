@@ -23,6 +23,10 @@ export function init(isDebug) {
   g_isDebug = isDebug;
 }
 
+export async function stdout(message) {
+  await Neutralino.app.writeProcessOutput(`${message}`);
+}
+
 export function debug(message) {
   if (g_isDebug) {
     console.log(`${getTime()} ${g_debugTag}`, message);
