@@ -10,6 +10,7 @@ import * as Workspace from "./js/workspace.js";
 import * as Modals from "./js/modals/modals.js";
 import * as Path from "./js/path-utils.js";
 import * as Menu from "./js/menu.js";
+import * as Input from "./js/input.js";
 import * as NodeView from "./js/node-view.js";
 import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
@@ -22,7 +23,7 @@ import * as Log from "./js/logger.js";
 const g_appName = "ADTE - Dialogue Tree Editor";
 
 //////////////////////////////////////////////////////////////////////////////
-// SETUP /////////////////////////////////////////////////////////////////////
+// STATE /////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
 const g_appState = {
@@ -31,12 +32,15 @@ const g_appState = {
     this.globalConfig.lastProjectPath = this.project.folderPath;
     await AppUtils.saveGlobalConfig(this.globalConfig);
   },
+
   //////////////////////////
+
   project: {
     folderPath: null,
     data: null,
     dialoguesList: [],
   },
+
   async saveProjectData(updateBlackboard = false) {
     if (this.project.folderPath && this.project.data) {
       if (updateBlackboard) {
@@ -50,6 +54,7 @@ const g_appState = {
       );
     }
   },
+
   setActiveProject(folderPath, data = null) {
     this.project.folderPath = folderPath;
     this.project.data = data;
@@ -62,12 +67,15 @@ const g_appState = {
       Blackboard.setProjectActions(null);
     }
   },
+
   //////////////////////////
+
   dialogue: {
     id: null,
     state: DialogueState.INVALID,
     data: null,
   },
+
   async saveDialogueData() {
     this.dialogue.data.blackboard.variables = Blackboard.getDialogueVariables();
     this.dialogue.data.blackboard.actions = Blackboard.getDialogueActions();
@@ -83,17 +91,24 @@ const g_appState = {
     }
     return true;
   },
-  setDialogueState(newState) {
+
+  setDialogueState(newState, takeSnapshot = true) {
     const currentState = this.dialogue.state;
     this.dialogue.state = newState;
     if (currentState !== newState) {
       updateUI();
       Log.debug(`[Main] Dialogue state changed to: ${newState}`);
     }
+    // undo/redo snapshot
+    if (takeSnapshot && newState === DialogueState.UNSAVED) {
+      this.takeSnapshot();
+    }
   },
+
   getDialogueState() {
     return this.dialogue.state;
   },
+
   async setActiveDialogue(dialogueId, data = null) {
     this.project.data.activeDialogueId = dialogueId;
     this.dialogue.id = dialogueId;
@@ -124,12 +139,17 @@ const g_appState = {
       Blackboard.setDialogueActions([]);
       Blackboard.setDialogueAnchors([]);
     }
-
+    this.clearSnapshots();
+    this.takeSnapshot();
     Log.debug(`[Main] Active dialogue changed to: ${dialogueId}`);
   },
+
   //////////////////////////
+
   editor: null,
+
   //////////////////////////
+
   selection: {
     isSelecting: false,
     startX: 0,
@@ -142,7 +162,140 @@ const g_appState = {
     boxElement: null,
     selectedNodes: new Map(),
   },
+
+  //////////////////////////
+
+  snapshots: {
+    undo: [],
+    redo: [],
+  },
+
+  clearSnapshots() {
+    this.snapshots.undo = [];
+    this.snapshots.redo = [];
+  },
+
+  takeSnapshot: (() => {
+    return function (cancelOnly = false) {
+      clearTimeout(this._snapshotTimeout);
+      if (cancelOnly) return;
+      this._snapshotTimeout = setTimeout(() => {
+        const snapshot = JSON.stringify(this.editor.export());
+        if (
+          this.snapshots.undo.length > 0 &&
+          this.snapshots.undo.at(-1) === snapshot
+        ) {
+          Log.debug("[UndoRedo] snapshot is the same as last one");
+          return;
+        }
+        this.snapshots.undo.push(snapshot);
+        if (this.snapshots.undo.length > 30) {
+          this.snapshots.undo.shift();
+        }
+        this.snapshots.redo = [];
+        Log.debug("[UndoRedo] snapshot taken");
+        Log.test(this.snapshots.undo);
+      }, 300);
+    };
+  })(),
+
+  reestablishSelection(selectedIds) {
+    if (selectedIds.length > 0) {
+      selectedIds.forEach((id) => {
+        const element = document.querySelector(`#node-${id}`);
+        if (element) {
+          Log.test(element);
+          NodeView.selectNodeElement(element);
+        }
+      });
+    }
+  },
+
+  async undo() {
+    this.takeSnapshot(true);
+    if (this.snapshots.undo.length === 0) {
+      Log.debug("[UndoRedo] undo stack is empty");
+      return;
+    }
+    const currentTree = JSON.stringify(this.editor.export());
+    if (
+      this.snapshots.redo.length === 0 ||
+      this.snapshots.redo.at(-1) !== currentTree
+    ) {
+      this.snapshots.redo.push(currentTree);
+      if (this.snapshots.redo.length > 30) {
+        this.snapshots.redo.shift();
+      }
+    }
+    if (
+      this.snapshots.undo.at(-1) === currentTree &&
+      this.snapshots.undo.length > 1
+    ) {
+      this.snapshots.undo.pop();
+    }
+    const targetState =
+      this.snapshots.undo.length > 1
+        ? this.snapshots.undo.pop()
+        : this.snapshots.undo[0];
+    if (targetState === currentTree) {
+      Log.debug("[UndoRedo] snapshot is the same");
+      return false;
+    }
+    const selectedIds = [...this.selection.selectedNodes.keys()];
+    const savedTree = JSON.parse(targetState);
+    if (await NodeView.loadDialogueTree(savedTree)) {
+      this.setDialogueState(DialogueState.UNSAVED, false);
+      NodeView.updateAllNodesHtml(false);
+      Inspector.reset();
+      this.reestablishSelection(selectedIds);
+      return true;
+    }
+    return false;
+  },
+
+  async redo() {
+    this.takeSnapshot(true);
+    if (this.snapshots.redo.length === 0) {
+      Log.debug("[UndoRedo] redo stack is empty");
+      return;
+    }
+    const currentTree = JSON.stringify(this.editor.export());
+    if (
+      this.snapshots.undo.length === 0 ||
+      this.snapshots.undo.at(-1) !== currentTree
+    ) {
+      this.snapshots.undo.push(currentTree);
+      if (this.snapshots.undo.length > 30) {
+        this.snapshots.undo.shift();
+      }
+    }
+    if (
+      this.snapshots.redo.at(-1) === currentTree &&
+      this.snapshots.redo.length > 1
+    ) {
+      this.snapshots.redo.pop();
+    }
+    const targetState = this.snapshots.redo.pop();
+    if (targetState === currentTree) {
+      Log.debug("[UndoRedo] snapshot is the same");
+      return false;
+    }
+    const selectedIds = [...this.selection.selectedNodes.keys()];
+    const savedTree = JSON.parse(targetState);
+    if (await NodeView.loadDialogueTree(savedTree)) {
+      this.setDialogueState(DialogueState.UNSAVED, false);
+      NodeView.updateAllNodesHtml(false);
+      Inspector.reset();
+      this.reestablishSelection(selectedIds);
+      return true;
+    }
+    return false;
+  },
 };
+
+//////////////////////////////////////////////////////////////////////////////
+// SETUP /////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
 
 document.addEventListener("DOMContentLoaded", async () => {
   init();
@@ -157,6 +310,7 @@ async function init() {
   Menu.setMenu(Menu.Type.Base, g_appState);
   NodeView.init(g_appState);
   Nodes.init(g_appState);
+  Input.init(g_appState);
 
   ///////////////////
 

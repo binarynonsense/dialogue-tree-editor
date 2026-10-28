@@ -729,7 +729,7 @@ function isNodeElementSelected(nodeElement) {
   return nodeElement.classList.contains("selected");
 }
 
-function selectNodeElement(nodeElement) {
+export function selectNodeElement(nodeElement) {
   nodeElement.classList.add("selected");
   const id = nodeElement.id.replace("node-", "");
   const nodeInfo = g_appState.editor.getNodeFromId(id);
