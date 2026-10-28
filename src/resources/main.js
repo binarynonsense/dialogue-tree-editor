@@ -194,7 +194,6 @@ const g_appState = {
         }
         this.snapshots.redo = [];
         Log.debug("[UndoRedo] snapshot taken");
-        Log.test(this.snapshots.undo);
       }, 300);
     };
   })(),
@@ -204,7 +203,6 @@ const g_appState = {
       selectedIds.forEach((id) => {
         const element = document.querySelector(`#node-${id}`);
         if (element) {
-          Log.test(element);
           NodeView.selectNodeElement(element);
         }
       });
@@ -224,7 +222,6 @@ const g_appState = {
       targetIndex--;
     }
     const targetState = this.snapshots.undo[targetIndex];
-    Log.test(targetState === currentTree);
     if (targetState === currentTree) {
       return false;
     }
@@ -991,6 +988,10 @@ www.binarynonsense.com
 
 Version: ${NL_APPVERSION}          
         `,
+        "Licenses",
+        async () => {
+          Modals.showLicensesModal(await Workspace.getLicensesTexts());
+        },
         "OK",
       );
     }
@@ -1001,8 +1002,11 @@ Version: ${NL_APPVERSION}
   });
 }
 
+//////////////////////////////////////////////////////////////////////////////
+// TODO //////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
 /*
-TODO:
 
 -----
 
@@ -1016,8 +1020,6 @@ TODO:
 - save last zoom used
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
-- modals:
-  - add licenses folder texts reader modal
 - dialogue list:
   - rename button
   - duplicate button

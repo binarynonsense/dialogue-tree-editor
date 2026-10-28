@@ -13,6 +13,7 @@ export * from "./modal-select-project.js";
 export * from "./modal-dialogue-name.js";
 export * from "./modal-edit-text.js";
 export * from "./modal-export-project.js";
+export * from "./modal-licenses.js";
 // GENERIC
 export * from "./modal-info.js";
 

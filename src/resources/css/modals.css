@@ -184,6 +184,27 @@
   word-wrap: break-word;
 }
 
-.modal-text-danger {
-  color: #f14c4c !important;
+.modal-licenses {
+  height: 200px;
+  overflow-y: scroll;
+  word-wrap: anywhere;
+  font-size: 12px;
+  border: 1px solid #444;
+  color: #aaa;
+  padding: 35px;
+  background-color: #222;
+}
+.modal-licenses-section {
+}
+.modal-licenses-section-title {
+  font-size: 18px;
+  color: #ccc;
+}
+.modal-licenses-section-text {
+  white-space: pre-line;
+}
+.modal-licenses-section-separator {
+  height: 1px;
+  background-color: #444;
+  margin: 20px 0;
 }

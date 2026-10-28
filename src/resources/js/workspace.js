@@ -141,6 +141,7 @@ export async function getDialoguesInProjectList(projectPath) {
 export async function getNewDialogueTreeData() {
   try {
     let text = await readResourcesFile("/data/new.tree");
+    Log.test(text);
     return JSON.parse(text).treeData;
   } catch (error) {
     Log.error("[Workspace] Read new tree data failed:", error.message);
@@ -256,4 +257,21 @@ export async function renameFile(oldFilePath, newFilePath) {
     Log.error("[Workspace] Failed to rename file:", error);
     return -3;
   }
+}
+
+export async function getLicensesTexts() {
+  let licenses = [];
+  async function addLicense(name, fileName) {
+    try {
+      let text = await readResourcesFile("/licenses/" + fileName);
+      licenses.push({ name, text });
+    } catch (error) {
+      Log.error(error);
+    }
+  }
+  await addLicense("ADTE - Dialogue Tree Editor", "adte.txt");
+  await addLicense("DrawFlow", "drawflow.txt");
+  await addLicense("Fontawesome", "fontawesome.txt");
+  await addLicense("Neutralino", "neutralino.txt");
+  return licenses;
 }
