@@ -18,35 +18,17 @@ let g_appState;
 export function init(appState) {
   g_appState = appState;
 
+  // KEYS ////////////////////////////////////////////////////////////////////
+
   window.addEventListener("keydown", (event) => {
-    // const active = document.activeElement;
-    // const isTyping =
-    //   active.tagName === "INPUT" ||
-    //   active.tagName === "TEXTAREA" ||
-    //   active.isContentEditable;
-    //////////////////
     const eventKey = event.key.toLowerCase();
-    //////////////////
+    // global
     if (event.ctrlKey && eventKey === "s") {
       event.preventDefault();
       saveCurrentDialogue();
     }
-    //////////////////
-    let checkShortcuts = true;
-    if (document.querySelector(".modal-overlay")) {
-      checkShortcuts = false;
-    }
-    if (document.querySelector("#blackboard-panel")) {
-      checkShortcuts = false;
-    }
-    if (document.querySelector(".te-panel")) {
-      checkShortcuts = false;
-    }
-    if (document.querySelector("#dialogue-list-panel")) {
-      checkShortcuts = false;
-    }
-    if (!checkShortcuts) return;
-    //////////////////
+    // node view only
+    if (!NodeView.isActive()) return;
     if (event.ctrlKey && eventKey === "z") {
       event.preventDefault();
       g_appState.undo();
@@ -60,5 +42,37 @@ export function init(appState) {
       event.preventDefault();
       NodeView.onDeleteKeyDown();
     }
+
+    // const active = document.activeElement;
+    // const isTyping =
+    //   active.tagName === "INPUT" ||
+    //   active.tagName === "TEXTAREA" ||
+    //   active.isContentEditable;
   });
+
+  // POINTER / MOUSE ////////////////////////////////////////////////////////
+
+  window.addEventListener(
+    "pointerdown",
+    (event) => {
+      NodeView.onMouseDown(event);
+    },
+    true,
+  );
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      NodeView.onMouseMove(event);
+    },
+    true,
+  );
+
+  window.addEventListener(
+    "pointerup",
+    (event) => {
+      NodeView.onMouseUp(event);
+    },
+    true,
+  );
 }
