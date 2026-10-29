@@ -72,6 +72,12 @@ export function test(message) {
   }
 }
 
+export function trace() {
+  if (g_isDebug) {
+    console.trace();
+  }
+}
+
 //////////////////////////////////////////////////////////////////////
 
 function getTime() {

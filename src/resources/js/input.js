@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
+import { saveCurrentDialogue } from "../main.js";
 import * as NodeView from "./node-view.js";
 import * as Log from "./logger.js";
 
@@ -24,6 +25,13 @@ export function init(appState) {
     //   active.tagName === "TEXTAREA" ||
     //   active.isContentEditable;
     //////////////////
+    const eventKey = event.key.toLowerCase();
+    //////////////////
+    if (event.ctrlKey && eventKey === "s") {
+      event.preventDefault();
+      saveCurrentDialogue();
+    }
+    //////////////////
     let checkShortcuts = true;
     if (document.querySelector(".modal-overlay")) {
       checkShortcuts = false;
@@ -39,15 +47,18 @@ export function init(appState) {
     }
     if (!checkShortcuts) return;
     //////////////////
-    if (event.ctrlKey && event.key.toLowerCase() === "z") {
+    if (event.ctrlKey && eventKey === "z") {
       event.preventDefault();
       g_appState.undo();
-    } else if (event.ctrlKey && event.key.toLowerCase() === "y") {
+    } else if (event.ctrlKey && eventKey === "y") {
       event.preventDefault();
       g_appState.redo();
-    } else if (event.ctrlKey && event.key.toLowerCase() === "d") {
+    } else if (event.ctrlKey && eventKey === "d") {
       event.preventDefault();
       NodeView.duplicateSelectedNodes();
+    } else if (eventKey === "delete" || eventKey === "backspace") {
+      event.preventDefault();
+      NodeView.onDeleteKeyDown();
     }
   });
 }

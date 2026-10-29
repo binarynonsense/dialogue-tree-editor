@@ -102,6 +102,7 @@ const g_appState = {
     if (currentState !== newState) {
       updateUI();
       Log.debug(`[Main] Dialogue state changed to: ${newState}`);
+      Log.trace();
     }
     // undo/redo snapshot
     if (takeSnapshot && newState === DialogueState.UNSAVED) {
@@ -377,17 +378,6 @@ async function init() {
   const selectDialogueButton = document.querySelector("#btn-load-dialogue");
   selectDialogueButton.addEventListener("click", () => {
     selectDialogue();
-  });
-
-  window.addEventListener("keydown", async (e) => {
-    if (e.ctrlKey) {
-      switch (e.key.toLowerCase()) {
-        case "s":
-          e.preventDefault();
-          await saveCurrentDialogue();
-          break;
-      }
-    }
   });
 
   // block the visual context menu, even for devtools actions, as it messes up
@@ -811,7 +801,7 @@ async function loadDialogue(dialogueId) {
   return false;
 }
 
-async function saveCurrentDialogue() {
+export async function saveCurrentDialogue() {
   if (!g_appState.project.data || !g_appState.dialogue.id) return;
   const drawflowExport = NodeView.getDialogueTreeData();
   g_appState.dialogue.data.treeData = drawflowExport;
@@ -988,6 +978,8 @@ function initNeutralino() {
       g_appState.redo();
     } else if (clickedMenuId === "editDuplicate") {
       NodeView.duplicateSelectedNodes();
+    } else if (clickedMenuId === "editDelete") {
+      NodeView.onDeleteKeyDown();
     }
     ///////////////////
     else if (clickedMenuId === "viewCenter") {

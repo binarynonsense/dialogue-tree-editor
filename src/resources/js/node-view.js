@@ -10,6 +10,7 @@ import * as Nodes from "./nodes/nodes.js";
 import * as Inspector from "./inspector.js";
 import * as Blackboard from "./blackboard.js";
 import * as Modals from "./modals/modals.js";
+import * as Menu from "./menu.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -71,6 +72,10 @@ export function init(appState, zoomValue) {
     { passive: false },
   );
 }
+
+//////////////////////////////////////////////////////////////////////////////
+// EVENTS ////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
 
 function initEvents() {
   // g_appState.editor.on("import", () => {
@@ -357,11 +362,14 @@ function initCustomSelectionHandling() {
 
   window.addEventListener(
     "pointermove",
-    (e) => {
+    (event) => {
+      if (event.movementX === 0 && event.movementY === 0) {
+        return;
+      }
       if (g_appState.selection.isSelecting) {
         const rect = drawflowContainer.getBoundingClientRect();
-        const currentX = e.clientX - rect.left;
-        const currentY = e.clientY - rect.top;
+        const currentX = event.clientX - rect.left;
+        const currentY = event.clientY - rect.top;
 
         const boxX = Math.min(g_appState.selection.startX, currentX);
         const boxY = Math.min(g_appState.selection.startY, currentY);
@@ -380,16 +388,16 @@ function initCustomSelectionHandling() {
         g_appState.selection.draggedNodeId &&
         Object.keys(g_appState.selection.lastPositions).length > 0
       ) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
+        event.stopImmediatePropagation();
+        event.preventDefault();
 
         const editor = g_appState.editor;
         const zoom = editor.zoom;
         const moduleName = editor.module;
         const nodes = editor.drawflow.drawflow[moduleName].data;
 
-        const deltaX = (e.clientX - g_appState.selection.dragStartX) / zoom;
-        const deltaY = (e.clientY - g_appState.selection.dragStartY) / zoom;
+        const deltaX = (event.clientX - g_appState.selection.dragStartX) / zoom;
+        const deltaY = (event.clientY - g_appState.selection.dragStartY) / zoom;
 
         Object.keys(g_appState.selection.lastPositions).forEach((nodeId) => {
           const newX = g_appState.selection.lastPositions[nodeId].x + deltaX;
@@ -459,60 +467,10 @@ function initCustomSelectionHandling() {
     });
   });
 
-  window.addEventListener("keydown", async (e) => {
-    if (e.key === "Delete" || e.key === "Backspace") {
-      const activeEl = document.activeElement;
-      if (
-        activeEl &&
-        (activeEl.tagName === "INPUT" ||
-          activeEl.tagName === "TEXTAREA" ||
-          activeEl.contentEditable === "true")
-      ) {
-        return;
-      }
-
-      if (activeEl && activeEl.tagName === "BUTTON") activeEl.blur();
-
-      const editor = g_appState.editor;
-      if (!editor || !editor.drawflow) return;
-
-      if (editor.connection_selected) {
-        editor.removeConnection();
-        g_appState.setDialogueState(DialogueState.UNSAVED);
-        return;
-      }
-
-      const moduleName = editor.module;
-      const nodes = editor.drawflow.drawflow[moduleName].data;
-
-      let triedToDeleteStart = false;
-      Object.keys(nodes).forEach((nodeId) => {
-        const nodeElement = document.getElementById(`node-${nodeId}`);
-        if (nodeElement && isNodeElementSelected(nodeElement)) {
-          if (nodes[nodeId].name !== "start") {
-            removeNode(nodeElement, nodeId);
-          } else {
-            triedToDeleteStart = true;
-          }
-        }
-      });
-      if (triedToDeleteStart) {
-        Modals.showInfoModal(
-          Modals.Level.NODE_VIEW,
-          `Info`,
-          `You are not allowed to delete the Start node of a dialogue.`,
-          "OK",
-        );
-      }
-
-      g_appState.selection.lastPositions = {};
-    }
-  });
-
   /////////////////////////////
 
-  // prevent panning behaving weirdly after hitting UI elements not on the node view area
-  // like the sidebar
+  // prevent panning behaving weirdly after hitting UI elements not on the
+  // node view area, like the sidebar
   ["pointermove", "mousemove"].forEach((eventName) => {
     window.addEventListener(
       eventName,
@@ -540,6 +498,80 @@ function initCustomSelectionHandling() {
       true,
     );
   });
+}
+
+export function canDelete() {
+  const activeEl = document.activeElement;
+  const editor = g_appState.editor;
+  if (
+    activeEl &&
+    (activeEl.tagName === "INPUT" ||
+      activeEl.tagName === "TEXTAREA" ||
+      activeEl.contentEditable === "true")
+  ) {
+    return false;
+  }
+  if (
+    editor.connection_selected ||
+    g_appState.selection.selectedNodes.size > 0
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function onDeleteKeyDown() {
+  if (!canDelete()) {
+    return;
+  }
+
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl.tagName === "BUTTON") activeEl.blur();
+
+  const editor = g_appState.editor;
+  if (!editor || !editor.drawflow) return;
+
+  if (editor.connection_selected) {
+    editor.removeConnection();
+    g_appState.setDialogueState(DialogueState.UNSAVED);
+    return;
+  }
+
+  const nodes = editor.drawflow.drawflow[editor.module].data;
+
+  let triedToDeleteStart = false;
+  const selectedNodes = g_appState.selection.selectedNodes;
+  for (const id of selectedNodes.keys()) {
+    const nodeElement = selectedNodes.get(id);
+    if (nodeElement) {
+      if (nodes[id].name !== "start") {
+        removeNode(nodeElement, id);
+      } else {
+        triedToDeleteStart = true;
+      }
+    }
+  }
+  // TODO:  old way, delete
+  // Object.keys(nodes).forEach((nodeId) => {
+  //   const nodeElement = document.getElementById(`node-${nodeId}`);
+  //   if (nodeElement && isNodeElementSelected(nodeElement)) {
+  //     if (nodes[nodeId].name !== "start") {
+  //       removeNode(nodeElement, nodeId);
+  //     } else {
+  //       triedToDeleteStart = true;
+  //     }
+  //   }
+  // });
+  if (triedToDeleteStart) {
+    Modals.showInfoModal(
+      Modals.Level.NODE_VIEW,
+      `Info`,
+      `You are not allowed to delete the Start node of a dialogue.`,
+      "OK",
+    );
+  }
+
+  g_appState.selection.lastPositions = {};
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -735,6 +767,7 @@ export function selectNodeElement(nodeElement) {
   const nodeInfo = g_appState.editor.getNodeFromId(id);
   g_appState.selection.selectedNodes.set(id, nodeElement);
   Inspector.nodeElementSelected(nodeElement, nodeInfo);
+  Menu.updateMenu();
 }
 
 function unselectNodeElement(nodeElement) {
@@ -755,6 +788,7 @@ function unselectNodeElement(nodeElement) {
   } catch (error) {
     Log.error(error);
   }
+  Menu.updateMenu();
 }
 
 function resetSelectionState() {

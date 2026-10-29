@@ -6,6 +6,7 @@
  */
 
 import { DialogueState } from "./constants.js";
+import { canDelete } from "./node-view.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -94,6 +95,12 @@ const baseMenu = [
         text: "Duplicate",
         shortcut: "Ctrl+D",
         customData: "needsDialogue canDuplicate",
+      },
+      {
+        id: "editDelete",
+        text: "Delete",
+        shortcut: "Delete",
+        customData: "needsDialogue canDelete",
       },
     ],
     customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
@@ -187,6 +194,11 @@ export function updateMenu() {
         }
       } else if (tag === "canDuplicate") {
         if (g_appState.selection.selectedNodes.size === 0) {
+          disable = true;
+          continue;
+        }
+      } else if (tag === "canDelete") {
+        if (!canDelete()) {
           disable = true;
           continue;
         }
