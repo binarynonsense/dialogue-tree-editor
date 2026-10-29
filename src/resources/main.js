@@ -334,18 +334,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function init() {
-  Log.init(hasCliFlag("dev"));
   Modals.init();
   initNeutralino();
-
   g_appState.globalConfig = await AppUtils.loadGlobalConfig();
-
   Blackboard.init(g_appState, updateUI);
   Menu.setMenu(Menu.Type.Base, g_appState);
   NodeView.init(g_appState, g_appState.globalConfig.lastZoomValue);
   Nodes.init(g_appState);
   Input.init(g_appState);
-  Log.stdout(NL_ARGS);
+
   ///////////////////
 
   if (
