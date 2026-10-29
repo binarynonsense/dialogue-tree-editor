@@ -238,9 +238,9 @@ function initCustomSelectionHandling() {
   ["pointerdown", "mousedown"].forEach((eventName) => {
     window.addEventListener(
       eventName,
-      (e) => {
-        const target = e.target;
-        const isLeftClick = e.button === 0;
+      (event) => {
+        const target = event.target;
+        const isLeftClick = event.button === 0;
         const isCanvasBackground =
           target &&
           (target.classList.contains("drawflow") ||
@@ -248,10 +248,10 @@ function initCustomSelectionHandling() {
             target.classList.contains("drawflow-wrapper"));
 
         if (isLeftClick && isCanvasBackground) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
+          event.stopImmediatePropagation();
+          event.preventDefault();
 
-          if (e.shiftKey) return;
+          if (event.shiftKey) return;
 
           canvasBackgroundClicked();
 
@@ -263,8 +263,8 @@ function initCustomSelectionHandling() {
           g_appState.selection.isSelecting = true;
 
           const rect = drawflowContainer.getBoundingClientRect();
-          g_appState.selection.startX = e.clientX - rect.left;
-          g_appState.selection.startY = e.clientY - rect.top;
+          g_appState.selection.startX = event.clientX - rect.left;
+          g_appState.selection.startY = event.clientY - rect.top;
 
           g_appState.selection.boxElement.style.left = `${g_appState.selection.startX}px`;
           g_appState.selection.boxElement.style.top = `${g_appState.selection.startY}px`;
@@ -280,12 +280,12 @@ function initCustomSelectionHandling() {
   ["pointerdown", "mousedown"].forEach((eventName) => {
     window.addEventListener(
       eventName,
-      (e) => {
+      (event) => {
         const editor = g_appState.editor;
         if (
-          e.target.closest(".connection") ||
-          e.target.tagName === "path" ||
-          e.target.tagName === "svg"
+          event.target.closest(".connection") ||
+          event.target.tagName === "path" ||
+          event.target.tagName === "svg"
         ) {
           if (editor && editor.drawflow) {
             const moduleName = editor.module;
@@ -300,27 +300,27 @@ function initCustomSelectionHandling() {
         }
 
         if (
-          e.target.closest(".input") ||
-          e.target.closest(".output") ||
-          e.target.closest(".connection") ||
-          e.target.tagName === "INPUT" ||
-          e.target.tagName === "TEXTAREA" ||
-          e.target.tagName === "SELECT"
+          event.target.closest(".input") ||
+          event.target.closest(".output") ||
+          event.target.closest(".connection") ||
+          event.target.tagName === "INPUT" ||
+          event.target.tagName === "TEXTAREA" ||
+          event.target.tagName === "SELECT"
         ) {
           return;
         }
 
-        const nodeElement = e.target.closest(".drawflow-node");
+        const nodeElement = event.target.closest(".drawflow-node");
         if (!nodeElement) return;
 
-        e.stopImmediatePropagation();
-        e.preventDefault();
+        event.stopImmediatePropagation();
+        event.preventDefault();
 
         const activeId = nodeElement.id.replace("node-", "");
         const moduleName = editor.module;
         const nodes = editor.drawflow.drawflow[moduleName].data;
 
-        if (e.shiftKey) {
+        if (event.shiftKey) {
           if (isNodeElementSelected(nodeElement)) {
             unselectNodeElement(nodeElement);
             g_appState.selection.isDraggingNodes = false;
@@ -342,8 +342,8 @@ function initCustomSelectionHandling() {
           g_appState.selection.draggedNodeId = activeId;
         }
 
-        g_appState.selection.dragStartX = e.clientX;
-        g_appState.selection.dragStartY = e.clientY;
+        g_appState.selection.dragStartX = event.clientX;
+        g_appState.selection.dragStartY = event.clientY;
 
         g_appState.selection.lastPositions = {};
         Object.keys(nodes).forEach((nodeId) => {
@@ -421,7 +421,7 @@ function initCustomSelectionHandling() {
   );
 
   ["pointerup", "mouseup"].forEach((eventName) => {
-    window.addEventListener(eventName, (e) => {
+    window.addEventListener(eventName, (event) => {
       const editor = g_appState.editor;
       if (!editor || !editor.drawflow) return;
 
@@ -456,7 +456,7 @@ function initCustomSelectionHandling() {
             if (isOverlapping) {
               selectNodeElement(nodeElement);
             } else {
-              if (!e.shiftKey) unselectNodeElement(nodeElement);
+              if (!event.shiftKey) unselectNodeElement(nodeElement);
             }
           }
         });
@@ -474,22 +474,22 @@ function initCustomSelectionHandling() {
   ["pointermove", "mousemove"].forEach((eventName) => {
     window.addEventListener(
       eventName,
-      (e) => {
+      (event) => {
         if (g_appState.editor && g_appState.editor.editor_selected) {
           const isOverCanvas =
-            e.target.closest(".drawflow") ||
-            e.target.closest(".parent-drawflow");
+            event.target.closest(".drawflow") ||
+            event.target.closest(".parent-drawflow");
 
           if (!isOverCanvas) {
             const editor = g_appState.editor;
 
-            editor.dragEnd(e);
+            editor.dragEnd(event);
             editor.editor_selected = false;
 
-            editor.mouse_x = e.clientX;
-            editor.mouse_y = e.clientY;
-            editor.pos_x = e.clientX;
-            editor.pos_y = e.clientY;
+            editor.mouse_x = event.clientX;
+            editor.mouse_y = event.clientY;
+            editor.pos_x = event.clientX;
+            editor.pos_y = event.clientY;
             editor.drag_x = editor.canvas_x;
             editor.drag_y = editor.canvas_y;
           }
