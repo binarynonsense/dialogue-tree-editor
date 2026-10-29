@@ -151,13 +151,25 @@ ref> other BG options:
 
   .input,
   .output {
-    background: rgb(187, 187, 187) !important;
+    background: #bbb !important;
     height: 15px !important;
     width: 15px !important;
   }
   .input {
     left: -22px !important;
   }
+
+  .input:hover,
+  .output:hover {
+    background: #eee !important;
+  }
+}
+
+.drawflow .connection .point {
+  fill: #bbb;
+}
+.drawflow .connection .point:hover {
+  fill: #eee;
 }
 
 .drawflow .connection .main-path {
@@ -241,31 +253,9 @@ ref> other BG options:
     border-style: solid !important;
     position: relative;
   }
-
-  /* .field-error::before {
-    z-index: 1;
-    content: "\f059";
-    font: var(--fa-font-solid);
-    font-weight: 900;
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    color: #dc3545;
-    font-size: 1.2rem;
-    line-height: 1;
-  } */
 }
 
 #drawflow-container {
-  /* .title-icon-unlinked::before {
-    content: "\f127";
-    font: var(--fa-font-solid);
-    font-weight: 900;
-    position: absolute;
-    top: 9px;
-    right: 9px;
-  } */
-
   .title-icon-errors::before {
     content: "\f071"; /*"\f06a";*/
     font: var(--fa-font-solid);
@@ -276,4 +266,18 @@ ref> other BG options:
     color: yellow;
     font-size: large;
   }
+}
+
+/* ************************************************************************* */
+
+body[data-spacebar="true"] .parent-drawflow,
+body[data-spacebar="true"] .drawflow,
+body[data-spacebar="true"] .drawflow-wrapper {
+  cursor: grab !important;
+}
+
+body[data-panning="true"] .parent-drawflow,
+body[data-panning="true"] .drawflow,
+body[data-panning="true"] .drawflow-wrapper {
+  cursor: grabbing !important;
 }

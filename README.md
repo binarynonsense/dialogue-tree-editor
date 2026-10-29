@@ -31,8 +31,10 @@ I designed the editor to be the source of truth for dialogues in the game, the t
 - Left click on empty space deselects all.
 - Left click on empty space and drag creates a selection box, any node inside it will be selected.
 - Left click on a node and drag moves it (and any other selected one).
-- Right click and drag moves the canvas.
-- Mouse wheel changes the zoom.
+- Left double-click on a line connection creates a point.
+- Left double-click on an existing point deletes it.
+- Mouse wheel click and drag or Left click + Spacebar and drag pans the canvas.
+- Mouse wheel scroll changes the zoom.
 - Supr deletes the selected node/s.
 
 ## Development

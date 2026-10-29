@@ -11,6 +11,7 @@ import * as Inspector from "./inspector.js";
 import * as Blackboard from "./blackboard.js";
 import * as Modals from "./modals/modals.js";
 import * as Menu from "./menu.js";
+import * as Input from "./input.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -29,6 +30,7 @@ export function init(appState, zoomValue) {
   g_appState.editor.zoom_value = 0.1;
   g_appState.editor.draggable_inputs = false;
   g_appState.editor.useuuid = true;
+  g_appState.editor.reroute = true;
   g_appState.editor.start();
   setZoomValue(zoomValue);
 
@@ -96,6 +98,31 @@ function setZoomValue(value) {
 //////////////////////////////////////////////////////////////////////////////
 // EVENTS ////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
+
+// NOTE: drawflow doesn't allow multi-node selections or selecting "drawing"
+// a rectangle, so I do a custom implementation
+
+function initCustomSelectionHandling() {
+  const drawflowContainer = g_appState.editor.container;
+  if (!document.getElementById("drawflow-selection-style")) {
+    const style = document.createElement("style");
+    style.id = "drawflow-selection-style";
+    style.innerHTML = `
+      .drawflow-selection-box {
+        position: absolute;
+        border: 1px dashed #007bff;
+        background: rgba(0, 123, 255, 0.15);
+        pointer-events: none;
+        z-index: 100;
+        display: none;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+  g_appState.selection.boxElement = document.createElement("div");
+  g_appState.selection.boxElement.className = "drawflow-selection-box";
+  drawflowContainer.appendChild(g_appState.selection.boxElement);
+}
 
 function initEvents() {
   // g_appState.editor.on("import", () => {
@@ -227,31 +254,33 @@ function initEvents() {
 
     editor.precanvas.style.transform = `translate(${editor.canvas_x}px, ${editor.canvas_y}px) scale(${activeZoom})`;
   });
-}
 
-// NOTE: drawflow doesn't allow multi-node selections or selecting "drawing"
-// a rectangle, so I do a custom implementation
-
-function initCustomSelectionHandling() {
-  const drawflowContainer = g_appState.editor.container;
-  if (!document.getElementById("drawflow-selection-style")) {
-    const style = document.createElement("style");
-    style.id = "drawflow-selection-style";
-    style.innerHTML = `
-      .drawflow-selection-box {
-        position: absolute;
-        border: 1px dashed #007bff;
-        background: rgba(0, 123, 255, 0.15);
-        pointer-events: none;
-        z-index: 100;
-        display: none;
+  // override drawflow's pointerdown to allow custom panning controls
+  // by default it uses left click dragging
+  g_appState.editor.container.addEventListener(
+    "pointerdown",
+    (event) => {
+      const isLeftClick = event.button === 0;
+      const isMiddleClick = event.button === 1;
+      const isCanvasBackground =
+        event.target.matches(".parent-drawflow, .parent-drawflow *") &&
+        !event.target.closest(".drawflow-node") &&
+        !event.target.closest(".drawflow_content_node");
+      if (
+        isCanvasBackground &&
+        (isMiddleClick || (isLeftClick && Input.isSpacebarDown()))
+      ) {
+        // trick it into reading left click
+        Object.defineProperty(event, "button", { get: () => 0 });
+        // trick it into reading left click mask
+        Object.defineProperty(event, "buttons", { get: () => 1 });
+        // not calling stopPropagation or preventDefault so it goes now to
+        // the default handler from drawflow
+        document.body.setAttribute("data-panning", "true");
       }
-    `;
-    document.head.appendChild(style);
-  }
-  g_appState.selection.boxElement = document.createElement("div");
-  g_appState.selection.boxElement.className = "drawflow-selection-box";
-  drawflowContainer.appendChild(g_appState.selection.boxElement);
+    },
+    { capture: true },
+  );
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -334,36 +363,51 @@ export function onMouseDown(event) {
   const drawflowContainer = g_appState.editor.container;
   const target = event.target;
   const isLeftClick = event.button === 0;
+  const isMiddleClick = event.button === 1;
+  const isRightClick = event.button === 2;
+  if (isLeftClick && Input.isSpacebarDown()) {
+    return;
+  }
   const isCanvasBackground =
     target &&
     (target.classList.contains("drawflow") ||
       target.classList.contains("parent-drawflow") ||
       target.classList.contains("drawflow-wrapper"));
+  if (isCanvasBackground) {
+    if (isLeftClick && !Input.isSpacebarDown()) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
 
-  if (isLeftClick && isCanvasBackground) {
-    event.stopImmediatePropagation();
-    event.preventDefault();
+      if (event.shiftKey) return;
 
-    if (event.shiftKey) return;
+      canvasBackgroundClicked();
 
-    canvasBackgroundClicked();
+      if (g_appState.editor.connection_selected) {
+        g_appState.editor.connection_selected.classList.remove("selected");
+        g_appState.editor.connection_selected = null;
+      } // so connections are also deselected
 
-    if (g_appState.editor.connection_selected) {
-      g_appState.editor.connection_selected.classList.remove("selected");
-      g_appState.editor.connection_selected = null;
-    } // so connections are also deselected
+      g_appState.selection.isSelecting = true;
 
-    g_appState.selection.isSelecting = true;
+      const rect = drawflowContainer.getBoundingClientRect();
+      g_appState.selection.startX = event.clientX - rect.left;
+      g_appState.selection.startY = event.clientY - rect.top;
 
-    const rect = drawflowContainer.getBoundingClientRect();
-    g_appState.selection.startX = event.clientX - rect.left;
-    g_appState.selection.startY = event.clientY - rect.top;
-
-    g_appState.selection.boxElement.style.left = `${g_appState.selection.startX}px`;
-    g_appState.selection.boxElement.style.top = `${g_appState.selection.startY}px`;
-    g_appState.selection.boxElement.style.width = "0px";
-    g_appState.selection.boxElement.style.height = "0px";
-    g_appState.selection.boxElement.style.display = "block";
+      g_appState.selection.boxElement.style.left = `${g_appState.selection.startX}px`;
+      g_appState.selection.boxElement.style.top = `${g_appState.selection.startY}px`;
+      g_appState.selection.boxElement.style.width = "0px";
+      g_appState.selection.boxElement.style.height = "0px";
+      g_appState.selection.boxElement.style.display = "block";
+    } else if (isMiddleClick) {
+      // to allow my custom panning controls I must let it propagate to the
+      // pointerdown handler I set on initEvents for the drawflow container
+      return;
+    } else {
+      // stop right click propagating
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      return;
+    }
   }
   /////////////////////////////////////////////////////////////////
   const editor = g_appState.editor;

@@ -10,6 +10,11 @@ import * as NodeView from "./node-view.js";
 import * as Log from "./logger.js";
 
 let g_appState;
+let g_isSpaceDown = false;
+
+export function isSpacebarDown() {
+  return g_isSpaceDown;
+}
 
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////
@@ -26,6 +31,11 @@ export function init(appState) {
     if (event.ctrlKey && eventKey === "s") {
       event.preventDefault();
       saveCurrentDialogue();
+      return;
+    }
+    if (eventKey === " ") {
+      g_isSpaceDown = true;
+      document.body.setAttribute("data-spacebar", "true");
     }
     // node view only
     if (!NodeView.isActive()) return;
@@ -50,6 +60,14 @@ export function init(appState) {
     //   active.isContentEditable;
   });
 
+  window.addEventListener("keyup", (event) => {
+    const eventKey = event.key.toLowerCase();
+    if (eventKey === " ") {
+      g_isSpaceDown = false;
+      document.body.removeAttribute("data-spacebar");
+    }
+  });
+
   // POINTER / MOUSE ////////////////////////////////////////////////////////
 
   window.addEventListener(
@@ -58,7 +76,7 @@ export function init(appState) {
       if (!NodeView.isActive()) return;
       NodeView.onMouseDown(event);
     },
-    true,
+    { capture: true },
   );
 
   window.addEventListener(
@@ -67,15 +85,19 @@ export function init(appState) {
       if (!NodeView.isActive()) return;
       NodeView.onMouseMove(event);
     },
-    true,
+    { capture: true },
   );
 
   window.addEventListener(
     "pointerup",
     (event) => {
+      document.body.removeAttribute("data-panning");
+
       if (!NodeView.isActive()) return;
       NodeView.onMouseUp(event);
     },
-    true,
+    { capture: true },
   );
 }
+
+//event.stopImmediatePropagation();
