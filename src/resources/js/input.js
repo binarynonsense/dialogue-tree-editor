@@ -55,6 +55,7 @@ export function init(appState) {
   window.addEventListener(
     "pointerdown",
     (event) => {
+      if (!NodeView.isActive()) return;
       NodeView.onMouseDown(event);
     },
     true,
@@ -63,6 +64,7 @@ export function init(appState) {
   window.addEventListener(
     "pointermove",
     (event) => {
+      if (!NodeView.isActive()) return;
       NodeView.onMouseMove(event);
     },
     true,
@@ -71,6 +73,7 @@ export function init(appState) {
   window.addEventListener(
     "pointerup",
     (event) => {
+      if (!NodeView.isActive()) return;
       NodeView.onMouseUp(event);
     },
     true,
