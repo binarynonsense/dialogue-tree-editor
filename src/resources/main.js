@@ -102,7 +102,6 @@ const g_appState = {
     if (currentState !== newState) {
       updateUI();
       Log.debug(`[Main] Dialogue state changed to: ${newState}`);
-      Log.trace();
     }
     // undo/redo snapshot
     if (takeSnapshot && newState === DialogueState.UNSAVED) {
@@ -335,7 +334,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function init() {
-  Log.init(true); // TODO: command args for debug mode
+  Log.init(hasCliFlag("dev"));
   Modals.init();
   initNeutralino();
 
@@ -346,7 +345,7 @@ async function init() {
   NodeView.init(g_appState, g_appState.globalConfig.lastZoomValue);
   Nodes.init(g_appState);
   Input.init(g_appState);
-
+  Log.stdout(NL_ARGS);
   ///////////////////
 
   if (
@@ -396,6 +395,19 @@ async function init() {
   // initDialoguesSelect();
   updateUI();
   showSelectProjectModal(g_appState.globalConfig.lastProjectPath, false);
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// ARGS /////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function getCliArg(flagName) {
+  const arg = NL_ARGS.find((arg) => arg.startsWith(`--${flagName}=`));
+  return arg ? arg.split("=")[1] : undefined;
+}
+
+function hasCliFlag(flagName) {
+  return NL_ARGS.includes(`--${flagName}`);
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -1049,8 +1061,6 @@ Version: ${NL_APPVERSION}
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
-
-- menu delete selected node (shortcut supr) (centralize shortcut in input?)
 
 - cli args like --dev?
 
