@@ -899,6 +899,11 @@ function initNeutralino() {
   Neutralino.init();
 
   Neutralino.events.on("windowClose", async () => {
+    if (document.querySelector("#blackboard-panel")) {
+      // blackboard open, check if needs saving
+      await Blackboard.requestClose();
+    }
+    //
     if (g_appState.dialogue.state === DialogueState.UNSAVED) {
       const choice = await new Promise((resolve) => {
         Modals.showInfoModal(
@@ -1025,11 +1030,11 @@ Version: ${NL_APPVERSION}
 - add lastExportPaths map to app config, to load the last one for a project as
  default
 
+- menu delete selected node (shortcut supr) (centralize shortcut in input?)
+
 ----- BUGS ------
 
-- blackboard:
-  - if app closes while on it it does immediately even if there are changes, no
-  prompt
+- 
 
 ----------------
 

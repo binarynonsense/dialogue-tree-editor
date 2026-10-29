@@ -241,7 +241,7 @@ export async function requestClose() {
   if (g_hasUnsavedChanges) {
     const targets = getChanges();
     const listBreakdown = targets.join(" and ");
-    const messageText = `You have unapplied modifications to: ${listBreakdown}. Save changes before leaving?`;
+    const messageText = `You have unapplied changes in the blackboard: ${listBreakdown}. Save changes before leaving?`;
     const choice = await new Promise((resolve) => {
       Modals.showInfoModal(
         Modals.Level.BLACKBOARD,
@@ -460,7 +460,7 @@ function renderVariablesTabContent() {
           if (g_hasUnsavedChanges) {
             const targets = getChanges();
             const listBreakdown = targets.join(" and ");
-            const msg = `You have unapplied modifications to: ${listBreakdown}. Apply changes before selecting this variable?`;
+            const msg = `You have unapplied changes in the blackboard: ${listBreakdown}. Apply changes before selecting this variable?`;
             Modals.showInfoModal(
               Modals.Level.BLACKBOARD,
               "Unapplied Changes",
@@ -784,7 +784,7 @@ function renderActionsTabContent() {
           if (g_hasUnsavedChanges) {
             const targets = getChanges();
             const listBreakdown = targets.join(" and ");
-            const msg = `You have unapplied modifications to: ${listBreakdown}. Apply changes before selecting this variable?`;
+            const msg = `You have unapplied changes in the blackboard: ${listBreakdown}. Apply changes before selecting this variable?`;
             Modals.showInfoModal(
               Modals.Level.BLACKBOARD,
               "Unapplied Changes",
@@ -1004,7 +1004,7 @@ function renderAnchorsTabContent() {
           if (g_hasUnsavedChanges) {
             const targets = getChanges();
             const listBreakdown = targets.join(" and ");
-            const msg = `You have unapplied modifications to: ${listBreakdown}. Apply changes before selecting this anchor?`;
+            const msg = `You have unapplied changes in the blackboard: ${listBreakdown}. Apply changes before selecting this anchor?`;
             Modals.showInfoModal(
               Modals.Level.BLACKBOARD,
               "Unapplied Changes",
