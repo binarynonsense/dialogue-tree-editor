@@ -21,6 +21,10 @@ export async function saveGlobalConfig(configData) {
       return;
     }
     const configPath = getConfigPath();
+    ////
+    // JSON.stringify doesn't support maps, so I convert to object
+    configData.lastExportPaths = Object.fromEntries(configData.lastExportPaths);
+    ////
     const dataString = JSON.stringify(configData, null, 2);
     try {
       await Neutralino.filesystem.readDirectory(appDataDir);
@@ -40,9 +44,11 @@ export async function loadGlobalConfig() {
   try {
     const configPath = getConfigPath();
     if (await Path.exists(configPath)) {
+      //////
       const text = await Neutralino.filesystem.readFile(configPath);
       Log.debug(`[AppUtils] Read global config from ${configPath}`);
       const result = JSON.parse(text);
+      // zoom
       if (!result.lastZoomValue || !Number.isFinite(result.lastZoomValue)) {
         result.lastZoomValue = 0.7;
       } else {
@@ -56,6 +62,23 @@ export async function loadGlobalConfig() {
           Math.min(result.lastZoomValue, 1.5),
         );
       }
+      // lastExportPaths
+      if (
+        result.lastExportPaths &&
+        typeof result.lastExportPaths === "object"
+      ) {
+        // convert back to a Map
+        const cleanMap = new Map();
+        for (const [key, value] of Object.entries(result.lastExportPaths)) {
+          if (typeof key === "string" && typeof value === "string") {
+            cleanMap.set(key, value);
+          }
+        }
+        result.lastExportPaths = cleanMap;
+      } else {
+        result.lastExportPaths = new Map();
+      }
+      //////
       return result;
     }
   } catch (error) {

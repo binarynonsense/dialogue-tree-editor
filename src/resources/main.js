@@ -34,7 +34,7 @@ const g_appState = {
     let safeZoom = Math.round(NodeView.getZoomValue() * 100) / 100;
     safeZoom = Math.round(safeZoom * 10) / 10;
     this.globalConfig.lastZoomValue = safeZoom;
-    await AppUtils.saveGlobalConfig(this.globalConfig);
+    await AppUtils.saveGlobalConfig(structuredClone(this.globalConfig));
   },
 
   //////////////////////////
@@ -535,18 +535,49 @@ function selectDialogue() {
 }
 
 async function exportProject() {
-  if (!g_appState.project.folderPath) return;
+  const projectPath = g_appState.project.folderPath;
+  if (!projectPath) return;
   if (
     g_appState.dialogue.id &&
     g_appState.dialogue.state === DialogueState.UNSAVED
   ) {
-    // TODO: ask to save first (yes or cancel)
+    // check for unsaved changes
+    const choice = await new Promise((resolve) => {
+      Modals.showInfoModal(
+        // TODO: is this the right level?
+        Modals.Level.APP,
+        "Unsaved Changes",
+        "You have unsaved changes. Do you want to save before exporting?",
+        "Yes",
+        () => resolve("Yes"),
+        "No",
+        () => resolve("No"),
+        "Cancel",
+        () => resolve("Cancel"),
+      );
+    });
+    if (choice === "Yes") {
+      await saveCurrentDialogue();
+    } else if (choice === "Cancel") {
+      return;
+    }
   }
   //////
-  Modals.showExportProjectModal(undefined, async (result) => {
+  const lastUsedExportPath =
+    g_appState.globalConfig.lastExportPaths.get(projectPath);
+  Modals.showExportProjectModal(lastUsedExportPath, async (result) => {
+    // update last used path
+    const lastExportPaths = g_appState.globalConfig.lastExportPaths;
+    if (lastExportPaths.has(projectPath)) {
+      lastExportPaths.delete(projectPath);
+    }
+    lastExportPaths.set(projectPath, result.folderPath);
+    if (lastExportPaths.size > 50) {
+      const oldestKey = lastExportPaths.keys().next().value;
+      lastExportPaths.delete(oldestKey);
+    }
     // export project
     if (result.exportBlackboard && g_appState.project.data.blackboard) {
-      // TODO
       const outData = {
         type: "project",
         createdAt: new Date().toISOString(),
@@ -1027,10 +1058,9 @@ Version: ${NL_APPVERSION}
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- add lastExportPaths map to app config, to load the last one for a project as
- default
-
 - menu delete selected node (shortcut supr) (centralize shortcut in input?)
+
+- cli args like --dev?
 
 ----- BUGS ------
 
