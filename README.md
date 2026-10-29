@@ -37,11 +37,4 @@ I designed the editor to be the source of truth for dialogues in the game, the t
 
 ## Development
 
-I program the tool in javascript + html/css for quick development and it's built using Neutralino (I didn't want to use something as heavy as Electron for a simple tool like this and was interested in trying Neutralino and learning how to use it). The node rendering and handling is based on a library called drawflow.
-
-Updating Neutralino, needed downloads:
-
-- The binaries:
-  - https://github.com/neutralinojs/neutralinojs/releases
-- The neutralino.js file:
-  - https://github.com/neutralinojs/neutralino.js/releases
+I'm programming the tool in javascript + html/css for quick development and it's built using Neutralino (I didn't want to use something as heavy as Electron for a simple tool like this and was interested in trying Neutralino and learning how to use it). The node rendering and handling is based on a library called drawflow.
