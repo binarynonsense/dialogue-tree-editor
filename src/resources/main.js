@@ -1101,7 +1101,7 @@ Neutralino:
 - create dialogue:
   - add select "Starting Content"
     - Start node only
-    - Example dialogue
+    - example dialogue
     - ...
 - Execute Action / BB Actions: add fixed num params and types???
 - logger
