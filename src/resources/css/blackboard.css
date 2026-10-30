@@ -35,7 +35,6 @@
 
 .bb-toolbar {
   display: flex;
-  /* justify-content: space-between; */
   align-items: center;
   margin: 20px 25px;
   justify-content: end;
@@ -84,7 +83,6 @@
 
 .bb-tabs {
   display: flex;
-  /* border-bottom: 2px solid #333; */
   margin: 0 25px;
   margin-bottom: 10px;
 }
@@ -108,7 +106,6 @@
 
 .bb-tab-btn.active {
   color: #aaa;
-  /* border-bottom-color: #fff; */
   pointer-events: none;
   background-color: #252526;
   border: 1px solid #444;
@@ -116,7 +113,6 @@
 
 .bb-tab-btn:disabled {
   opacity: 0.3;
-  /* cursor: not-allowed; */
   pointer-events: none;
 }
 .bb-tab-btn:disabled:hover {
@@ -153,35 +149,14 @@
   cursor: pointer;
 }
 
-/* .bb-btn-apply {
-  background-color: #fff;
-  color: white;
-  margin-left: 8px;
-}
-
-.bb-btn-apply:hover {
-  background-color: #58a6ff;
-} */
-
 .bb-btn-apply:disabled {
   opacity: 0.2;
-  /* cursor: not-allowed; */
   pointer-events: none;
 }
 
-/* .bb-btn-apply:disabled:hover {
-  background-color: #21262d;
-} */
-
 .bb-btn-export {
-  /* background-color: #fff;
-  color: white; */
   margin-left: 8px;
 }
-
-/* .bb-btn-export:hover {
-  background-color: #58a6ff;
-} */
 
 .bb-close-btn {
   background: none;
@@ -219,32 +194,17 @@
   background-color: #555;
 }
 
-/* .bb-btn-used {
-  background-color: #1f6feb;
-}
-
-.bb-btn-used:hover {
-  background-color: #fff;
-} */
-
 .bb-btn-delete {
-  /* background-color: #da3637; */
   margin-left: 4px;
 }
 
 .bb-btn-delete:hover {
   background-color: #da3637;
-  /* background-color: #f85149; */
 }
 
 .bb-btn-select-choice {
-  /* background-color: #238636; */
   margin-left: 4px;
 }
-
-/* .bb-btn-select-choice:hover {
-  background-color: #2ea043;
-} */
 
 .bb-desc-toggle-btn {
   background: none;
@@ -275,7 +235,6 @@
   text-align: left;
   margin: auto;
   border: 1px solid #333;
-  /* margin-top: 20px; */
 }
 
 .bb-table th,
@@ -355,11 +314,6 @@
   padding: 6px 0;
   width: 100%;
   outline: none;
-  /* pointer-events: none; */
-  /* :focus {
-    cursor: default;
-    outline: none;
-  } */
 }
 
 .bb-select-type {
@@ -418,8 +372,6 @@
   height: 18px;
   cursor: pointer;
 }
-
-/* Toolbar Extension for Filter Bar */
 
 .bb-toolbar .bb-actions {
   margin: 0;
