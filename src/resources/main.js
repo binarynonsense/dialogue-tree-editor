@@ -1091,6 +1091,7 @@ Neutralino:
 
 ----------------
 
+- blackboard: rethink top buttons positions?
 - character ids in blackboard and add them to show text? 
   - maybe useful for games with conversations where multiple chars speak to you?
   - should be project wide? probably
