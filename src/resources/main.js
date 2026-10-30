@@ -994,8 +994,10 @@ function initNeutralino() {
     ///////////////////
     else if (clickedMenuId === "viewCenter") {
       NodeView.centerViewOnNodes(false);
-    } else if (clickedMenuId === "viewCenterNode") {
+    } else if (clickedMenuId === "viewCenterMidpointNode") {
       NodeView.centerViewOnNodes(true);
+    } else if (clickedMenuId === "viewCenterSelectedNode") {
+      NodeView.centerViewOnSelectedNode();
     } else if (clickedMenuId === "viewZoomIn") {
       g_appState.editor.zoom_in();
     } else if (clickedMenuId === "viewZoomOut") {

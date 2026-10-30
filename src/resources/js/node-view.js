@@ -1134,7 +1134,12 @@ export function centerViewOnNodes(useClosestNode = true) {
   editor.zoom_refresh();
 }
 
-// TODO: use some day? maybe from inspector or a custom context menu?
+export function centerViewOnSelectedNode() {
+  if (g_appState.selection.selectedNodes.size > 0) {
+    centerViewOnNode(g_appState.selection.selectedNodes.keys().next().value);
+  }
+}
+
 function centerViewOnNode(nodeId) {
   const editor = g_appState.editor;
   const node = editor.getNodeFromId(nodeId);

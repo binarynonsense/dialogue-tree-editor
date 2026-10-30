@@ -51,6 +51,15 @@ export function init(appState) {
     } else if (eventKey === "delete" || eventKey === "backspace") {
       event.preventDefault();
       NodeView.onDeleteKeyDown();
+    } else if (event.ctrlKey && eventKey === "1") {
+      event.preventDefault();
+      NodeView.centerViewOnNodes(false);
+    } else if (event.ctrlKey && eventKey === "2") {
+      event.preventDefault();
+      NodeView.centerViewOnSelectedNode();
+    } else if (event.ctrlKey && eventKey === "3") {
+      event.preventDefault();
+      NodeView.centerViewOnNodes(true);
     }
 
     // const active = document.activeElement;

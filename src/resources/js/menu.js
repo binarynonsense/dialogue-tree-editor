@@ -92,13 +92,13 @@ const baseMenu = [
       { text: "-" }, // separator line
       {
         id: "editDuplicate",
-        text: "Duplicate",
+        text: "Duplicate Node/s",
         shortcut: "Ctrl+D",
-        customData: "needsDialogue canDuplicate",
+        customData: "needsDialogue hasSelectedNodes",
       },
       {
         id: "editDelete",
-        text: "Delete",
+        text: "Delete Node/s",
         shortcut: "Delete",
         customData: "needsDialogue canDelete",
       },
@@ -109,10 +109,22 @@ const baseMenu = [
     id: "viewMenu",
     text: "View",
     menuItems: [
-      { id: "viewCenter", text: "Center", customData: "needsDialogue" },
       {
-        id: "viewCenterNode",
-        text: "Center (Closest Node)",
+        id: "viewCenter",
+        text: "Center",
+        shortcut: "Ctrl+1",
+        customData: "needsDialogue",
+      },
+      {
+        id: "viewCenterSelectedNode",
+        text: "Center (Selected Node)",
+        shortcut: "Ctrl+2",
+        customData: "needsDialogue hasSelectedNodes",
+      },
+      {
+        id: "viewCenterMidpointNode",
+        text: "Center (Midpoint Node)",
+        shortcut: "Ctrl+3",
         customData: "needsDialogue",
       },
       { id: "viewZoomIn", text: "Zoom In", customData: "needsDialogue" },
@@ -192,7 +204,7 @@ export function updateMenu() {
           disable = true;
           continue;
         }
-      } else if (tag === "canDuplicate") {
+      } else if (tag === "hasSelectedNodes") {
         if (g_appState.selection.selectedNodes.size === 0) {
           disable = true;
           continue;
