@@ -240,11 +240,6 @@ input[type="checkbox"] {
   border-left-width: 5px;
 }
 
-#sidebar-node-buttons {
-  /* border-top: 1px solid #3f3f3f; */
-  /* padding-top: 20px; */
-}
-
 #sidebar-node-buttons button {
   text-align: left;
 }
