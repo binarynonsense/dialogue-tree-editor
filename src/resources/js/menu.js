@@ -293,7 +293,7 @@ const g_baseMenu = [
     id: "blackboardMenu",
     text: "Blackboard",
     menuItems: [
-      { id: "openBlackboard", text: "Open", customData: "noBlackboard" },
+      { id: "openBlackboard", text: "Open...", customData: "noBlackboard" },
       {
         id: "closeBlackboard",
         text: "Close",
