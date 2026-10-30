@@ -53,6 +53,13 @@ button i {
   pointer-events: none;
 }
 
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #444;
+  cursor: pointer;
+}
+
 /* ************************************************************************* */
 
 #topbar {
