@@ -255,6 +255,147 @@ function initEvents() {
     editor.precanvas.style.transform = `translate(${editor.canvas_x}px, ${editor.canvas_y}px) scale(${activeZoom})`;
   });
 
+  // fix drawflow adding points, rerouting, to connections adding them always at
+  //  the end of the points list (in the last segment) so instead, hopefully, they
+  // are rearranged so the new one is in the position in the list corresponding to
+  // the segment in the mouse's position
+  g_appState.editor.on("addReroute", function (nodeId) {
+    setTimeout(() => {
+      const editor = g_appState.editor;
+      const nodes = editor.drawflow.drawflow[editor.module].data;
+      const node = nodes[nodeId];
+      if (!node || !node.outputs) return;
+      ///
+      Object.keys(node.outputs).forEach((outputKey) => {
+        node.outputs[outputKey].connections.forEach((connection) => {
+          if (connection.points && connection.points.length > 1) {
+            const outSocketElement = editor.container.querySelector(
+              `#node-${nodeId} .outputs .${outputKey}`,
+            );
+            if (outSocketElement) {
+              const newPointIndex = connection.points.length - 1;
+              const newPointCoords = connection.points[newPointIndex];
+              const existingPoints = connection.points.slice(0, newPointIndex);
+              const inSocketElement = editor.container.querySelector(
+                `#node-${connection.node} .inputs .${connection.output}`,
+              );
+
+              const startX =
+                node.pos_x +
+                outSocketElement.offsetLeft +
+                outSocketElement.offsetWidth / 2;
+              const startY =
+                node.pos_y +
+                outSocketElement.offsetTop +
+                outSocketElement.offsetHeight / 2;
+
+              const targetNode = nodes[connection.node];
+              const endX =
+                (targetNode ? targetNode.pos_x : 0) +
+                (inSocketElement
+                  ? inSocketElement.offsetLeft + inSocketElement.offsetWidth / 2
+                  : 0);
+              const endY =
+                (targetNode ? targetNode.pos_y : 0) +
+                (inSocketElement
+                  ? inSocketElement.offsetTop + inSocketElement.offsetHeight / 2
+                  : 0);
+
+              //////////////
+
+              // get sequential segments from point to point
+              // project mouse position onto each bounded segment
+              // measure direct pixel distance from mouse to projected point
+              // select closest segment index to insert the new waypoint
+              const segmentsCoords = [
+                { pos_x: startX, pos_y: startY },
+                ...existingPoints,
+                { pos_x: endX, pos_y: endY },
+              ];
+              let bestIndex = 0;
+              let minDistance = Infinity;
+              for (
+                let segmentIndex = 0;
+                segmentIndex < segmentsCoords.length - 1;
+                segmentIndex++
+              ) {
+                const startPoint = segmentsCoords[segmentIndex];
+                const endPoint = segmentsCoords[segmentIndex + 1];
+
+                const deltaX =
+                  Number(endPoint.pos_x) - Number(startPoint.pos_x);
+                const deltaY =
+                  Number(endPoint.pos_y) - Number(startPoint.pos_y);
+                const lengthSquared = deltaX * deltaX + deltaY * deltaY;
+
+                let projectionFactor = 0;
+                if (lengthSquared !== 0) {
+                  const mouseDeltaX =
+                    Number(newPointCoords.pos_x) - Number(startPoint.pos_x);
+                  const mouseDeltaY =
+                    Number(newPointCoords.pos_y) - Number(startPoint.pos_y);
+                  // dot product projection clamped between 0 and 1
+                  // to stay on the segment bounds
+                  projectionFactor =
+                    (mouseDeltaX * deltaX + mouseDeltaY * deltaY) /
+                    lengthSquared;
+                  projectionFactor = Math.max(0, Math.min(1, projectionFactor));
+                }
+
+                const closestX =
+                  Number(startPoint.pos_x) + projectionFactor * deltaX;
+                const closestY =
+                  Number(startPoint.pos_y) + projectionFactor * deltaY;
+
+                const distanceX = Number(newPointCoords.pos_x) - closestX;
+                const distanceY = Number(newPointCoords.pos_y) - closestY;
+                const shortestDistanceToSegment = Math.sqrt(
+                  distanceX * distanceX + distanceY * distanceY,
+                );
+
+                if (shortestDistanceToSegment < minDistance) {
+                  minDistance = shortestDistanceToSegment;
+                  bestIndex = segmentIndex;
+                }
+              }
+
+              /////////////////
+
+              const sortedPointsArray = [...existingPoints];
+              sortedPointsArray.splice(bestIndex, 0, newPointCoords);
+              const connectionElement = editor.container.querySelector(
+                `.connection.node_in_node-${connection.node}.node_out_node-${nodeId}.${outputKey}.${connection.output}`,
+              );
+              if (connectionElement) {
+                // move the svg circles so updateConnectionNodes updates
+                // the lines correctly as they are what drives the redraw
+                const pointCircles = Array.from(
+                  connectionElement.querySelectorAll(".point"),
+                );
+                connection.points = sortedPointsArray;
+                connection.points.forEach((pointDataReference) => {
+                  const matchingCircleElement = pointCircles.find(
+                    (pointCircle) =>
+                      Number(pointCircle.getAttribute("cx")) ===
+                        Number(pointDataReference.pos_x) &&
+                      Number(pointCircle.getAttribute("cy")) ===
+                        Number(pointDataReference.pos_y),
+                  );
+                  if (matchingCircleElement) {
+                    connectionElement.appendChild(matchingCircleElement);
+                  }
+                });
+              }
+            }
+          }
+        });
+      });
+
+      g_appState.editor.updateConnectionNodes(`node-${nodeId}`);
+      g_appState.setDialogueState(DialogueState.UNSAVED);
+    }, 10);
+  });
+
   // override drawflow's pointerdown to allow custom panning controls
   // by default it uses left click dragging
   g_appState.editor.container.addEventListener(
@@ -480,6 +621,25 @@ export function onMouseDown(event) {
         x: nodes[nodeId].pos_x,
         y: nodes[nodeId].pos_y,
       };
+
+      const currentNode = nodes[nodeId];
+
+      if (currentNode.outputs) {
+        Object.keys(currentNode.outputs).forEach((outputKey) => {
+          currentNode.outputs[outputKey].connections.forEach((conn) => {
+            const targetEl = document.getElementById(`node-${conn.node}`);
+            if (targetEl && isNodeElementSelected(targetEl) && conn.points) {
+              conn.points.forEach((p, idx) => {
+                const pointKey = `point-${nodeId}-${outputKey}-${idx}`;
+                g_appState.selection.lastPositions[pointKey] = {
+                  x: Number(p.pos_x),
+                  y: Number(p.pos_y),
+                };
+              });
+            }
+          });
+        });
+      }
     }
   });
 }
@@ -522,19 +682,59 @@ export function onMouseMove(event) {
     const deltaX = (event.clientX - g_appState.selection.dragStartX) / zoom;
     const deltaY = (event.clientY - g_appState.selection.dragStartY) / zoom;
 
+    const movingNodeIds = Object.keys(g_appState.selection.lastPositions);
+
     Object.keys(g_appState.selection.lastPositions).forEach((nodeId) => {
+      if (nodeId.startsWith("point-")) return;
       const newX = g_appState.selection.lastPositions[nodeId].x + deltaX;
       const newY = g_appState.selection.lastPositions[nodeId].y + deltaY;
-
+      // move nodes
       nodes[nodeId].pos_x = newX;
       nodes[nodeId].pos_y = newY;
-
       const nodeElement = document.getElementById(`node-${nodeId}`);
       if (nodeElement) {
         nodeElement.style.left = `${newX}px`;
         nodeElement.style.top = `${newY}px`;
       }
-
+      // move connections' reroute points
+      const currentNode = nodes[nodeId];
+      if (currentNode.outputs) {
+        Object.keys(currentNode.outputs).forEach((outputKey) => {
+          currentNode.outputs[outputKey].connections.forEach((connection) => {
+            if (movingNodeIds.includes(connection.node) && connection.points) {
+              const connectionElement = editor.container.querySelector(
+                `.connection.node_in_node-${connection.node}.node_out_node-${nodeId}.${outputKey}.${connection.output}`,
+              );
+              const pointCircles = connectionElement
+                ? connectionElement.querySelectorAll(".point")
+                : null;
+              connection.points.forEach((point, index) => {
+                const pointKey = `point-${nodeId}-${outputKey}-${index}`;
+                const lastPosition =
+                  g_appState.selection.lastPositions[pointKey];
+                if (
+                  lastPosition &&
+                  pointCircles &&
+                  pointCircles.length > index
+                ) {
+                  // move the svg circles so updateConnectionNodes updates
+                  // the lines correctly as they are what drives the redraw
+                  const finalX = lastPosition.x + deltaX;
+                  const finalY = lastPosition.y + deltaY;
+                  point.pos_x = finalX;
+                  point.pos_y = finalY;
+                  const pointCircle = pointCircles[index];
+                  if (pointCircle) {
+                    pointCircle.setAttribute("cx", finalX);
+                    pointCircle.setAttribute("cy", finalY);
+                  }
+                }
+              });
+            }
+          });
+        });
+      }
+      ///
       editor.updateConnectionNodes(`node-${nodeId}`);
       g_appState.setDialogueState(DialogueState.UNSAVED);
     });
