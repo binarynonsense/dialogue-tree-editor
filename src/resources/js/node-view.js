@@ -419,8 +419,18 @@ function initEvents() {
         // the default handler from drawflow
         document.body.setAttribute("data-panning", "true");
       } else {
-        event.stopImmediatePropagation();
-        event.preventDefault();
+        if (isMiddleClick) {
+          // don't let it pass to drawflow's handler
+          event.stopImmediatePropagation();
+          event.preventDefault();
+          return;
+        }
+        const node = event.target.closest(".drawflow-node");
+        if (node && !event.target.closest(".inputs, .outputs")) {
+          // only let through left click in nodes if on sockets
+          event.stopImmediatePropagation();
+          event.preventDefault();
+        }
       }
     },
     { capture: true },
@@ -554,97 +564,99 @@ export function onMouseDown(event) {
     }
   }
   /////////////////////////////////////////////////////////////////
-  const editor = g_appState.editor;
-  if (
-    event.target.closest(".connection") ||
-    event.target.tagName === "path" ||
-    event.target.tagName === "svg"
-  ) {
-    if (editor && editor.drawflow) {
-      const nodes = editor.drawflow.drawflow[editor.module].data;
-      Object.keys(nodes).forEach((nodeId) => {
-        const el = document.getElementById(`node-${nodeId}`);
-        if (el) unselectNodeElement(el);
-      });
+  if (isLeftClick && !Input.isSpacebarDown()) {
+    const editor = g_appState.editor;
+    if (
+      event.target.closest(".connection") ||
+      event.target.tagName === "path" ||
+      event.target.tagName === "svg"
+    ) {
+      if (editor && editor.drawflow) {
+        const nodes = editor.drawflow.drawflow[editor.module].data;
+        Object.keys(nodes).forEach((nodeId) => {
+          const el = document.getElementById(`node-${nodeId}`);
+          if (el) unselectNodeElement(el);
+        });
+      }
+      g_appState.selection.lastPositions = {};
+      return;
     }
-    g_appState.selection.lastPositions = {};
-    return;
-  }
 
-  if (
-    event.target.closest(".input") ||
-    event.target.closest(".output") ||
-    event.target.closest(".connection") ||
-    event.target.tagName === "INPUT" ||
-    event.target.tagName === "TEXTAREA" ||
-    event.target.tagName === "SELECT"
-  ) {
-    return;
-  }
+    if (
+      event.target.closest(".input") ||
+      event.target.closest(".output") ||
+      event.target.closest(".connection") ||
+      event.target.tagName === "INPUT" ||
+      event.target.tagName === "TEXTAREA" ||
+      event.target.tagName === "SELECT"
+    ) {
+      return;
+    }
 
-  const nodeElement = event.target.closest(".drawflow-node");
-  if (!nodeElement) return;
+    const nodeElement = event.target.closest(".drawflow-node");
+    if (!nodeElement) return;
 
-  event.stopImmediatePropagation();
-  event.preventDefault();
+    event.stopImmediatePropagation();
+    event.preventDefault();
 
-  const activeId = nodeElement.id.replace("node-", "");
-  const nodes = editor.drawflow.drawflow[editor.module].data;
+    const activeId = nodeElement.id.replace("node-", "");
+    const nodes = editor.drawflow.drawflow[editor.module].data;
 
-  if (event.shiftKey) {
-    if (isNodeElementSelected(nodeElement)) {
-      unselectNodeElement(nodeElement);
-      g_appState.selection.isDraggingNodes = false;
-      g_appState.selection.draggedNodeId = null;
+    if (event.shiftKey) {
+      if (isNodeElementSelected(nodeElement)) {
+        unselectNodeElement(nodeElement);
+        g_appState.selection.isDraggingNodes = false;
+        g_appState.selection.draggedNodeId = null;
+      } else {
+        selectNodeElement(nodeElement);
+        g_appState.selection.isDraggingNodes = true;
+        g_appState.selection.draggedNodeId = activeId;
+      }
     } else {
+      if (!isNodeElementSelected(nodeElement)) {
+        Object.keys(nodes).forEach((nodeId) => {
+          const el = document.getElementById(`node-${nodeId}`);
+          if (el) unselectNodeElement(el);
+        });
+      }
       selectNodeElement(nodeElement);
       g_appState.selection.isDraggingNodes = true;
       g_appState.selection.draggedNodeId = activeId;
     }
-  } else {
-    if (!isNodeElementSelected(nodeElement)) {
-      Object.keys(nodes).forEach((nodeId) => {
-        const el = document.getElementById(`node-${nodeId}`);
-        if (el) unselectNodeElement(el);
-      });
-    }
-    selectNodeElement(nodeElement);
-    g_appState.selection.isDraggingNodes = true;
-    g_appState.selection.draggedNodeId = activeId;
-  }
 
-  g_appState.selection.dragStartX = event.clientX;
-  g_appState.selection.dragStartY = event.clientY;
+    g_appState.selection.dragStartX = event.clientX;
+    g_appState.selection.dragStartY = event.clientY;
 
-  g_appState.selection.lastPositions = {};
-  Object.keys(nodes).forEach((nodeId) => {
-    const el = document.getElementById(`node-${nodeId}`);
-    if (el && isNodeElementSelected(el)) {
-      g_appState.selection.lastPositions[nodeId] = {
-        x: nodes[nodeId].pos_x,
-        y: nodes[nodeId].pos_y,
-      };
+    g_appState.selection.lastPositions = {};
+    Object.keys(nodes).forEach((nodeId) => {
+      const el = document.getElementById(`node-${nodeId}`);
+      if (el && isNodeElementSelected(el)) {
+        g_appState.selection.lastPositions[nodeId] = {
+          x: nodes[nodeId].pos_x,
+          y: nodes[nodeId].pos_y,
+        };
 
-      const currentNode = nodes[nodeId];
+        const currentNode = nodes[nodeId];
 
-      if (currentNode.outputs) {
-        Object.keys(currentNode.outputs).forEach((outputKey) => {
-          currentNode.outputs[outputKey].connections.forEach((conn) => {
-            const targetEl = document.getElementById(`node-${conn.node}`);
-            if (targetEl && isNodeElementSelected(targetEl) && conn.points) {
-              conn.points.forEach((p, idx) => {
-                const pointKey = `point-${nodeId}-${outputKey}-${idx}`;
-                g_appState.selection.lastPositions[pointKey] = {
-                  x: Number(p.pos_x),
-                  y: Number(p.pos_y),
-                };
-              });
-            }
+        if (currentNode.outputs) {
+          Object.keys(currentNode.outputs).forEach((outputKey) => {
+            currentNode.outputs[outputKey].connections.forEach((conn) => {
+              const targetEl = document.getElementById(`node-${conn.node}`);
+              if (targetEl && isNodeElementSelected(targetEl) && conn.points) {
+                conn.points.forEach((p, idx) => {
+                  const pointKey = `point-${nodeId}-${outputKey}-${idx}`;
+                  g_appState.selection.lastPositions[pointKey] = {
+                    x: Number(p.pos_x),
+                    y: Number(p.pos_y),
+                  };
+                });
+              }
+            });
           });
-        });
+        }
       }
-    }
-  });
+    });
+  }
 }
 
 export function onMouseMove(event) {
