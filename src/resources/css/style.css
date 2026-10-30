@@ -95,6 +95,19 @@ input[type="checkbox"] {
   justify-content: space-between;
   overflow: hidden;
   font-size: 13px;
+  /*  */
+  container-type: inline-size;
+  container-name: bottombar-container;
+}
+
+#bottombar .extra-section {
+  display: none;
+}
+
+@container bottombar-container (min-width: 1000px) {
+  #bottombar .extra-section {
+    display: block;
+  }
 }
 
 #bottombar input {
