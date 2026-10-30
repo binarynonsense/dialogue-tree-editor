@@ -164,7 +164,6 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
       
       <div class="bb-toolbar">
         <div class="bb-actions">
-          <button class="bb-btn bb-btn-create" id="bb-btn-create-var">Create Variable</button>
           <button class="bb-btn bb-btn-apply" id="bb-btn-apply-changes" disabled>Apply Changes</button>
         </div>
         
@@ -196,9 +195,6 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   document
     .getElementById("bb-btn-close-panel")
     .addEventListener("click", () => requestClose());
-  document
-    .getElementById("bb-btn-create-var")
-    .addEventListener("click", createNew);
   document
     .getElementById("bb-btn-apply-changes")
     .addEventListener("click", () => askIfSaveChanges());
@@ -293,8 +289,6 @@ function switchTab(tabName) {
   const dialogueVarsTab = document.getElementById("bb-tab-dialogue-vars");
   const dialogueAnchorsTab = document.getElementById("bb-tab-dialogue-anchors");
 
-  const createNewButton = document.getElementById("bb-btn-create-var");
-
   if (tabName === Tab.PROJECT_VARIABLES) {
     g_currentTab = Tab.PROJECT_VARIABLES;
     projectVarsTab.classList.add("active");
@@ -302,7 +296,6 @@ function switchTab(tabName) {
     projectActionsTab.classList.remove("active");
     dialogueActionsTab.classList.remove("active");
     dialogueAnchorsTab.classList.remove("active");
-    createNewButton.innerText = "Create Variable";
     renderCurrentTabContent();
   } else if (tabName === Tab.DIALOGUE_VARIABLES) {
     g_currentTab = Tab.DIALOGUE_VARIABLES;
@@ -311,7 +304,6 @@ function switchTab(tabName) {
     projectActionsTab.classList.remove("active");
     dialogueActionsTab.classList.remove("active");
     dialogueAnchorsTab.classList.remove("active");
-    createNewButton.innerText = "Create Variable";
     renderCurrentTabContent();
   } else if (tabName === Tab.PROJECT_ACTIONS) {
     g_currentTab = Tab.PROJECT_ACTIONS;
@@ -320,7 +312,6 @@ function switchTab(tabName) {
     projectActionsTab.classList.add("active");
     dialogueActionsTab.classList.remove("active");
     dialogueAnchorsTab.classList.remove("active");
-    createNewButton.innerText = "Create Action";
     renderCurrentTabContent();
   } else if (tabName === Tab.DIALOGUE_ACTIONS) {
     g_currentTab = Tab.DIALOGUE_ACTIONS;
@@ -329,7 +320,6 @@ function switchTab(tabName) {
     projectActionsTab.classList.remove("active");
     dialogueActionsTab.classList.add("active");
     dialogueAnchorsTab.classList.remove("active");
-    createNewButton.innerText = "Create Action";
     renderCurrentTabContent();
   } else if (tabName === Tab.DIALOGUE_ANCHORS) {
     g_currentTab = Tab.DIALOGUE_ANCHORS;
@@ -338,7 +328,6 @@ function switchTab(tabName) {
     projectActionsTab.classList.remove("active");
     dialogueActionsTab.classList.remove("active");
     dialogueAnchorsTab.classList.add("active");
-    createNewButton.innerText = "Create Anchor";
     renderCurrentTabContent();
   }
 }
@@ -356,6 +345,10 @@ function renderCurrentTabContent() {
     renderActionsTabContent();
   } else if (g_currentTab === Tab.DIALOGUE_ANCHORS) {
     renderAnchorsTabContent();
+  }
+  const createNewButton = document.querySelector(".bb-btn-create");
+  if (createNewButton) {
+    createNewButton.addEventListener("click", createNew);
   }
 }
 
@@ -375,7 +368,7 @@ function renderVariablesTabContent() {
   const prefix = isDialogue ? "dv_" : "pv_";
 
   tableHeader.innerHTML = `
-    <th>Variable ID</th>
+    <th><div class="bb-table-id">Variable ID <i class="fa-solid fa-circle-plus bb-btn-create" title="Create New"></i></div></th>
     <th>Type</th>
     ${isDialogue ? `<th>Default Value</th>` : ""}
     <th>Read</th>
@@ -719,7 +712,7 @@ function renderActionsTabContent() {
   const prefix = isDialogue ? "da_" : "pa_";
 
   tableHeader.innerHTML = `
-    <th>Action ID</th>
+    <th><div class="bb-table-id">Action ID <i class="fa-solid fa-circle-plus bb-btn-create" title="Create New"></i></div></th>
     <th>Actions</th>
   `;
 
@@ -958,7 +951,7 @@ function renderAnchorsTabContent() {
   const prefix = "an_";
 
   tableHeader.innerHTML = `
-    <th>Anchor ID</th>
+    <th><div class="bb-table-id">Anchor ID <i class="fa-solid fa-circle-plus bb-btn-create" title="Create New"></i></div></th>
     <th>Actions</th>
   `;
 

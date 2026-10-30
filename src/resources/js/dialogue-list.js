@@ -47,11 +47,7 @@ export function open(
         <button class="bb-close-btn" id="dl-btn-close-panel">&times;</button>
       </div>
       
-      <div class="bb-toolbar">
-        <div class="bb-actions">
-          <button class="bb-btn bb-btn-create" id="dl-btn-create-dialogue">+ Create New</button>
-        </div>
-        
+      <div class="bb-toolbar">        
         <div class="bb-filter-container">
           <span class="bb-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
           <input type="text" class="bb-filter-input" id="dl-filter-input" placeholder="Filter by file name...">
@@ -62,7 +58,7 @@ export function open(
         <table class="bb-table">
           <thead>
             <tr>
-              <th>File Name</th>
+              <th><div class="bb-table-id">File Name <i class="fa-solid fa-circle-plus bb-btn-create" title="Create New"></i></div></th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -75,12 +71,10 @@ export function open(
   document
     .getElementById("dl-btn-close-panel")
     .addEventListener("click", () => close());
-  document
-    .getElementById("dl-btn-create-dialogue")
-    .addEventListener("click", () => {
-      g_onCreateDialogue();
-      close();
-    });
+  document.querySelector(".bb-btn-create").addEventListener("click", () => {
+    g_onCreateDialogue();
+    close();
+  });
 
   const filterInput = document.getElementById("dl-filter-input");
   filterInput.addEventListener("input", (e) => {

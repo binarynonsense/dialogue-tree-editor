@@ -35,9 +35,11 @@
 
 .bb-toolbar {
   display: flex;
-  justify-content: space-between;
+  /* justify-content: space-between; */
   align-items: center;
   margin: 20px 25px;
+  justify-content: end;
+  gap: 20px;
 }
 
 .bb-toolbar .bb-actions {
@@ -95,23 +97,25 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid #444;
-  /* margin-bottom: -2px; */
   margin-right: 5px;
+  border: 1px solid transparent;
 }
 
 .bb-tab-btn:hover {
   color: #fff;
+  border: 1px solid #444;
 }
 
 .bb-tab-btn.active {
-  color: #fff;
+  color: #aaa;
   /* border-bottom-color: #fff; */
   pointer-events: none;
+  background-color: #252526;
+  border: 1px solid #444;
 }
 
 .bb-tab-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.3;
   /* cursor: not-allowed; */
   pointer-events: none;
 }
@@ -138,14 +142,16 @@
   background-color: #555;
 }
 
-/* .bb-btn-create {
-  background-color: #238636;
-  color: white;
+.bb-table-id {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
 }
 
 .bb-btn-create:hover {
-  background-color: #2ea043;
-} */
+  transform: scale(1.1);
+  cursor: pointer;
+}
 
 /* .bb-btn-apply {
   background-color: #fff;
@@ -158,7 +164,7 @@
 } */
 
 .bb-btn-apply:disabled {
-  opacity: 0.4;
+  opacity: 0.2;
   /* cursor: not-allowed; */
   pointer-events: none;
 }
