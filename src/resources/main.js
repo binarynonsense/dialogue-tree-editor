@@ -363,6 +363,7 @@ async function init() {
 
   document.documentElement.style.setProperty("--sidebar-left-width", "220px");
   document.documentElement.style.setProperty("--sidebar-right-width", "300px");
+  document.documentElement.style.setProperty("--bottombar-height", "35px");
 
   const exportButton = document.querySelector("#btn-export-project");
   exportButton.addEventListener("click", () => {
@@ -378,6 +379,11 @@ async function init() {
   selectDialogueButton.addEventListener("click", () => {
     selectDialogue();
   });
+
+  const versionSpan = document.querySelector("#bottombar-version");
+  versionSpan.textContent = `v${NL_APPVERSION}`;
+
+  document.documentElement.style.setProperty("--bottombar-height", "35px");
 
   // block the default context menu
   window.addEventListener(
@@ -438,18 +444,21 @@ function updateUI() {
   ////
   const sidebarLeft = document.querySelector("#sidebar-left");
   const sidebarRight = document.querySelector("#sidebar-right");
+  const bottomBar = document.querySelector("#bottombar");
   if (g_appState.project.folderPath) {
     sidebarLeft.classList.remove("display-none");
     sidebarRight.classList.remove("display-none");
+    bottomBar.classList.remove("display-none");
   } else {
     sidebarLeft.classList.add("display-none");
     sidebarRight.classList.add("display-none");
+    bottomBar.classList.add("display-none");
   }
   const saveDialogueButton = document.querySelector("#btn-save-dialogue");
   if (g_appState.dialogue.state === DialogueState.UNSAVED) {
-    saveDialogueButton.disabled = false;
+    saveDialogueButton.classList.remove("disabled");
   } else {
-    saveDialogueButton.disabled = true;
+    saveDialogueButton.classList.add("disabled");
   }
 }
 
@@ -1031,7 +1040,7 @@ async function rebuildDialoguesList() {
   );
   const activeDialogueId = g_appState.dialogue.id;
 
-  const input = document.querySelector("#sidebar-dialogue-input");
+  const input = document.querySelector("#bottombar-dialogue-input");
   if (activeDialogueId) {
     input.value = `${activeDialogueId}.dia`;
     input.title = `${activeDialogueId}.dia`;
@@ -1084,6 +1093,9 @@ Neutralino:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
+- bottom bar / side bars
+  - view: toggle
+  - sidebars, notch/button to hide show?
 
 ----- BUGS ------
 
@@ -1094,7 +1106,6 @@ Neutralino:
 - character ids in blackboard and add them to show text? 
   - maybe useful for games with conversations where multiple chars speak to you?
   - should be project wide? probably
-- top bar / bottom bar?
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
 - dialogue list:

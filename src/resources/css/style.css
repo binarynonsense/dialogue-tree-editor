@@ -3,6 +3,7 @@
   --sidebar-color: #202020;
   --sidebar-left-width: 0px;
   --sidebar-right-width: 0px;
+  --bottombar-height: 0px;
   --accent-color: #444;
   --accent-hover: #555;
   --text-color: #ffffff;
@@ -77,6 +78,68 @@ input[type="checkbox"] {
 
 /* ************************************************************************* */
 
+#bottombar {
+  position: fixed;
+  bottom: 0;
+  left: var(--sidebar-left-width);
+  background-color: var(--sidebar-color);
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  box-sizing: border-box;
+  z-index: 10;
+  height: var(--bottombar-height);
+  padding: 5px 10px 5px 5px;
+  width: calc(100% - var(--sidebar-left-width) - var(--sidebar-right-width));
+  border-top: 1px solid #3f3f3f;
+  justify-content: space-between;
+}
+
+#bottombar input {
+  max-height: 15px;
+}
+
+#bottombar-left,
+#bottombar-right {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.9);
+  transform-origin: left;
+}
+#bottombar-right {
+  transform-origin: right;
+}
+
+#bottombar-left i {
+  color: #aaa;
+}
+#bottombar-left i:hover {
+  color: #ccc;
+  transform: scale(1.1);
+  cursor: pointer;
+}
+#bottombar-left i.disabled {
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.bottombar-separator {
+  background-color: #ccc;
+  width: 1px;
+  height: 100%;
+  opacity: 0.2;
+}
+
+.bottombar-right-text {
+  opacity: 0.4;
+  font-size: 12px;
+}
+
+/* ************************************************************************* */
+
 .sidebar {
   position: fixed;
   top: 0;
@@ -87,8 +150,8 @@ input[type="checkbox"] {
   gap: 15px;
   box-sizing: border-box;
   z-index: 10;
+  /* height: calc(100vh - var(--bottombar-height)); */
   height: 100vh;
-
   padding: 20px 0;
 }
 
@@ -109,12 +172,6 @@ input[type="checkbox"] {
   gap: 15px;
   max-width: 100%;
   padding: 0 20px;
-}
-
-#sidebar-dialogue-buttons {
-  display: flex;
-  flex-direction: row;
-  gap: 5px;
 }
 
 #sidebar-node-buttons {
@@ -163,6 +220,7 @@ input[type="checkbox"] {
   outline: none;
 }
 
+#bottombar input,
 .sidebar input,
 .sidebar select {
   /* width: 100%; */
@@ -177,13 +235,14 @@ input[type="checkbox"] {
   color: #dfdfdf;
 }
 
+#bottombar input:read-only,
 .sidebar input:read-only {
   border-left-width: 5px;
 }
 
 #sidebar-node-buttons {
-  border-top: 1px solid #3f3f3f;
-  padding-top: 20px;
+  /* border-top: 1px solid #3f3f3f; */
+  /* padding-top: 20px; */
 }
 
 #sidebar-node-buttons button {

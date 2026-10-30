@@ -16,30 +16,9 @@
   </head>
 
   <body>
-    <!-- <div id="topbar"></div> -->
     <!-- ------------------------------------------------------------------- -->
     <div id="sidebar-left" class="sidebar display-none">
-      <!-- <button id="btn-create-dialogue" data-action="createDialogue">
-        Create Dialogue
-      </button> -->
-      <div id="sidebar-left-header" class="sidebar-section">
-        <h3 class="">Dialogue File</h3>
-        <input disabled id="sidebar-dialogue-input" />
-        <!-- <select id="sidebar-dialogue-select"></select> -->
-        <!-- <button id="btn-save-dialogue" disabled>Save Dialogue</button> -->
-        <div id="sidebar-dialogue-buttons">
-          <button id="btn-load-dialogue" title="open/create a dialogue file">
-            <i class="fa-solid fa-folder-open"></i>
-          </button>
-          <button id="btn-save-dialogue" title="save current dialogue" disabled>
-            <i class="fa-solid fa-floppy-disk"></i>
-          </button>
-        </div>
-      </div>
       <div id="sidebar-node-buttons" class="sidebar-section display-none"></div>
-      <div id="sidebar-bottom-buttons" class="sidebar-section">
-        <button id="btn-export-project">Export Project</button>
-      </div>
     </div>
     <!-- ------------------------------------------------------------------- -->
     <div id="sidebar-right" class="sidebar display-none">
@@ -49,6 +28,32 @@
       </div>
 
       <div id="inspector-body" class="sidebar-section"></div>
+    </div>
+    <!-- ------------------------------------------------------------------- -->
+    <div id="bottombar" class="display-none">
+      <div id="bottombar-left">
+        <input disabled id="bottombar-dialogue-input" />
+        <i
+          id="btn-load-dialogue"
+          class="fa-solid fa-folder-open"
+          title="Open/Create Dialogue File"
+        ></i>
+        <i
+          id="btn-save-dialogue"
+          title="Save Current Dialogue"
+          class="fa-solid fa-floppy-disk"
+          disabled
+        ></i>
+        <div class="bottombar-separator"></div>
+        <i
+          id="btn-export-project"
+          title="Export Porject"
+          class="fa-solid fa-file-export"
+        ></i>
+      </div>
+      <div id="bottombar-right">
+        <span class="bottombar-right-text" id="bottombar-version"></span>
+      </div>
     </div>
     <!-- --------------------------------------------------------------------- -->
     <div id="dialogue-name"></div>
