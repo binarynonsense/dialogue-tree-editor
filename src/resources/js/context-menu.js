@@ -279,7 +279,7 @@ const g_basicMenu = [
     customData: "needsProject",
   },
   { type: "separator" },
-  { id: "openBlackboard", label: "Blackboard", customData: "noBlackboard" },
+  { id: "openBlackboard", label: "Blackboard...", customData: "noBlackboard" },
   { type: "separator" },
   { id: "quitApp", label: "Quit" },
 ];
