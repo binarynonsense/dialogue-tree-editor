@@ -106,7 +106,8 @@
 
 .bb-tab-btn.active {
   color: #fff;
-  border-bottom-color: #fff;
+  /* border-bottom-color: #fff; */
+  pointer-events: none;
 }
 
 .bb-tab-btn:disabled {
