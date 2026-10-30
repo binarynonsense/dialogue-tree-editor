@@ -17,6 +17,13 @@
 
   <body>
     <!-- ------------------------------------------------------------------- -->
+    <div
+      id="sidebar-left-toggle"
+      title="Toggle Panel"
+      class="panel-toggle display-none"
+    >
+      <i class="fa-solid fa-angle-left"></i>
+    </div>
     <div id="sidebar-left" class="sidebar display-none">
       <div id="sidebar-node-buttons" class="sidebar-section display-none"></div>
     </div>
@@ -26,10 +33,16 @@
         <label class="inspector-label">SELECTED NODE TYPE</label>
         <span id="ins-node-badge" class="inspector-node-badge"></span>
       </div>
-
       <div id="inspector-body" class="sidebar-section"></div>
     </div>
     <!-- ------------------------------------------------------------------- -->
+    <div
+      id="bottombar-toggle"
+      title="Toggle Bar"
+      class="panel-toggle display-none"
+    >
+      <i class="fa-solid fa-angle-down"></i>
+    </div>
     <div id="bottombar" class="display-none">
       <div id="bottombar-left">
         <input disabled id="bottombar-dialogue-input" />

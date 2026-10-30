@@ -286,6 +286,17 @@ const g_baseMenu = [
         text: "Reset Zoom",
         customData: "needsDialogue",
       },
+      { text: "-" }, // separator line
+      {
+        id: "toggleLeftPanel",
+        text: "Toggle Left Panel",
+        customData: "needsDialogue",
+      },
+      {
+        id: "toggleBottomBar",
+        text: "Toggle Bottom Bar",
+        customData: "needsDialogue",
+      },
     ],
     customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
   },

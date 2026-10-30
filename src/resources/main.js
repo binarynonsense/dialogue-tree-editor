@@ -365,6 +365,15 @@ async function init() {
   document.documentElement.style.setProperty("--sidebar-right-width", "300px");
   document.documentElement.style.setProperty("--bottombar-height", "35px");
 
+  const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
+  sidebarLeftToggle.addEventListener("click", () => {
+    toggleLeftPanel();
+  });
+  const bottombarToggle = document.querySelector("#bottombar-toggle");
+  bottombarToggle.addEventListener("click", () => {
+    toggleBottombar();
+  });
+
   const exportButton = document.querySelector("#btn-export-project");
   exportButton.addEventListener("click", () => {
     exportProject();
@@ -443,16 +452,22 @@ function updateUI() {
     g_appState.dialogue?.data?.name ?? "";
   ////
   const sidebarLeft = document.querySelector("#sidebar-left");
+  const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
   const sidebarRight = document.querySelector("#sidebar-right");
   const bottomBar = document.querySelector("#bottombar");
+  const bottombarToggle = document.querySelector("#bottombar-toggle");
   if (g_appState.project.folderPath) {
     sidebarLeft.classList.remove("display-none");
+    sidebarLeftToggle.classList.remove("display-none");
     sidebarRight.classList.remove("display-none");
     bottomBar.classList.remove("display-none");
+    bottombarToggle.classList.remove("display-none");
   } else {
     sidebarLeft.classList.add("display-none");
+    sidebarLeftToggle.classList.add("display-none");
     sidebarRight.classList.add("display-none");
     bottomBar.classList.add("display-none");
+    bottombarToggle.classList.add("display-none");
   }
   const saveDialogueButton = document.querySelector("#btn-save-dialogue");
   if (g_appState.dialogue.state === DialogueState.UNSAVED) {
@@ -501,6 +516,10 @@ async function onMenuEntryClicked(id) {
   } else if (id === "viewZoomReset") {
     g_appState.editor.zoom = 0.7;
     g_appState.editor.zoom_refresh();
+  } else if (id === "toggleLeftPanel") {
+    toggleLeftPanel();
+  } else if (id === "toggleBottomBar") {
+    toggleBottombar();
   }
   ///////////////////
   else if (id === "openBlackboard") {
@@ -578,6 +597,34 @@ async function requestClose() {
   await g_appState.saveGlobalConfig();
   // TODO: clean up more here if needed
   Neutralino.app.exit();
+}
+
+function toggleLeftPanel() {
+  const sidebarLeft = document.querySelector("#sidebar-left");
+  const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
+  if (!sidebarLeft.classList.contains("display-none")) {
+    sidebarLeft.classList.add("display-none");
+    document.documentElement.style.setProperty("--sidebar-left-width", "0px");
+    sidebarLeftToggle.classList.add("panel-toggle-rotate-180");
+  } else {
+    sidebarLeft.classList.remove("display-none");
+    document.documentElement.style.setProperty("--sidebar-left-width", "220px");
+    sidebarLeftToggle.classList.remove("panel-toggle-rotate-180");
+  }
+}
+
+function toggleBottombar() {
+  const bottombar = document.querySelector("#bottombar");
+  const bottombarToggle = document.querySelector("#bottombar-toggle");
+  if (!bottombar.classList.contains("display-none")) {
+    bottombar.classList.add("display-none");
+    document.documentElement.style.setProperty("--bottombar-height", "0px");
+    bottombarToggle.classList.add("panel-toggle-rotate-180");
+  } else {
+    bottombar.classList.remove("display-none");
+    document.documentElement.style.setProperty("--bottombar-height", "35px");
+    bottombarToggle.classList.remove("panel-toggle-rotate-180");
+  }
 }
 
 //////////////////////////////////////////////////////////////////////////////
