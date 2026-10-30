@@ -379,6 +379,11 @@ async function init() {
     exportProject();
   });
 
+  const balckboardButton = document.querySelector("#btn-blackboard");
+  balckboardButton.addEventListener("click", () => {
+    Blackboard.open();
+  });
+
   const saveDialogueButton = document.querySelector("#btn-save-dialogue");
   saveDialogueButton.addEventListener("click", () => {
     saveCurrentDialogue();
