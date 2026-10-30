@@ -22,6 +22,7 @@ import { DialogueState, Extension } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
 const g_appName = "ADTE - Dialogue Tree Editor";
+const g_bottomBarHeight = "30px";
 
 //////////////////////////////////////////////////////////////////////////////
 // STATE /////////////////////////////////////////////////////////////////////
@@ -363,7 +364,10 @@ async function init() {
 
   document.documentElement.style.setProperty("--sidebar-left-width", "220px");
   document.documentElement.style.setProperty("--sidebar-right-width", "300px");
-  document.documentElement.style.setProperty("--bottombar-height", "35px");
+  document.documentElement.style.setProperty(
+    "--bottombar-height",
+    g_bottomBarHeight,
+  );
 
   const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
   sidebarLeftToggle.addEventListener("click", () => {
@@ -397,7 +401,10 @@ async function init() {
   const versionSpan = document.querySelector("#bottombar-version");
   versionSpan.textContent = `v${NL_APPVERSION}`;
 
-  document.documentElement.style.setProperty("--bottombar-height", "35px");
+  document.documentElement.style.setProperty(
+    "--bottombar-height",
+    g_bottomBarHeight,
+  );
 
   // block the default context menu
   window.addEventListener(
@@ -627,7 +634,10 @@ function toggleBottombar() {
     bottombarToggle.classList.add("panel-toggle-rotate-180");
   } else {
     bottombar.classList.remove("display-none");
-    document.documentElement.style.setProperty("--bottombar-height", "35px");
+    document.documentElement.style.setProperty(
+      "--bottombar-height",
+      g_bottomBarHeight,
+    );
     bottombarToggle.classList.remove("panel-toggle-rotate-180");
   }
 }
