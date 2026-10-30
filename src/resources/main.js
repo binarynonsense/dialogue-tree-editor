@@ -1094,6 +1094,7 @@ Neutralino:
 - character ids in blackboard and add them to show text? 
   - maybe useful for games with conversations where multiple chars speak to you?
   - should be project wide? probably
+- custom colored checkboxes? to avoid the default blue
 - top bar?
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
