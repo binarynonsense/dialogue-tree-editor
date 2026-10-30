@@ -221,12 +221,13 @@
 } */
 
 .bb-btn-delete {
-  background-color: #da3637;
+  /* background-color: #da3637; */
   margin-left: 4px;
 }
 
 .bb-btn-delete:hover {
-  background-color: #f85149;
+  background-color: #da3637;
+  /* background-color: #f85149; */
 }
 
 .bb-btn-select-choice {
