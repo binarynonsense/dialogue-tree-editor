@@ -89,7 +89,7 @@ input[type="checkbox"] {
   box-sizing: border-box;
   z-index: 10;
   height: var(--bottombar-height);
-  padding: 5px 10px 5px 5px;
+  padding: 5px 10px 5px 10px;
   width: calc(100% - var(--sidebar-left-width) - var(--sidebar-right-width));
   border-top: 1px solid #3f3f3f;
   justify-content: space-between;
@@ -97,6 +97,7 @@ input[type="checkbox"] {
 
 #bottombar input {
   max-height: 15px;
+  color: #999 !important;
 }
 
 #bottombar-left,
@@ -131,6 +132,11 @@ input[type="checkbox"] {
   width: 1px;
   height: 100%;
   opacity: 0.2;
+}
+
+.bottombar-left-text {
+  opacity: 0.4;
+  font-size: 14px;
 }
 
 .bottombar-right-text {
@@ -312,7 +318,7 @@ input[type="checkbox"] {
 
 /* ************************************************************************* */
 
-#dialogue-name {
+/* #dialogue-name {
   position: absolute;
   right: var(--sidebar-right-width);
   top: 0px;
@@ -321,7 +327,7 @@ input[type="checkbox"] {
   margin: 20px;
   font-size: 18px;
   pointer-events: none;
-}
+} */
 
 /* ************************************************************************* */
 

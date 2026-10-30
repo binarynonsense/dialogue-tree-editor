@@ -45,7 +45,12 @@
     </div>
     <div id="bottombar" class="display-none">
       <div id="bottombar-left">
-        <input disabled id="bottombar-dialogue-input" />
+        <i
+          id="btn-export-project"
+          title="Export Project"
+          class="fa-solid fa-file-export"
+        ></i>
+        <div class="bottombar-separator"></div>
         <i
           id="btn-load-dialogue"
           class="fa-solid fa-folder-open"
@@ -57,19 +62,14 @@
           class="fa-solid fa-floppy-disk"
           disabled
         ></i>
-        <div class="bottombar-separator"></div>
-        <i
-          id="btn-export-project"
-          title="Export Project"
-          class="fa-solid fa-file-export"
-        ></i>
+        <input disabled id="bottombar-dialogue-input" />
+        <span class="bottombar-left-text" id="dialogue-name"></span>
       </div>
       <div id="bottombar-right">
         <span class="bottombar-right-text" id="bottombar-version"></span>
       </div>
     </div>
     <!-- --------------------------------------------------------------------- -->
-    <div id="dialogue-name"></div>
     <div id="drawflow-container"></div>
     <!-- --------------------------------------------------------------------- -->
     <div
