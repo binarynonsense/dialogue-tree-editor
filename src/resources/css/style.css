@@ -312,7 +312,7 @@ input[type="checkbox"] {
 
 #bottombar-toggle {
   bottom: var(--bottombar-height);
-  left: calc(10px + var(--sidebar-left-width));
+  right: calc(10px + var(--sidebar-right-width));
   border-bottom: 0px;
 }
 
