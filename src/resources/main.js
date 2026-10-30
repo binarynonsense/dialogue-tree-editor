@@ -1155,9 +1155,8 @@ Neutralino:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
-- bottom bar / side bars
-  - view: toggle
-  - sidebars, notch/button to hide show?
+- bottom bar
+  - use extra section?
 
 ----- BUGS ------
 
