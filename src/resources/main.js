@@ -10,6 +10,7 @@ import * as Workspace from "./js/workspace.js";
 import * as Modals from "./js/modals/modals.js";
 import * as Path from "./js/path-utils.js";
 import * as Menu from "./js/menu.js";
+import * as ContextMenu from "./js/context-menu.js";
 import * as Input from "./js/input.js";
 import * as NodeView from "./js/node-view.js";
 import * as Inspector from "./js/inspector.js";
@@ -340,6 +341,7 @@ async function init() {
   g_appState.globalConfig = await AppUtils.loadGlobalConfig();
   Blackboard.init(g_appState, updateUI);
   Menu.setMenu(Menu.Type.Base, g_appState);
+  ContextMenu.init(onMenuEntryClicked);
   NodeView.init(g_appState, g_appState.globalConfig.lastZoomValue);
   Nodes.init(g_appState);
   Input.init(g_appState);
@@ -377,8 +379,7 @@ async function init() {
     selectDialogue();
   });
 
-  // block the visual context menu, even for devtools actions, as it messes up
-  // the panning in the node view
+  // block the default context menu
   window.addEventListener(
     "contextmenu",
     (e) => {
@@ -450,6 +451,124 @@ function updateUI() {
   } else {
     saveDialogueButton.disabled = true;
   }
+}
+
+async function onMenuEntryClicked(id) {
+  if (id === "projectOpenSelectModal") {
+    // don't if already doing it?
+    if (document.querySelector("#select-project-modal")) {
+      Log.debug("[Main] Already showing the select modal");
+      return;
+    }
+    showSelectProjectModal(g_appState.project.folderPath, true);
+  } else if (id === "renameProject") {
+    await renameCurrentProject();
+  } else if (id === "deleteProject") {
+    await deleteCurrentProject();
+  } else if (id === "export") {
+    await exportProject();
+  }
+  ///////////////////
+  else if (id === "editUndo") {
+    g_appState.undo();
+  } else if (id === "editRedo") {
+    g_appState.redo();
+  } else if (id === "editDuplicate") {
+    NodeView.duplicateSelectedNodes();
+  } else if (id === "editDelete") {
+    NodeView.onDeleteKeyDown();
+  }
+  ///////////////////
+  else if (id === "viewCenter") {
+    NodeView.centerViewOnNodes(false);
+  } else if (id === "viewCenterMidpointNode") {
+    NodeView.centerViewOnNodes(true);
+  } else if (id === "viewCenterSelectedNode") {
+    NodeView.centerViewOnSelectedNode();
+  } else if (id === "viewZoomIn") {
+    g_appState.editor.zoom_in();
+  } else if (id === "viewZoomOut") {
+    g_appState.editor.zoom_out();
+  } else if (id === "viewZoomReset") {
+    g_appState.editor.zoom = 0.7;
+    g_appState.editor.zoom_refresh();
+  }
+  ///////////////////
+  else if (id === "openBlackboard") {
+    Blackboard.open();
+  } else if (id === "closeBlackboard") {
+    Blackboard.requestClose();
+  }
+  ///////////////////
+  else if (id === "createDialogue") {
+    await showCreateDialogueModal(true);
+  } else if (id === "selectDialogue") {
+    selectDialogue();
+  } else if (id === "saveDialogue") {
+    await saveCurrentDialogue();
+  } else if (id === "deleteDialogue") {
+    await deleteCurrentDialogue();
+  } else if (id === "renameDialogue") {
+    await renameCurrentDialogue();
+  }
+  ///////////////////
+  else if (id === "showAbout") {
+    Modals.showInfoModal(
+      Modals.Level.APP,
+      g_appName,
+      `
+Made by: Álvaro García
+www.binarynonsense.com
+
+Version: ${NL_APPVERSION}          
+        `,
+      "Licenses",
+      async () => {
+        Modals.showLicensesModal(await Workspace.getLicensesTexts());
+      },
+      "OK",
+    );
+  }
+  ///////////////////
+  else if (id === "quitApp") {
+    await requestClose();
+  }
+}
+
+async function requestClose() {
+  if (document.querySelector("#blackboard-panel")) {
+    // blackboard open, check if needs saving
+    await Blackboard.requestClose();
+  }
+  //
+  if (g_appState.dialogue.state === DialogueState.UNSAVED) {
+    const choice = await new Promise((resolve) => {
+      Modals.showInfoModal(
+        // TODO: is this the right level?
+        Modals.Level.APP,
+        "Unsaved Changes",
+        "You have unsaved changes. Do you want to save before exiting?",
+        "Yes",
+        () => resolve("Yes"),
+        "No",
+        () => resolve("No"),
+        "Cancel",
+        () => resolve("Cancel"),
+      );
+    });
+    if (choice === "Yes") {
+      await saveCurrentDialogue();
+    } else if (choice === "Cancel") {
+      return; //don't close
+    }
+  }
+  //////////
+  if (g_appState.project.folderPath && g_appState.project.data) {
+    await g_appState.saveProjectData();
+  }
+  await g_appState.saveGlobalConfig();
+  // TODO: clean up more here if needed
+  Neutralino.app.exit();
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -930,122 +1049,11 @@ function initNeutralino() {
   Neutralino.init();
 
   Neutralino.events.on("windowClose", async () => {
-    if (document.querySelector("#blackboard-panel")) {
-      // blackboard open, check if needs saving
-      await Blackboard.requestClose();
-    }
-    //
-    if (g_appState.dialogue.state === DialogueState.UNSAVED) {
-      const choice = await new Promise((resolve) => {
-        Modals.showInfoModal(
-          // TODO: is this the right level?
-          Modals.Level.APP,
-          "Unsaved Changes",
-          "You have unsaved changes. Do you want to save before exiting?",
-          "Yes",
-          () => resolve("Yes"),
-          "No",
-          () => resolve("No"),
-          "Cancel",
-          () => resolve("Cancel"),
-        );
-      });
-      if (choice === "Yes") {
-        await saveCurrentDialogue();
-      } else if (choice === "Cancel") {
-        return; //don't close
-      }
-    }
-    //////////
-    if (g_appState.project.folderPath && g_appState.project.data) {
-      await g_appState.saveProjectData();
-    }
-    await g_appState.saveGlobalConfig();
-    // TODO: clean up more here if needed
-    Neutralino.app.exit();
+    requestClose();
   });
 
   Neutralino.events.on("mainMenuItemClicked", async (event) => {
-    const clickedMenuId = event.detail.id;
-    if (clickedMenuId === "projectOpenSelectModal") {
-      // don't if already doing it?
-      if (document.querySelector("#select-project-modal")) {
-        Log.debug("[Main] Already showing the select modal");
-        return;
-      }
-      await showSelectProjectModal(g_appState.project.folderPath, true);
-    } else if (clickedMenuId === "renameProject") {
-      await renameCurrentProject();
-    } else if (clickedMenuId === "deleteProject") {
-      await deleteCurrentProject();
-    } else if (clickedMenuId === "export") {
-      await exportProject();
-    }
-    ///////////////////
-    else if (clickedMenuId === "editUndo") {
-      g_appState.undo();
-    } else if (clickedMenuId === "editRedo") {
-      g_appState.redo();
-    } else if (clickedMenuId === "editDuplicate") {
-      NodeView.duplicateSelectedNodes();
-    } else if (clickedMenuId === "editDelete") {
-      NodeView.onDeleteKeyDown();
-    }
-    ///////////////////
-    else if (clickedMenuId === "viewCenter") {
-      NodeView.centerViewOnNodes(false);
-    } else if (clickedMenuId === "viewCenterMidpointNode") {
-      NodeView.centerViewOnNodes(true);
-    } else if (clickedMenuId === "viewCenterSelectedNode") {
-      NodeView.centerViewOnSelectedNode();
-    } else if (clickedMenuId === "viewZoomIn") {
-      g_appState.editor.zoom_in();
-    } else if (clickedMenuId === "viewZoomOut") {
-      g_appState.editor.zoom_out();
-    } else if (clickedMenuId === "viewZoomReset") {
-      g_appState.editor.zoom = 0.7;
-      g_appState.editor.zoom_refresh();
-    }
-    ///////////////////
-    else if (clickedMenuId === "openBlackboard") {
-      Blackboard.open();
-    } else if (clickedMenuId === "closeBlackboard") {
-      Blackboard.requestClose();
-    }
-    ///////////////////
-    else if (clickedMenuId === "createDialogue") {
-      await showCreateDialogueModal(true);
-    } else if (clickedMenuId === "selectDialogue") {
-      selectDialogue();
-    } else if (clickedMenuId === "saveDialogue") {
-      await saveCurrentDialogue();
-    } else if (clickedMenuId === "deleteDialogue") {
-      await deleteCurrentDialogue();
-    } else if (clickedMenuId === "renameDialogue") {
-      await renameCurrentDialogue();
-    }
-    ///////////////////
-    else if (clickedMenuId === "showAbout") {
-      Modals.showInfoModal(
-        Modals.Level.APP,
-        g_appName,
-        `
-Made by: Álvaro García
-www.binarynonsense.com
-
-Version: ${NL_APPVERSION}          
-        `,
-        "Licenses",
-        async () => {
-          Modals.showLicensesModal(await Workspace.getLicensesTexts());
-        },
-        "OK",
-      );
-    }
-    ///////////////////
-    else if (clickedMenuId === "quitApp") {
-      Neutralino.app.exit();
-    }
+    onMenuEntryClicked(event.detail.id);
   });
 }
 
@@ -1086,7 +1094,6 @@ Neutralino:
 - character ids in blackboard and add them to show text? 
   - maybe useful for games with conversations where multiple chars speak to you?
   - should be project wide? probably
-- custom context menu?
 - top bar?
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?

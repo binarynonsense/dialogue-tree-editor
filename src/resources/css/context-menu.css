@@ -1,0 +1,80 @@
+:root {
+  --ctx-bg: #252525;
+  --ctx-border: #444;
+  --ctx-shadow: rgba(0, 0, 0, 0.15);
+  --ctx-item-color: #ddd;
+  --ctx-item-hover-bg: #666;
+  --ctx-separator-color: #444;
+  --ctx-disabled-color: #333;
+}
+
+.ctx-menu {
+  position: absolute;
+  background: var(--ctx-bg);
+  border: 1px solid var(--ctx-border);
+  box-shadow: 0px 4px 10px var(--ctx-shadow);
+  border-radius: 0px;
+  padding: 5px 0;
+  min-width: 160px;
+  width: max-content;
+  z-index: 10000;
+  font-family: sans-serif;
+  font-size: 14px;
+  user-select: none;
+}
+
+.ctx-menu-item {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  padding: 8px 30px 8px 14px;
+  cursor: pointer;
+  color: var(--ctx-item-color);
+  white-space: nowrap;
+}
+
+.ctx-menu-label {
+  flex-grow: 1;
+}
+
+.ctx-menu-shortcut {
+  color: var(--ctx-item-color);
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+.ctx-menu-item:not(.ctx-item-disabled):hover {
+  background-color: var(--ctx-item-hover-bg);
+}
+
+.ctx-has-submenu::after {
+  content: "\f054";
+  font: var(--fa-font-solid);
+  position: absolute;
+  right: 10px;
+  font-size: 10px;
+  color: inherit;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ctx-submenu {
+  position: absolute;
+}
+
+.ctx-item-disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.ctx-item-disabled .ctx-menu-shortcut {
+  opacity: 0.4;
+}
+
+.ctx-menu-separator {
+  border: 0;
+  border-top: 1px solid var(--ctx-separator-color);
+  margin: 4px 0;
+}

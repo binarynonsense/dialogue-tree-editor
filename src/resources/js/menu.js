@@ -15,7 +15,154 @@ export const Type = {
   Base: "base",
 };
 
-const baseMenu = [
+let g_currentMenu;
+
+export function setMenu(menuType, appState) {
+  g_appState = appState;
+  switch (menuType) {
+    default:
+    case Type.Base:
+      g_currentMenu = structuredClone(g_baseMenu);
+      break;
+  }
+  Neutralino.window.setMainMenu(g_currentMenu);
+  updateMenu();
+}
+
+export function updateMenu() {
+  searchAndModify(g_currentMenu);
+  Neutralino.window.setMainMenu(g_currentMenu);
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// HELPERS ///////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+export function searchAndModify(items) {
+  if (!items) return;
+  for (let item of items) {
+    if (item.customData) {
+      const disable = checkTags(item.customData);
+      item.isDisabled = disable;
+    }
+    if (item.menuItems) {
+      searchAndModify(item.menuItems);
+    }
+    if (item.submenu) {
+      searchAndModify(item.submenu);
+    }
+  }
+}
+
+function checkTags(tagsText) {
+  let disable = false;
+  if (!tagsText || !tagsText.trim()) return disable;
+  const tags = tagsText.trim().split(/\s+/);
+  for (const tag of tags) {
+    if (tag === "canUndo") {
+      if (!g_appState || !g_appState.canUndo()) {
+        disable = true;
+        continue;
+      }
+    } else if (tag === "canRedo") {
+      if (!g_appState || !g_appState.canRedo()) {
+        disable = true;
+        continue;
+      }
+    } else if (tag === "hasSelectedNodes") {
+      if (g_appState.selection.selectedNodes.size === 0) {
+        disable = true;
+        continue;
+      }
+    } else if (tag === "canDelete") {
+      if (!canDelete()) {
+        disable = true;
+        continue;
+      }
+    }
+    //
+    else if (tag === "needsProject") {
+      if (!g_appState.project.folderPath) {
+        disable = true;
+        break;
+      }
+    } else if (tag === "needsDialogue") {
+      if (
+        !g_appState.project.folderPath ||
+        g_appState.dialogue.state === DialogueState.INVALID
+      ) {
+        disable = true;
+        break;
+      }
+    } else if (tag === "needsBlackboard") {
+      if (!document.querySelector("#blackboard-panel")) {
+        disable = true;
+        break;
+      }
+    } else if (tag === "needsUnsaved") {
+      if (g_appState.dialogue.state !== DialogueState.UNSAVED) {
+        disable = true;
+        break;
+      }
+    } else if (tag === "noBlackboard") {
+      if (document.querySelector("#blackboard-panel")) {
+        disable = true;
+        break;
+      }
+    } else if (tag === "noTextEditor") {
+      if (document.querySelector(".te-panel")) {
+        disable = true;
+        break;
+      }
+    } else if (tag === "noDialogueList") {
+      if (document.querySelector("#dialogue-list-panel")) {
+        disable = true;
+        break;
+      }
+    } else if (tag === "noModal") {
+      if (document.querySelector(".modal-overlay")) {
+        disable = true;
+        break;
+      }
+    }
+  }
+  return disable;
+}
+
+///////////////////////////////
+
+function fillItemMenuItems(itemId, menuItems) {
+  const item = getItemWithId(itemId);
+  if (item) {
+    item.menuItems = menuItems;
+    Neutralino.window.setMainMenu(g_currentMenu);
+  } else {
+    Log.warning(`[Menu] Menu item with ID "${itemId}" not found.`);
+  }
+}
+
+function getItemWithId(itemId) {
+  function search(items) {
+    if (!items) return;
+    for (let item of items) {
+      if (item.id === itemId) {
+        return item;
+      }
+      if (item.menuItems) {
+        const returnedItem = search(item.menuItems);
+        if (returnedItem) return returnedItem;
+      }
+    }
+    return;
+  }
+  return search(g_currentMenu);
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// MENUS /////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+const g_baseMenu = [
   {
     id: "fileMenu",
     text: "File",
@@ -127,6 +274,7 @@ const baseMenu = [
         shortcut: "Ctrl+3",
         customData: "needsDialogue",
       },
+      { text: "-" }, // separator line
       { id: "viewZoomIn", text: "Zoom In", customData: "needsDialogue" },
       {
         id: "viewZoomOut",
@@ -160,206 +308,3 @@ const baseMenu = [
     menuItems: [{ id: "showAbout", text: "About" }],
   },
 ];
-
-let g_currentMenu;
-
-export function setMenu(menuType, appState) {
-  g_appState = appState;
-  switch (menuType) {
-    default:
-    case Type.Base:
-      g_currentMenu = structuredClone(baseMenu);
-      break;
-  }
-  Neutralino.window.setMainMenu(g_currentMenu);
-  updateMenu();
-}
-
-export function updateMenu() {
-  let itemFound = false;
-  function searchAndModify(items) {
-    if (!items || itemFound) return;
-    for (let item of items) {
-      if (item.menuItems) {
-        searchAndModify(item.menuItems);
-      }
-      if (item.customData) {
-        const disable = checkTags(item.customData);
-        item.isDisabled = disable;
-      }
-    }
-  }
-  function checkTags(tagsText) {
-    let disable = false;
-    if (!tagsText || !tagsText.trim()) return disable;
-    const tags = tagsText.trim().split(/\s+/);
-    for (const tag of tags) {
-      if (tag === "canUndo") {
-        if (!g_appState || !g_appState.canUndo()) {
-          disable = true;
-          continue;
-        }
-      } else if (tag === "canRedo") {
-        if (!g_appState || !g_appState.canRedo()) {
-          disable = true;
-          continue;
-        }
-      } else if (tag === "hasSelectedNodes") {
-        if (g_appState.selection.selectedNodes.size === 0) {
-          disable = true;
-          continue;
-        }
-      } else if (tag === "canDelete") {
-        if (!canDelete()) {
-          disable = true;
-          continue;
-        }
-      }
-      //
-      else if (tag === "needsProject") {
-        if (!g_appState.project.folderPath) {
-          disable = true;
-          break;
-        }
-      } else if (tag === "needsDialogue") {
-        if (
-          !g_appState.project.folderPath ||
-          g_appState.dialogue.state === DialogueState.INVALID
-        ) {
-          disable = true;
-          break;
-        }
-      } else if (tag === "needsBlackboard") {
-        if (!document.querySelector("#blackboard-panel")) {
-          disable = true;
-          break;
-        }
-      } else if (tag === "needsUnsaved") {
-        if (g_appState.dialogue.state !== DialogueState.UNSAVED) {
-          disable = true;
-          break;
-        }
-      } else if (tag === "noBlackboard") {
-        if (document.querySelector("#blackboard-panel")) {
-          disable = true;
-          break;
-        }
-      } else if (tag === "noTextEditor") {
-        if (document.querySelector(".te-panel")) {
-          disable = true;
-          break;
-        }
-      } else if (tag === "noDialogueList") {
-        if (document.querySelector("#dialogue-list-panel")) {
-          disable = true;
-          break;
-        }
-      } else if (tag === "noModal") {
-        if (document.querySelector(".modal-overlay")) {
-          disable = true;
-          break;
-        }
-      }
-    }
-    return disable;
-  }
-
-  searchAndModify(g_currentMenu);
-  Neutralino.window.setMainMenu(g_currentMenu);
-}
-
-// export function updateDialoguesList(dialogues) {
-//   let menuItems = [];
-//   dialogues.forEach((dialogueId) => {
-//     menuItems.push({ id: `open-dia-${dialogueId}`, text: `${dialogueId}.dia` });
-//   });
-//   fillItemMenuItems("openDialogue", menuItems);
-//   Neutralino.window.setMainMenu(g_currentMenu);
-//   updateMenu();
-// }
-
-//////////////////////////////////////////////////////////////////////////////
-// HELPERS ///////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////
-
-function fillItemMenuItems(itemId, menuItems) {
-  const item = getItemWithId(itemId);
-  if (item) {
-    item.menuItems = menuItems;
-    Neutralino.window.setMainMenu(g_currentMenu);
-  } else {
-    Log.warning(`[Menu] Menu item with ID "${itemId}" not found.`);
-  }
-}
-
-function getItemWithId(itemId) {
-  function search(items) {
-    if (!items) return;
-    for (let item of items) {
-      if (item.id === itemId) {
-        return item;
-      }
-      if (item.menuItems) {
-        const returnedItem = search(item.menuItems);
-        if (returnedItem) return returnedItem;
-      }
-    }
-    return;
-  }
-  return search(g_currentMenu);
-}
-
-// function disableMenuItem(itemId, shouldDisable) {
-//   let itemFound = false;
-//   function searchAndModify(items) {
-//     if (!items || itemFound) return;
-//     for (let item of items) {
-//       if (item.id === itemId) {
-//         item.isDisabled = shouldDisable;
-//         itemFound = true;
-//         return;
-//       }
-//       if (item.menuItems) {
-//         searchAndModify(item.menuItems);
-//       }
-//       if (item.submenu) {
-//         searchAndModify(item.submenu);
-//       }
-//       if (itemFound) return;
-//     }
-//   }
-//   searchAndModify(g_currentMenu);
-//   if (itemFound) {
-//     Neutralino.window.setMainMenu(g_currentMenu);
-//   } else {
-//     Log.warning(`[Menu] Menu item with ID "${itemId}" not found.`);
-//   }
-// }
-
-// function disableMenuItemsWithTag(targetTag, shouldDisable) {
-//   let matchCount = 0;
-//   function searchAndModifyByTag(items) {
-//     if (!items) return;
-//     for (let item of items) {
-//       if (item.customData && typeof item.customData === "string") {
-//         const tags = item.customData.split(/\s+/);
-//         if (tags.includes(targetTag)) {
-//           item.isDisabled = shouldDisable;
-//           matchCount++;
-//         }
-//       }
-//       if (item.menuItems) {
-//         searchAndModifyByTag(item.menuItems);
-//       }
-//       if (item.submenu) {
-//         searchAndModifyByTag(item.submenu);
-//       }
-//     }
-//   }
-//   searchAndModifyByTag(g_currentMenu);
-//   if (matchCount > 0) {
-//     Neutralino.window.setMainMenu(g_currentMenu);
-//   } else {
-//     Log.warning(`[Menu] No menu items found containing tag "${targetTag}".`);
-//   }
-// }
