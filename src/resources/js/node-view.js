@@ -256,7 +256,7 @@ function initEvents() {
   });
 
   // fix drawflow adding points, rerouting, to connections adding them always at
-  //  the end of the points list (in the last segment) so instead, hopefully, they
+  // the end of the points list (in the last segment) so instead, hopefully, they
   // are rearranged so the new one is in the position in the list corresponding to
   // the segment in the mouse's position
   g_appState.editor.on("addReroute", function (nodeId) {
