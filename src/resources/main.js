@@ -1075,22 +1075,31 @@ Neutralino:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- cli args like --dev?
-
 ----- BUGS ------
 
 - 
 
 ----------------
 
+- custom context menu?
+- top bar?
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
 - dialogue list:
   - rename button
   - duplicate button
+- robustness / error protection and recovery:
+  - load dialogue:
+    - if no nodes, add start
+    - if no start node, add it
   
------
+----- MAYBE -----
 
+- create dialogue:
+  - add select "Starting Content"
+    - Start node only
+    - Example dialogue
+    - ...
 - Execute Action / BB Actions: add fixed num params and types???
 - logger
   - log to terminal some times too?
@@ -1098,24 +1107,11 @@ Neutralino:
 - workspace
   - on dialogue and project file load, check all keys and add defaults 
   if needed (auto-save those changes?)
-- create dialogue:
-  - add select "Starting Content"
-    - Start node only
-    - Example dialogue
-    - ...
 - notifications:
   - use same lib as ACBR?
   - notify export success?
-- robustness / error protection and recovery:
-  - load dialogue:
-    - if no nodes, add start
-    - if no start node, add it
-
-MAYBE:
-
 - improve menu actions "center" and "center on closest node"
   - not really centering correctly, maybe not taking into account widths, I don't 
   remember what I did, need to check the code
-- change background if no dialogue is loaded?
-- custom context menu?
+
 */
