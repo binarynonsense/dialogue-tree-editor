@@ -418,6 +418,9 @@ function initEvents() {
         // not calling stopPropagation or preventDefault so it goes now to
         // the default handler from drawflow
         document.body.setAttribute("data-panning", "true");
+      } else {
+        event.stopImmediatePropagation();
+        event.preventDefault();
       }
     },
     { capture: true },
