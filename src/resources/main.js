@@ -1158,6 +1158,7 @@ Neutralino:
 - character ids in blackboard and add them to show text? 
   - maybe useful for games with conversations where multiple chars speak to you?
   - should be project wide? probably
+  - only show in node if it has id assigned / no error for not having
 
 ----- BUGS ------
 
