@@ -1155,8 +1155,9 @@ Neutralino:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
-- bottom bar
-  - use extra section?
+- character ids in blackboard and add them to show text? 
+  - maybe useful for games with conversations where multiple chars speak to you?
+  - should be project wide? probably
 
 ----- BUGS ------
 
@@ -1164,9 +1165,8 @@ Neutralino:
 
 ----------------
 
-- character ids in blackboard and add them to show text? 
-  - maybe useful for games with conversations where multiple chars speak to you?
-  - should be project wide? probably
+- bottom bar
+  - use extra section?
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
 - dialogue list:
