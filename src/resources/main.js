@@ -1168,6 +1168,8 @@ Neutralino:
 
 - bottom bar
   - use extra section?
+- inspector
+  - debug mode: show selected node ids...
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
 - dialogue list:
