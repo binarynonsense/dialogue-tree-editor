@@ -14,7 +14,7 @@
 
 .modal-container {
   background-color: #252525;
-  color: #ffffff;
+  color: #ccc;
   padding: 30px;
   /* border-radius: 12px; */
   width: 450px;
@@ -27,7 +27,7 @@
 .modal-title {
   font-size: 1.5rem;
   text-align: center;
-  color: #ddd;
+  color: #ccc;
   font-weight: bolder;
 }
 .modal-subtitle {
@@ -71,7 +71,7 @@
   background-color: #333;
   border: 1px solid #555;
   /* border-radius: 6px; */
-  color: #fff;
+  color: #ccc;
   font-size: 0.9rem;
 }
 
@@ -82,7 +82,7 @@
 .modal-container input[type="text"][readonly],
 .modal-container input[type="text"]:disabled {
   background-color: #2d2d2d;
-  color: #aaa;
+  color: #999;
   /* cursor: not-allowed; */
   border-left-width: 5px;
 }
@@ -104,7 +104,7 @@
   background-color: #333;
   border: 1px solid #555;
   border-radius: 0px;
-  color: #fff;
+  color: #ccc;
   font-size: 0.9rem;
   outline: none;
 }
@@ -130,7 +130,7 @@
 
 .modal-message p {
   font-size: 0.95rem;
-  color: #ddd;
+  color: #ccc;
   line-height: 1.5;
   margin: 0;
   text-align: left;
