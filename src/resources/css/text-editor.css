@@ -8,7 +8,7 @@
   z-index: 50;
   box-sizing: border-box;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  color: #e0e0e0;
+  color: #eee;
   padding: 30px;
 }
 
@@ -20,6 +20,7 @@
   padding: 20px;
   box-sizing: border-box;
   background-color: rgb(30, 30, 30);
+  border: 1px solid #444;
 }
 
 .te-header {
@@ -33,7 +34,9 @@
 .te-header h2 {
   margin: 0;
   font-weight: 500;
-  color: #fff;
+  color: #ccc;
+  text-transform: uppercase;
+  margin-left: 30px;
 }
 
 .te-content {
@@ -53,12 +56,10 @@
   max-width: 800px;
   flex: 1;
   border: 1px solid #444;
-  /* border-radius: 4px; */
-  transition: border-color 0.2s;
 }
 
 .te-editor-container:focus-within {
-  border-color: #fff;
+  border-color: #666;
 }
 
 .te-toolbar {
@@ -67,33 +68,6 @@
   background-color: #1e1e1e;
   border-bottom: 1px solid #444;
   padding: 6px;
-  /* border-radius: 4px 4px 0 0; */
-}
-
-.te-tool-btn {
-  background-color: #2d2d2d;
-  border: 1px solid #555;
-  color: #fff;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  /* border-radius: 4px; */
-  transition: background-color 0.2s;
-}
-
-.te-tool-btn:hover {
-  background-color: #444;
-}
-
-.te-tool-btn:disabled {
-  opacity: 0.3;
-  /* cursor: not-allowed; */
-  pointer-events: none;
-}
-
-.te-tool-btn:disabled:hover {
-  background-color: #2d2d2d;
 }
 
 .te-divider {
@@ -109,7 +83,6 @@
   padding: 6px;
   font-size: 13px;
   cursor: pointer;
-  /* border-radius: 4px; */
 }
 
 .te-textarea {
@@ -117,14 +90,13 @@
   flex: 1;
   background-color: #1e1e1e;
   border: none;
-  color: #fff;
+  color: #bbb;
   font-family: monospace;
   font-size: 14px;
   line-height: 1.5;
   padding: 15px;
   box-sizing: border-box;
   resize: none;
-  /* border-radius: 0 0 4px 4px; */
   outline: none;
 }
 

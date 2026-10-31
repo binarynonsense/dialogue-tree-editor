@@ -111,28 +111,6 @@
 
 /* buttons */
 
-.modal-container button {
-  padding: 8px 16px;
-  border: none;
-  /* border-radius: 6px; */
-  font-weight: 600;
-  cursor: pointer;
-  background-color: #444;
-  color: #ffffff;
-  transition: background-color 0.2s;
-  text-transform: uppercase;
-}
-
-.modal-container button:hover {
-  background-color: #555;
-}
-
-.modal-container button:disabled {
-  opacity: 0.4;
-  /* cursor: not-allowed; */
-  background-color: #333 !important;
-}
-
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -141,37 +119,12 @@
   min-height: 36px;
 }
 
-.modal-actions button {
-  text-transform: uppercase;
-}
-
-/* .modal-btn-primary {
-  background-color: #0e639c !important;
-}
-.modal-btn-primary:hover {
-  background-color: #1177bb !important;
-}
-
-.modal-btn-success {
-  background-color: #16825d !important;
-}
-.modal-btn-success:hover {
-  background-color: #1b9e71 !important;
-} */
-
 .modal-btn-danger {
   background-color: #a1260d !important;
 }
 .modal-btn-danger:hover:not(:disabled) {
   background-color: #c73016 !important;
 }
-
-/* .modal-btn-cancel {
-  background-color: #3a3a3a !important;
-}
-.modal-btn-cancel:hover:not(:disabled) {
-  background-color: #4a4a4a !important;
-} */
 
 /*  */
 

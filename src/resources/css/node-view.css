@@ -223,7 +223,7 @@ ref> other BG options:
     font-weight: bold;
     background-color: #252525 !important;
     border-color: #555555 !important;
-    /* color: var(--accent-color, #17a2b8) !important; */
+    /* color: var(--button-bg-color, #17a2b8) !important; */
   }
 
   .readonly-input-view {
