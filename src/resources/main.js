@@ -53,6 +53,8 @@ const g_appState = {
         this.project.data.blackboard.variables =
           Blackboard.getProjectVariables();
         this.project.data.blackboard.actions = Blackboard.getProjectActions();
+        this.project.data.blackboard.characters =
+          Blackboard.getProjectCharacters();
       }
       await Workspace.saveDataInProjectFile(
         this.project.folderPath,
@@ -68,9 +70,11 @@ const g_appState = {
     if (data) {
       Blackboard.setProjectVariables(this.project.data.blackboard.variables);
       Blackboard.setProjectActions(this.project.data.blackboard.actions);
+      Blackboard.setProjectCharacters(this.project.data.blackboard.characters);
     } else {
       Blackboard.setProjectVariables(null);
       Blackboard.setProjectActions(null);
+      Blackboard.setProjectCharacters(null);
     }
   },
 
