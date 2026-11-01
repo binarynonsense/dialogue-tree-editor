@@ -17,14 +17,20 @@ export class NodeShowText extends Node {
   getHtml(nodeInfo) {
     const html = `
   <div class="title blue-bg">Show Text</div>
-  <div class="node-body">
+  <div class="node-body">    
     <div class="readonly-ellipsis-view ins-min-height" data-index="0"></div>
+    <div class="readonly-input-view field-character_id display-none" data-index="0"></div>
   </div>`;
     return html;
   }
 
   nvAddNewNode() {
-    return this._nvAddNewNode(this._type, { text_0: "" }, 1, 1);
+    return this._nvAddNewNode(
+      this._type,
+      { text_0: "", character_id_0: "" },
+      1,
+      1,
+    );
   }
 
   ////////////////////////////////////////////////////////////////////////////
@@ -33,6 +39,7 @@ export class NodeShowText extends Node {
 
   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
     this._nvUpdateNodeHtmlTexts(nodeElement, nodeInfo);
+    this._nvUpdateNodeHtmlCharacters(nodeElement, nodeInfo, bbMaps?.characters);
     return true;
   }
 
@@ -43,5 +50,6 @@ export class NodeShowText extends Node {
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
     this._insAddText(0, container, nodeElement, nodeInfo);
+    this._insAddBlackboardId(0, container, nodeElement, nodeInfo);
   }
 }

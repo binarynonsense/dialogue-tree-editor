@@ -339,6 +339,32 @@ export class Node {
     }
   }
 
+  _nvUpdateNodeHtmlCharacters(nodeElement, nodeInfo, bbCharactersMap) {
+    const nodeInfoData = nodeInfo.data;
+    const charIdDiv = nodeElement.querySelector(".field-character_id");
+    // id
+    const index = charIdDiv.dataset.index;
+    if (!bbCharactersMap)
+      bbCharactersMap = Blackboard.getCombinedCharactersMap();
+    if (nodeInfoData["character_id_" + index]) {
+      charIdDiv.classList.remove("display-none");
+      const charDef = bbCharactersMap.get(
+        nodeInfoData["character_id_" + index],
+      );
+      if (charDef) {
+        charIdDiv.textContent = nodeInfoData["character_id_" + index];
+        charIdDiv.classList.remove("field-warning");
+        charIdDiv.classList.remove("field-error");
+      } else {
+        charIdDiv.textContent = `${nodeInfoData["character_id_" + index]}`;
+        charIdDiv.classList.remove("field-warning");
+        charIdDiv.classList.add("field-error");
+      }
+    } else {
+      charIdDiv.classList.add("display-none");
+    }
+  }
+
   ////////////////////////////////////////////////////////////////////////////
   // INSPECTOR HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
@@ -363,9 +389,11 @@ export class Node {
   // TEXT ////////////////////////////////////////////////////////////////////
 
   _insAddText(index, container, nodeElement, nodeInfo) {
+    const labelText =
+      nodeInfo.name === Type.SHOW_TEXT ? "Dialogue Text" : "Choice Text";
     const html = `
     <label class="inspector-label"
-                >${"Dialogue Text"}</label
+                >${labelText}</label
               >
     <textarea
       id="${"ins-text-area-" + index}"
@@ -424,6 +452,7 @@ export class Node {
     let bb = Blackboard.getCombinedVariables();
     let bbMode = Blackboard.Mode.SELECT_VARIABLE;
     let updateTypeBadge = true;
+    let noIdAllowed = false;
 
     if (nodeInfo.name === Type.EXECUTE_ACTION) {
       idDataKey = "action_id_" + index;
@@ -444,6 +473,16 @@ export class Node {
       bb = Blackboard.getDialogueAnchors();
       bbMode = Blackboard.Mode.SELECT_ANCHOR;
       updateTypeBadge = false;
+    } else if (nodeInfo.name === Type.SHOW_TEXT) {
+      idDataKey = "character_id_" + index;
+      idLabel = "Character ID";
+      idPlaceHolder = "-- No Character Selected --";
+      idHelpText =
+        "Setting a character ID is not required. Character IDs can be managed in the blackboard.";
+      bb = Blackboard.getProjectCharacters();
+      bbMode = Blackboard.Mode.SELECT_CHARACTER;
+      updateTypeBadge = false;
+      noIdAllowed = true;
     }
     ////
     const html = `
@@ -501,8 +540,10 @@ export class Node {
         idInput.value = "";
         idInput.dataset[`id-${index}`] = "";
         idInput.title = "";
-        if (typeBadge) typeBadge.classList.add("ins-hidden");
-        idInput.classList.add("inspector-field-error");
+        if (!noIdAllowed) {
+          if (typeBadge) typeBadge.classList.add("ins-hidden");
+          idInput.classList.add("inspector-field-error");
+        }
       } else {
         const bbData = bb.find((entry) => entry.id === newId);
         if (bbData) {
