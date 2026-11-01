@@ -36,20 +36,8 @@ export class Node {
     return false;
   }
 
-  nvUpdateNodeHtml(
-    nodeElement,
-    nodeInfo,
-    bbVariablesMap,
-    bbActionsMap,
-    bbAnchorsMap,
-  ) {
-    const result = this._nvUpdateNodeHtmlAll(
-      nodeElement,
-      nodeInfo,
-      bbVariablesMap,
-      bbActionsMap,
-      bbAnchorsMap,
-    );
+  nvUpdateNodeHtml(nodeElement, nodeInfo, bbMaps) {
+    const result = this._nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps);
     //
     const title = nodeElement.querySelector(".title");
     if (title) {
@@ -217,13 +205,7 @@ export class Node {
     }
   }
 
-  _nvUpdateNodeHtmlAll(
-    nodeElement,
-    nodeInfo,
-    bbVariablesMap,
-    bbActionsMap,
-    bbAnchorsMap,
-  ) {
+  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
     return true;
   }
 

@@ -41,17 +41,11 @@ export class NodeBranchValues extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(
-    nodeElement,
-    nodeInfo,
-    bbVariablesMap,
-    bbActionsMap,
-    bbAnchorsMap,
-  ) {
+  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
     const values = getOrderedDataValues(nodeInfo.data);
     this._nvAdjustNodeOutputs(nodeElement, nodeInfo, values.length + 1);
     this._addPinTitles(nodeElement, nodeInfo);
-    this._nvUpdateNodeHtml(nodeElement, nodeInfo, bbVariablesMap);
+    this._nvUpdateNodeHtml(nodeElement, nodeInfo, bbMaps?.variables);
     return true;
   }
 

@@ -32,14 +32,8 @@ export class NodeAnchor extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(
-    nodeElement,
-    nodeInfo,
-    bbVariablesMap,
-    bbActionsMap,
-    bbAnchorsMap,
-  ) {
-    this._nvUpdateNodeHtmlAnchors(nodeElement, nodeInfo, bbAnchorsMap);
+  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
+    this._nvUpdateNodeHtmlAnchors(nodeElement, nodeInfo, bbMaps?.anchors);
     return true;
   }
 

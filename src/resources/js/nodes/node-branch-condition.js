@@ -47,18 +47,12 @@ export class NodeBranchCondition extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(
-    nodeElement,
-    nodeInfo,
-    bbVariablesMap,
-    bbActionsMap,
-    bbAnchorsMap,
-  ) {
+  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
     // check pins
     this._nvAdjustNodeOutputs(nodeElement, nodeInfo, 2);
     this._addPinTitles(nodeElement);
     //
-    this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbVariablesMap);
+    this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbMaps?.variables);
     return true;
   }
 

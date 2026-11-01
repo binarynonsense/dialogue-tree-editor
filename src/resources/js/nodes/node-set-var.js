@@ -37,14 +37,8 @@ export class NodeSetVar extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(
-    nodeElement,
-    nodeInfo,
-    bbVariablesMap,
-    bbActionsMap,
-    bbAnchorsMap,
-  ) {
-    this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbVariablesMap);
+  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
+    this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbMaps?.variables);
     return true;
   }
 

@@ -915,22 +915,19 @@ export function updateAllNodesHtml(doUnsaveCheck = true) {
   const activeModuleData =
     g_appState.editor.drawflow.drawflow[activeModule].data;
   Object.keys(activeModuleData).forEach((nodeId) => {
-    updateNodeHtml(
-      nodeId,
-      doUnsaveCheck,
-      Blackboard.getCombinedVariablesMap(),
-      Blackboard.getCombinedActionsMap(),
-      Blackboard.getCombinedAnchorsMap(),
-    );
+    updateNodeHtml(nodeId, doUnsaveCheck, {
+      variables: Blackboard.getCombinedVariablesMap(),
+      actions: Blackboard.getCombinedActionsMap(),
+      anchors: Blackboard.getCombinedAnchorsMap(),
+      characters: Blackboard.getCombinedCharactersMap(),
+    });
   });
 }
 
 export function updateNodeHtml(
   nodeId,
   doUnsaveCheck = true,
-  bbVariablesMap = undefined,
-  bbActionsMap = undefined,
-  bbAnchorsMap = undefined,
+  bbMaps = undefined,
 ) {
   if (doUnsaveCheck) markAsUnsavedIfNotImporting();
 
@@ -942,13 +939,7 @@ export function updateNodeHtml(
 
     if (!nodeElement || !nodeInfo || !nodeInfo.data) return;
 
-    Nodes.updateNodeHtmlInNodeView(
-      nodeElement,
-      nodeInfo,
-      bbVariablesMap,
-      bbActionsMap,
-      bbAnchorsMap,
-    );
+    Nodes.updateNodeHtmlInNodeView(nodeElement, nodeInfo, bbMaps);
     return;
   });
 }

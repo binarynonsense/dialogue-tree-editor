@@ -59,13 +59,7 @@ export class NodeChoiceText extends Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvUpdateNodeHtmlAll(
-    nodeElement,
-    nodeInfo,
-    bbVariablesMap,
-    bbActionsMap,
-    bbAnchorsMap,
-  ) {
+  _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
     this._nvUpdateNodeHtmlTexts(nodeElement, nodeInfo);
     return true;
   }

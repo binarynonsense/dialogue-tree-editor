@@ -82,23 +82,9 @@ export function addNewNodeInNodeView(nodeType) {
   }
 }
 
-export function updateNodeHtmlInNodeView(
-  nodeElement,
-  nodeInfo,
-  bbVariablesMap,
-  bbActionsMap,
-  bbAnchorsMap,
-) {
+export function updateNodeHtmlInNodeView(nodeElement, nodeInfo, bbMaps) {
   if (
-    !g_nodes
-      .get(nodeInfo.name)
-      ?.nvUpdateNodeHtml(
-        nodeElement,
-        nodeInfo,
-        bbVariablesMap,
-        bbActionsMap,
-        bbAnchorsMap,
-      )
+    !g_nodes.get(nodeInfo.name)?.nvUpdateNodeHtml(nodeElement, nodeInfo, bbMaps)
   ) {
     console.warn(`No update node function for: "${nodeInfo.name}"`);
   }
