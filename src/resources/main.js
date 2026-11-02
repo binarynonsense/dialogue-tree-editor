@@ -23,6 +23,8 @@ import * as Log from "./js/logger.js";
 
 const g_appName = "ADTE - Dialogue Tree Editor";
 const g_bottomBarHeight = "30px";
+const g_leftPanelWidth = "190px";
+const g_rightPanelWidth = "300px";
 
 //////////////////////////////////////////////////////////////////////////////
 // STATE /////////////////////////////////////////////////////////////////////
@@ -36,6 +38,18 @@ const g_appState = {
     let safeZoom = Math.round(NodeView.getZoomValue() * 100) / 100;
     safeZoom = Math.round(safeZoom * 10) / 10;
     this.globalConfig.lastZoomValue = safeZoom;
+    //
+    this.globalConfig.panelStates.left = {
+      hidden: document
+        .querySelector("#sidebar-left")
+        .classList.contains("sidebar-hidden"),
+    };
+    this.globalConfig.panelStates.bottom = {
+      hidden: document
+        .querySelector("#bottombar")
+        .classList.contains("sidebar-hidden"),
+    };
+    //
     await AppUtils.saveGlobalConfig(structuredClone(this.globalConfig));
   },
 
@@ -366,12 +380,23 @@ async function init() {
 
   ///////////////////
 
-  document.documentElement.style.setProperty("--sidebar-left-width", "190px");
-  document.documentElement.style.setProperty("--sidebar-right-width", "300px");
+  if (g_appState.globalConfig.panelStates.left) {
+    if (g_appState.globalConfig.panelStates.left.hidden) {
+      disableLeftPanel();
+    } else {
+      enableLeftPanel();
+    }
+  }
+  if (g_appState.globalConfig.panelStates.bottom) {
+    if (g_appState.globalConfig.panelStates.bottom.hidden) {
+      disableBottombar();
+    } else enableBottombar();
+  }
   document.documentElement.style.setProperty(
-    "--bottombar-height",
-    g_bottomBarHeight,
+    "--sidebar-right-width",
+    g_rightPanelWidth,
   );
+  //
 
   const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
   sidebarLeftToggle.addEventListener("click", () => {
@@ -404,11 +429,6 @@ async function init() {
 
   const versionSpan = document.querySelector("#bottombar-version");
   versionSpan.textContent = `v${NL_APPVERSION}`;
-
-  document.documentElement.style.setProperty(
-    "--bottombar-height",
-    g_bottomBarHeight,
-  );
 
   // block the default context menu
   window.addEventListener(
@@ -635,37 +655,6 @@ async function requestClose() {
   await g_appState.saveGlobalConfig();
   // TODO: clean up more here if needed
   Neutralino.app.exit();
-}
-
-function toggleLeftPanel() {
-  const sidebarLeft = document.querySelector("#sidebar-left");
-  const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
-  if (!sidebarLeft.classList.contains("sidebar-hidden")) {
-    sidebarLeft.classList.add("sidebar-hidden");
-    document.documentElement.style.setProperty("--sidebar-left-width", "0px");
-    sidebarLeftToggle.classList.add("panel-toggle-rotate-180");
-  } else {
-    sidebarLeft.classList.remove("sidebar-hidden");
-    document.documentElement.style.setProperty("--sidebar-left-width", "190px");
-    sidebarLeftToggle.classList.remove("panel-toggle-rotate-180");
-  }
-}
-
-function toggleBottombar() {
-  const bottombar = document.querySelector("#bottombar");
-  const bottombarToggle = document.querySelector("#bottombar-toggle");
-  if (!bottombar.classList.contains("sidebar-hidden")) {
-    bottombar.classList.add("sidebar-hidden");
-    document.documentElement.style.setProperty("--bottombar-height", "0px");
-    bottombarToggle.classList.add("panel-toggle-rotate-180");
-  } else {
-    bottombar.classList.remove("sidebar-hidden");
-    document.documentElement.style.setProperty(
-      "--bottombar-height",
-      g_bottomBarHeight,
-    );
-    bottombarToggle.classList.remove("panel-toggle-rotate-180");
-  }
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -1165,6 +1154,66 @@ async function rebuildDialoguesList() {
     input.value = "-- No file selected --";
     input.title = "";
   }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// PANELS ////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function toggleLeftPanel() {
+  const sidebarLeft = document.querySelector("#sidebar-left");
+  if (!sidebarLeft.classList.contains("sidebar-hidden")) {
+    disableLeftPanel();
+  } else {
+    enableLeftPanel();
+  }
+}
+
+function enableLeftPanel() {
+  const sidebarLeft = document.querySelector("#sidebar-left");
+  const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
+  sidebarLeft.classList.remove("sidebar-hidden");
+  document.documentElement.style.setProperty(
+    "--sidebar-left-width",
+    g_leftPanelWidth,
+  );
+  sidebarLeftToggle.classList.remove("panel-toggle-rotate-180");
+}
+
+function disableLeftPanel() {
+  const sidebarLeft = document.querySelector("#sidebar-left");
+  const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
+  sidebarLeft.classList.add("sidebar-hidden");
+  document.documentElement.style.setProperty("--sidebar-left-width", "0px");
+  sidebarLeftToggle.classList.add("panel-toggle-rotate-180");
+}
+
+function toggleBottombar() {
+  const bottombar = document.querySelector("#bottombar");
+  if (!bottombar.classList.contains("sidebar-hidden")) {
+    disableBottombar();
+  } else {
+    enableBottombar();
+  }
+}
+
+function enableBottombar() {
+  const bottombar = document.querySelector("#bottombar");
+  const bottombarToggle = document.querySelector("#bottombar-toggle");
+  bottombar.classList.remove("sidebar-hidden");
+  document.documentElement.style.setProperty(
+    "--bottombar-height",
+    g_bottomBarHeight,
+  );
+  bottombarToggle.classList.remove("panel-toggle-rotate-180");
+}
+
+function disableBottombar() {
+  const bottombar = document.querySelector("#bottombar");
+  const bottombarToggle = document.querySelector("#bottombar-toggle");
+  bottombar.classList.add("sidebar-hidden");
+  document.documentElement.style.setProperty("--bottombar-height", "0px");
+  bottombarToggle.classList.add("panel-toggle-rotate-180");
 }
 
 //////////////////////////////////////////////////////////////////////////////

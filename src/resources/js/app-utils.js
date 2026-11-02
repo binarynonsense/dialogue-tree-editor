@@ -103,6 +103,10 @@ export async function loadGlobalConfig() {
       } else {
         result.recentProjectPaths = [];
       }
+      // panelStates
+      if (!result.panelStates || !typeof result.lastExportPaths === "object") {
+        result.panelStates = {};
+      }
       //////
       result.version = NL_APPVERSION;
       return result;
