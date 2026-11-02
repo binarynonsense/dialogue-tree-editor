@@ -34,10 +34,8 @@ export async function showExportProjectModal(
         </div>
 
         <div class="modal-field">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" id="export-blackboard" checked style="cursor: pointer;" />
-                Export Project Blackboard
-            </label>
+            <label>Export Project Blackboard</label>
+            <input type="checkbox" id="export-blackboard" checked style="cursor: pointer;" />
         </div>
 
         <div class="modal-field">
