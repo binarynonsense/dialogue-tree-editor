@@ -141,7 +141,6 @@ export async function getDialoguesInProjectList(projectPath) {
 export async function getNewDialogueTreeData() {
   try {
     let text = await readResourcesFile("/data/new.tree");
-    Log.test(text);
     return JSON.parse(text).treeData;
   } catch (error) {
     Log.error("[Workspace] Read new tree data failed:", error.message);
