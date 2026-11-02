@@ -51,7 +51,7 @@ export class NodeBranchValues extends Node {
 
   _addPinTitles(nodeElement, nodeInfo) {
     if (!nodeElement) return;
-    const values = getOrderedDataValues(nodeInfo.data);
+    const values = nodeInfo ? getOrderedDataValues(nodeInfo.data) : [];
     const outputs = nodeElement.querySelectorAll(".outputs .output");
     outputs.forEach((output, index) => {
       if (values && index < values.length) {
