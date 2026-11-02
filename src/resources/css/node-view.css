@@ -34,13 +34,23 @@ ref> other BG options:
 
 .drawflow .drawflow-node {
   background: #2b2b2b;
-  border: 2px solid #444444;
+  border: 2px solid #444;
   border-radius: 8px;
   width: 220px;
   min-height: 80px;
   padding: 0;
-  color: #ffffff;
+  color: #fff;
   align-items: flex-start;
+
+  &:has(.field-warning) {
+    background: #2b2b2b;
+    border: 2px solid #b6ab16;
+  }
+
+  &:has(.field-error) {
+    background: #2b2b2b;
+    border: 2px solid #b42937;
+  }
 
   &.selected {
     background: #2b2b2b;
@@ -233,12 +243,12 @@ ref> other BG options:
     text-overflow: ellipsis;
   }
 
-  .field-placeholder {
+  /* .field-placeholder {
     color: #666666 !important;
     font-style: italic;
     border-color: #d4c81c !important;
     border-style: solid !important;
-  }
+  } */
 
   .field-warning {
     font-weight: bold;
