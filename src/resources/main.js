@@ -640,12 +640,12 @@ async function requestClose() {
 function toggleLeftPanel() {
   const sidebarLeft = document.querySelector("#sidebar-left");
   const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
-  if (!sidebarLeft.classList.contains("display-none")) {
-    sidebarLeft.classList.add("display-none");
+  if (!sidebarLeft.classList.contains("sidebar-hidden")) {
+    sidebarLeft.classList.add("sidebar-hidden");
     document.documentElement.style.setProperty("--sidebar-left-width", "0px");
     sidebarLeftToggle.classList.add("panel-toggle-rotate-180");
   } else {
-    sidebarLeft.classList.remove("display-none");
+    sidebarLeft.classList.remove("sidebar-hidden");
     document.documentElement.style.setProperty("--sidebar-left-width", "190px");
     sidebarLeftToggle.classList.remove("panel-toggle-rotate-180");
   }
@@ -654,12 +654,12 @@ function toggleLeftPanel() {
 function toggleBottombar() {
   const bottombar = document.querySelector("#bottombar");
   const bottombarToggle = document.querySelector("#bottombar-toggle");
-  if (!bottombar.classList.contains("display-none")) {
-    bottombar.classList.add("display-none");
+  if (!bottombar.classList.contains("sidebar-hidden")) {
+    bottombar.classList.add("sidebar-hidden");
     document.documentElement.style.setProperty("--bottombar-height", "0px");
     bottombarToggle.classList.add("panel-toggle-rotate-180");
   } else {
-    bottombar.classList.remove("display-none");
+    bottombar.classList.remove("sidebar-hidden");
     document.documentElement.style.setProperty(
       "--bottombar-height",
       g_bottomBarHeight,

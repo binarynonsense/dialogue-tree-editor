@@ -201,6 +201,10 @@ input[type="checkbox"] {
   padding: 20px 0;
 }
 
+.sidebar-hidden {
+  display: none;
+}
+
 #sidebar-left {
   width: var(--sidebar-left-width);
   border-right: 1px solid #3f3f3f;
