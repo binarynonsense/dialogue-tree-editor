@@ -173,7 +173,12 @@ export class Node {
     textDivs.forEach((textDiv) => {
       const index = textDiv.dataset.index;
       textDiv.textContent = nodeInfoData["text_" + index] || "";
-      if (nodeInfo.name !== Type.DIAGRAM_LABEL) {
+      if (nodeInfo.name === Type.DIAGRAM_LABEL) {
+        textDiv.setAttribute(
+          "data-text-size",
+          nodeInfoData["text_size_" + index] || "medium",
+        );
+      } else {
         textDiv.classList.toggle(
           "field-warning",
           !nodeInfoData["text_" + index],
@@ -364,7 +369,7 @@ export class Node {
         : nodeInfo.name === Type.DIAGRAM_LABEL
           ? "Label Text"
           : "Choice Text";
-    const html = `
+    let html = `
     <label class="inspector-label"
                 >${labelText}</label
               >
@@ -393,6 +398,19 @@ export class Node {
       EDIT
     </button>
     `;
+    if (nodeInfo.name === Type.DIAGRAM_LABEL) {
+      html += `
+      <label class="inspector-label"
+                >Font Size</label
+              >
+      <select class="inspector-textarea" id="${"ins-select-text-size-" + index}">
+          <option value="bigger">Bigger</option>
+          <option value="big">Big</option>
+          <option value="medium">Medium</option>
+          <option value="small">Small</option>
+        </select>
+      `;
+    }
     container.insertAdjacentHTML("beforeend", html);
     ////
     const nodeInfoData = nodeInfo.data || {};
@@ -417,6 +435,17 @@ export class Node {
         this._insUpdateNodeInfo(nodeInfo, updatedData);
       });
     });
+    ////
+    if (nodeInfo.name === Type.DIAGRAM_LABEL) {
+      const select = container.querySelector("#ins-select-text-size-" + index);
+      select.value = nodeInfoData["text_size_" + index] || "medium";
+      select.addEventListener("change", () => {
+        const updatedData = { ...nodeInfo.data };
+        updatedData["text_size_" + index] = select.value;
+        //
+        this._insUpdateNodeInfo(nodeInfo, updatedData);
+      });
+    }
   }
 
   // BB ID ////////////////////////////////////////////////////////////////////
