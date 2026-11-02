@@ -33,7 +33,8 @@ const g_rightPanelWidth = "300px";
 const g_appState = {
   globalConfig: null,
   async saveGlobalConfig() {
-    this.globalConfig.lastProjectPath = this.project.folderPath;
+    this.globalConfig.lastProjectPath =
+      this.project.folderPath ?? this.globalConfig.lastProjectPath;
     // avoid zoom value underflows/overflows and limit to 1 decimal
     let safeZoom = Math.round(NodeView.getZoomValue() * 100) / 100;
     safeZoom = Math.round(safeZoom * 10) / 10;
@@ -80,7 +81,8 @@ const g_appState = {
   setActiveProject(folderPath, data = null) {
     this.project.folderPath = folderPath;
     this.project.data = data;
-    this.globalConfig.lastProjectPath = folderPath;
+    this.globalConfig.lastProjectPath =
+      folderPath ?? this.globalConfig.lastProjectPath;
     if (data) {
       Blackboard.setProjectVariables(this.project.data.blackboard.variables);
       Blackboard.setProjectActions(this.project.data.blackboard.actions);
