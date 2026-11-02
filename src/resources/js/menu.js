@@ -133,12 +133,17 @@ function checkTags(tagsText) {
 function updateRecent() {
   const recentEntry = getItemWithId("recentProjects");
   let items = [];
-  g_appState.globalConfig.recentProjectPaths.forEach((path) => {
+  for (
+    let index = g_appState.globalConfig.recentProjectPaths.length - 1;
+    index >= 0;
+    index--
+  ) {
+    const path = g_appState.globalConfig.recentProjectPaths[index];
     items.push({
       id: "recentProject_" + path,
       text: path,
     });
-  });
+  }
   recentEntry.menuItems = items;
 }
 
