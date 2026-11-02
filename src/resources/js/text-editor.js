@@ -43,7 +43,7 @@ export function open(initialText, onSave, onCancel = null) {
               <option value="yellow">Yellow</option>
             </select>
           </div>
-          <textarea class="te-textarea" id="te-textarea" placeholder="Enter dialogue text here..."></textarea>
+          <textarea class="te-textarea" id="te-textarea" placeholder="Enter dialogue text here..." spellcheck="false"></textarea>
         </div>
       </div>
 
