@@ -76,8 +76,8 @@ export function getHtml(nodeType, nodeInfo) {
   return g_nodes.get(nodeType)?.getHtml(nodeInfo);
 }
 
-export function addNewNodeInNodeView(nodeType) {
-  if (!g_nodes.get(nodeType)?.nvAddNewNode()) {
+export function addNewNodeInNodeView(nodeType, position) {
+  if (!g_nodes.get(nodeType)?.nvAddNewNode(position)) {
     console.warn(`No add node function for: "${nodeType}"`);
   }
 }

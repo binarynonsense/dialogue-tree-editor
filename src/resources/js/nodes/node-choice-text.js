@@ -23,8 +23,8 @@ export class NodeChoiceText extends Node {
     return html;
   }
 
-  nvAddNewNode() {
-    return this._nvAddNewNode(this._type, { text_0: "" }, 1, 1);
+  nvAddNewNode(position) {
+    return this._nvAddNewNode(this._type, { text_0: "" }, 1, 1, position);
   }
 
   nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo) {

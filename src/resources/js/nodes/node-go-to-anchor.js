@@ -24,8 +24,8 @@ export class NodeGoToAnchor extends Node {
     return html;
   }
 
-  nvAddNewNode() {
-    return this._nvAddNewNode(this._type, { anchor_id_0: "" }, 1, 0);
+  nvAddNewNode(position) {
+    return this._nvAddNewNode(this._type, { anchor_id_0: "" }, 1, 0, position);
   }
 
   ////////////////////////////////////////////////////////////////////////////

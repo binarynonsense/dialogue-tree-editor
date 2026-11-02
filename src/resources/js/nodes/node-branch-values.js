@@ -27,8 +27,14 @@ export class NodeBranchValues extends Node {
     return html;
   }
 
-  nvAddNewNode() {
-    const nodeId = this._nvAddNewNode(this._type, { var_id_0: "" }, 1, 1);
+  nvAddNewNode(position) {
+    const nodeId = this._nvAddNewNode(
+      this._type,
+      { var_id_0: "" },
+      1,
+      1,
+      position,
+    );
     if (!nodeId) return undefined;
     const nodeEl = document.getElementById(`node-${nodeId}`);
     if (nodeEl) {

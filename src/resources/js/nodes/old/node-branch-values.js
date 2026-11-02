@@ -32,12 +32,13 @@ export class NodeBranchValues extends Node {
     return html;
   }
 
-  nvAddNewNode() {
+  nvAddNewNode(position) {
     const nodeId = this._nvAddNewNode(
       this._type,
       { var_id_0: "", var_val_0: "" },
       1,
       1,
+      position,
     );
     if (!nodeId) return undefined;
     const nodeEl = document.getElementById(`node-${nodeId}`);

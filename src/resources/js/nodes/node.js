@@ -32,7 +32,7 @@ export class Node {
     this._insAddAll(container, nodeElement, nodeInfo);
   }
 
-  nvAddNewNode() {
+  nvAddNewNode(position) {
     return false;
   }
 
@@ -71,8 +71,8 @@ export class Node {
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _nvAddNewNode(name, data, numInputs, numOutputs) {
-    const pos = this._nvGetNewNodePosition();
+  _nvAddNewNode(name, data, numInputs, numOutputs, position) {
+    const pos = this._nvGetNewNodePosition(position);
     return this._editor.addNode(
       name,
       numInputs,
@@ -85,66 +85,43 @@ export class Node {
     );
   }
 
-  _nvGetNewNodePosition() {
+  // _nvGetNewNodePosition() {
+  //   const editor = this._editor;
+  //   const container = editor.container;
+  //   const rect = container.getBoundingClientRect();
+  //   const screenCenterX = rect.left + rect.width / 2;
+  //   const screenCenterY = rect.top + rect.height / 2;
+  //   const canvasContentElement = container.querySelector(".drawflow");
+  //   if (!canvasContentElement) {
+  //     return {
+  //       x: (rect.width / 2 - editor.pos_x) / editor.zoom,
+  //       y: (rect.height / 2 - editor.pos_y) / editor.zoom,
+  //     };
+  //   }
+  //   const transformRect = canvasContentElement.getBoundingClientRect();
+  //   let targetX = (screenCenterX - transformRect.left) / editor.zoom;
+  //   let targetY = (screenCenterY - transformRect.top) / editor.zoom;
+  //   // 220 is the set width for a node
+  //   return { x: targetX - 220 / 2, y: targetY - 0 };
+  // }
+  _nvGetNewNodePosition(position) {
     const editor = this._editor;
     const container = editor.container;
     const rect = container.getBoundingClientRect();
-    const screenCenterX = rect.left + rect.width / 2;
-    const screenCenterY = rect.top + rect.height / 2;
     const canvasContentElement = container.querySelector(".drawflow");
-    if (!canvasContentElement) {
-      return {
-        x: (rect.width / 2 - editor.pos_x) / editor.zoom,
-        y: (rect.height / 2 - editor.pos_y) / editor.zoom,
-      };
-    }
     const transformRect = canvasContentElement.getBoundingClientRect();
-    let targetX = (screenCenterX - transformRect.left) / editor.zoom;
-    let targetY = (screenCenterY - transformRect.top) / editor.zoom;
-    // NOTE: hardcoded 50, looks good
-    // TODO: maybe get the real size and move to the center?
-    return { x: targetX - 50, y: targetY - 50 };
+
+    const hasCoordinates =
+      position && position.x !== undefined && position.y !== undefined;
+    const referenceX = hasCoordinates ? position.x : rect.left + rect.width / 2;
+    const referenceY = hasCoordinates ? position.y : rect.top + rect.height / 2;
+
+    let targetX = (referenceX - transformRect.left) / editor.zoom;
+    let targetY = (referenceY - transformRect.top) / editor.zoom;
+
+    return { x: targetX - 220 / 2, y: targetY - 0 };
   }
 
-  // old faulty code
-  // TODO: delete when I'm sure the new one works better
-  // _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
-  //   if (!nodeElement || !nodeInfo) return;
-  //   const outputsContainer = nodeElement.querySelector(".outputs");
-  //   if (!outputsContainer) return;
-  //   const nodeId = nodeInfo.id;
-  //   let currentCount = outputsContainer.children.length;
-  //   if (currentCount !== desiredCount) {
-  //     // add outputs
-  //     while (currentCount < desiredCount) {
-  //       currentCount++;
-  //       const outputName = `output_${currentCount}`;
-  //       const newOutput = document.createElement("div");
-  //       newOutput.classList.add("output", outputName);
-  //       outputsContainer.appendChild(newOutput);
-  //       if (
-  //         !this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
-  //           .outputs[outputName]
-  //       ) {
-  //         this._editor.drawflow.drawflow[this._editor.module].data[
-  //           nodeId
-  //         ].outputs[outputName] = { connections: [] };
-  //       }
-  //     }
-  //     // remove outputs
-  //     while (currentCount > desiredCount) {
-  //       const outputName = `output_${currentCount}`;
-  //       this._editor.removeNodeOutput(nodeId, outputName);
-  //       outputsContainer.removeChild(outputsContainer.lastChild);
-  //       delete this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
-  //         .outputs[outputName];
-  //       currentCount--;
-  //     }
-  //     // update node view and state
-  //     this._editor.updateConnectionNodes(`node-${nodeId}`);
-  //     this._appState.setDialogueState(DialogueState.UNSAVED);
-  //   }
-  // }
   _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
     if (!nodeElement || !nodeInfo) return;
     const outputsContainer = nodeElement.querySelector(".outputs");

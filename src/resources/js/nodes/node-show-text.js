@@ -24,12 +24,13 @@ export class NodeShowText extends Node {
     return html;
   }
 
-  nvAddNewNode() {
+  nvAddNewNode(position) {
     return this._nvAddNewNode(
       this._type,
       { text_0: "", character_id_0: "" },
       1,
       1,
+      position,
     );
   }
 

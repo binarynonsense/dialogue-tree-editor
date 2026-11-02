@@ -23,8 +23,8 @@ export class NodeShowChoices extends Node {
     return html;
   }
 
-  nvAddNewNode() {
-    return this._nvAddNewNode(this._type, {}, 1, 1);
+  nvAddNewNode(position) {
+    return this._nvAddNewNode(this._type, {}, 1, 1, position);
   }
 
   nvIsNewConnectionValid(connection, sourceNodeInfo, targetNodeInfo) {

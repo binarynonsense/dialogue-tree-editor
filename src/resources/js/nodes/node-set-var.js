@@ -24,12 +24,13 @@ export class NodeSetVar extends Node {
     return html;
   }
 
-  nvAddNewNode() {
+  nvAddNewNode(position) {
     return this._nvAddNewNode(
       this._type,
       { var_id_0: "", var_val_0: "" },
       1,
       1,
+      position,
     );
   }
 

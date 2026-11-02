@@ -573,6 +573,11 @@ async function onMenuEntryClicked(id) {
     await renameCurrentDialogue();
   }
   ///////////////////
+  else if (id.startsWith("addNodeFromCtx_")) {
+    const nodeType = id.substring("addNodeFromCtx_".length);
+    Nodes.addNewNodeInNodeView(nodeType, ContextMenu.getCoords());
+  }
+  ///////////////////
   else if (id === "showAbout") {
     Modals.showInfoModal(
       Modals.Level.APP,

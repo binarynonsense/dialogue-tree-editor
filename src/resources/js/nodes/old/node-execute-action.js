@@ -26,12 +26,13 @@ export class NodeExecuteAction extends Node {
     return html;
   }
 
-  nvAddNewNode() {
+  nvAddNewNode(position) {
     return this._nvAddNewNode(
       this._type,
       { action_id_0: "", params_0: "" },
       1,
       1,
+      position,
     );
   }
 

@@ -25,12 +25,13 @@ export class NodeChoiceCondition extends Node {
     return html;
   }
 
-  nvAddNewNode() {
+  nvAddNewNode(position) {
     return this._nvAddNewNode(
       this._type,
       { var_id_0: "", var_val_0: "", condition_0: "equal" },
       1,
       1,
+      position,
     );
   }
 

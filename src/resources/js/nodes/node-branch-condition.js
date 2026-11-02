@@ -26,12 +26,13 @@ export class NodeBranchCondition extends Node {
     return html;
   }
 
-  nvAddNewNode() {
+  nvAddNewNode(position) {
     const nodeId = this._nvAddNewNode(
       this._type,
       { var_id_0: "", var_val_0: "", condition_0: "equal" },
       1,
       2,
+      position,
     );
 
     if (!nodeId) return undefined;

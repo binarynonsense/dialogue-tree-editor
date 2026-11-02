@@ -26,8 +26,8 @@ export class NodeExecuteAction extends Node {
     return html;
   }
 
-  nvAddNewNode() {
-    return this._nvAddNewNode(this._type, { action_id_0: "" }, 1, 1);
+  nvAddNewNode(position) {
+    return this._nvAddNewNode(this._type, { action_id_0: "" }, 1, 1, position);
   }
 
   ////////////////////////////////////////////////////////////////////////////

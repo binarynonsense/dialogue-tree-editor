@@ -23,7 +23,7 @@ export class NodeStart extends Node {
     return html;
   }
 
-  nvAddNewNode() {
-    return this._nvAddNewNode(this._type, {}, 0, 1);
+  nvAddNewNode(position) {
+    return this._nvAddNewNode(this._type, {}, 0, 1, position);
   }
 }

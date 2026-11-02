@@ -6,12 +6,14 @@
  */
 
 import { searchAndModify } from "./menu.js";
+import { Type } from "./nodes/nodes.js";
 import * as NodeView from "./node-view.js";
 
 import * as Log from "./logger.js";
 
 let g_contextMenu = null;
 let g_clickCallback;
+let g_mouseCoords;
 
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////
@@ -21,20 +23,27 @@ export function init(clickCallback) {
   g_clickCallback = clickCallback;
 }
 
-export function create(event) {
+export function getCoords() {
+  return g_mouseCoords;
+}
+
+export function create(inputEvent) {
   if (g_contextMenu) {
     g_contextMenu.remove();
-    g_contextMenu = null;
+    g_contextMenu = undefined;
+    g_mouseCoords = undefined;
   }
 
   if (!NodeView.isActive()) return;
+
+  g_mouseCoords = { x: inputEvent.clientX, y: inputEvent.clientY };
 
   ///////////////
 
   let menu = g_basicMenu;
 
   // TODO: different menu depending on element clicked?
-  const clickedElement = event.target;
+  const clickedElement = inputEvent.target;
   const nodeElement = clickedElement.closest(".drawflow-node");
   if (nodeElement) {
     // const nodeId = nodeElement.id.substring(5);
@@ -49,19 +58,19 @@ export function create(event) {
   }
 
   searchAndModify(menu);
-  buildMenu(menu);
+  buildMenu(menu, inputEvent);
 
   const menuWidth = g_contextMenu.offsetWidth;
   const menuHeight = g_contextMenu.offsetHeight;
   const windowWidth = window.innerWidth;
   const windowHeight = window.innerHeight;
-  let leftPos = event.pageX;
-  let topPos = event.pageY;
-  if (event.clientX + menuWidth > windowWidth) {
-    leftPos = event.pageX - menuWidth;
+  let leftPos = inputEvent.pageX;
+  let topPos = inputEvent.pageY;
+  if (inputEvent.clientX + menuWidth > windowWidth) {
+    leftPos = inputEvent.pageX - menuWidth;
   }
-  if (event.clientY + menuHeight > windowHeight) {
-    topPos = event.pageY - menuHeight;
+  if (inputEvent.clientY + menuHeight > windowHeight) {
+    topPos = inputEvent.pageY - menuHeight;
   }
   g_contextMenu.style.left = `${leftPos}px`;
   g_contextMenu.style.top = `${topPos}px`;
@@ -73,7 +82,8 @@ export function closeIfActive(event) {
   }
   if (g_contextMenu && !g_contextMenu.contains(event.target)) {
     g_contextMenu.remove();
-    g_contextMenu = null;
+    g_contextMenu = undefined;
+    g_mouseCoords = undefined;
     return true;
   }
   return false;
@@ -83,16 +93,21 @@ export function closeIfActive(event) {
 // HELPERS ///////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-function buildMenu(menu) {
+function buildMenu(menu, inputEvent) {
   g_contextMenu = document.createElement("div");
   g_contextMenu.id = "ctx-menu";
   g_contextMenu.className = "ctx-menu";
   g_contextMenu.style.display = "block";
-  buildMenuStructure(menu, g_contextMenu);
+  buildMenuStructure(menu, g_contextMenu, inputEvent);
   document.body.appendChild(g_contextMenu);
 }
 
-function buildMenuStructure(template, parentContainer, isSubmenu = false) {
+function buildMenuStructure(
+  template,
+  parentContainer,
+  inputEvent,
+  isSubmenu = false,
+) {
   template.forEach((item) => {
     if (item.type === "separator") {
       const separator = document.createElement("hr");
@@ -129,7 +144,7 @@ function buildMenuStructure(template, parentContainer, isSubmenu = false) {
       submenuContainer.className = "ctx-menu ctx-submenu";
       submenuContainer.style.display = "none";
 
-      buildMenuStructure(item.submenu, submenuContainer, true);
+      buildMenuStructure(item.submenu, submenuContainer, inputEvent, true);
       menuItem.appendChild(submenuContainer);
 
       menuItem.addEventListener("pointerenter", (e) => {
@@ -177,6 +192,58 @@ function buildMenuStructure(template, parentContainer, isSubmenu = false) {
 // at some point (label -> text, submenu -> menuItems)
 
 const g_basicMenu = [
+  {
+    id: "addNodeMenu",
+    label: "Add Node",
+    submenu: [
+      {
+        id: `addNodeFromCtx_${Type.SHOW_TEXT}`,
+        label: "Show Text",
+      },
+      { type: "separator" },
+      {
+        id: `addNodeFromCtx_${Type.BRANCH_CONDITION}`,
+        label: "Branch (Values)",
+      },
+      {
+        id: `addNodeFromCtx_${Type.BRANCH_VALUES}`,
+        label: "Branch (Values)",
+      },
+      { type: "separator" },
+      {
+        id: `addNodeFromCtx_${Type.SHOW_CHOICES}`,
+        label: "Show Choices",
+      },
+      {
+        id: `addNodeFromCtx_${Type.CHOICE_CONDITION}`,
+        label: "Choice Condition",
+      },
+      {
+        id: `addNodeFromCtx_${Type.CHOICE_TEXT}`,
+        label: "Choice Text",
+      },
+      { type: "separator" },
+      {
+        id: `addNodeFromCtx_${Type.SET_VAR}`,
+        label: "Set Variable",
+      },
+      {
+        id: `addNodeFromCtx_${Type.EXECUTE_ACTION}`,
+        label: "Execute Action",
+      },
+      { type: "separator" },
+      {
+        id: `addNodeFromCtx_${Type.ANCHOR}`,
+        label: "Anchor",
+      },
+      {
+        id: `addNodeFromCtx_${Type.GO_TO_ANCHOR}`,
+        label: "Go to Anchor",
+      },
+    ],
+    customData: "needsProject needsDialogue",
+  },
+  { type: "separator" },
   {
     id: "dialogueMenu",
     label: "Dialogue",
