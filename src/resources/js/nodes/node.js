@@ -483,6 +483,14 @@ export class Node {
       >
         SELECT
       </button>
+      <button
+        type="button"
+        id="${"ins-id-empty-button-" + index}"
+        class="inspector-btn"
+        style="width: 100%; height: 38px"
+      >
+        EMPTY
+      </button>
     </div>
     <small class="inspector-help-text"
       >${idHelpText}</small
@@ -495,6 +503,9 @@ export class Node {
     const typeBadge = container.querySelector("#ins-id-type-badge-" + index);
     const selectButton = container.querySelector(
       "#ins-id-select-button-" + index,
+    );
+    const emptyButton = container.querySelector(
+      "#ins-id-empty-button-" + index,
     );
 
     function updateIdInput(newId) {
@@ -572,6 +583,16 @@ export class Node {
           this._insAddAll(container, nodeElement, nodeInfo);
         }
       });
+    });
+
+    emptyButton.addEventListener("click", () => {
+      const newId = "";
+      updateIdInput(newId);
+      const updatedData = { ...nodeInfo.data };
+      updatedData[idDataKey] = newId;
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
+      // brute force, rebuild all
+      this._insAddAll(container, nodeElement, nodeInfo);
     });
   }
 
