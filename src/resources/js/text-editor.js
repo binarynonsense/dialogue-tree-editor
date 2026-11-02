@@ -30,11 +30,11 @@ export function open(initialText, onSave, onCancel = null) {
       <div class="te-content">
         <div class="te-editor-container">
           <div class="te-toolbar">
-            <button type="button" class="te-tool-btn" id="te-btn-undo" title="Undo (Ctrl+Z)">↶</button>
-            <button type="button" class="te-tool-btn" id="te-btn-redo" title="Redo (Ctrl+Y)">↷</button>
+            <button type="button" class="te-tool-btn" id="te-btn-undo" title="Undo (Ctrl+Z)"><i class="fa-solid fa-arrow-rotate-left"></i></button>
+            <button type="button" class="te-tool-btn" id="te-btn-redo" title="Redo (Ctrl+Y)"><i class="fa-solid fa-arrow-rotate-right"></i></button>
             <div class="te-divider"></div>
-            <button type="button" class="te-tool-btn" id="te-btn-bold" title="Bold (Ctrl+B)">B</button>
-            <button type="button" class="te-tool-btn" id="te-btn-italic" title="Italic (Ctrl+I)" style="font-style: italic;">I</button>
+            <button type="button" class="te-tool-btn" id="te-btn-bold" title="Bold (Ctrl+B)"><i class="fa-solid fa-bold"></i></button>
+            <button type="button" class="te-tool-btn" id="te-btn-italic" title="Italic (Ctrl+I)"><i class="fa-solid fa-italic"></i></button>
             <select class="te-select-color" id="te-select-color">
               <option value="" disabled selected>Color</option>
               <option value="red">Red</option>
