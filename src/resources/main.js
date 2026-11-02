@@ -507,6 +507,23 @@ async function onMenuEntryClicked(id) {
     await deleteCurrentProject();
   } else if (id === "export") {
     await exportProject();
+  } else if (id.startsWith("recentProject_")) {
+    const folderPath = id.substring("recentProject_".length);
+    const data = await Workspace.getDataInProjectFile(folderPath);
+    if (data) {
+      openProject(folderPath, data);
+    } else {
+      Log.warning(
+        "[Main] Tried to open a folder path that doesn't exist or contain a project: " +
+          folderPath,
+      );
+      Modals.showInfoModal(
+        Modals.Level.APP,
+        "Error",
+        `Couldn't open the project. The folder doesn't exist or it doesn't contain an ADTE project.`,
+        "OK",
+      );
+    }
   }
   ///////////////////
   else if (id === "editUndo") {
@@ -659,18 +676,25 @@ function showSelectProjectModal(startingFolder, canCancel) {
         result.folderPath,
         result.projectName,
       );
-      g_appState.setActiveProject(result.folderPath, data);
-      NodeView.clearView();
-      if (await loadDialogue(g_appState.project.data.activeDialogueId)) {
-      } else {
-        g_appState.setActiveDialogue(null);
-      }
-      //
-      await rebuildDialoguesList();
-      updateUI();
+      await openProject(result.folderPath, data);
     },
     canCancel,
   );
+}
+
+async function openProject(folderPath, data) {
+  g_appState.setActiveProject(folderPath, data);
+  NodeView.clearView();
+  if (await loadDialogue(g_appState.project.data.activeDialogueId)) {
+  } else {
+    g_appState.setActiveDialogue(null);
+  }
+  //
+  await rebuildDialoguesList();
+  //
+  addPathToRecentProjects(folderPath);
+  //
+  updateUI();
 }
 
 async function deleteCurrentProject() {
@@ -942,6 +966,27 @@ async function exportProject() {
     // and be visually more pleasant than the whole thing.
     return `loc_${hashHex.substring(0, 20)}`;
     // return `text_${hashHex}`;
+  }
+}
+
+function addPathToRecentProjects(folderPath) {
+  if (!folderPath) return;
+  const recent = g_appState.globalConfig.recentProjectPaths;
+  let foundIndex;
+  for (let index = 0; index < recent.length; index++) {
+    if (recent[index] === folderPath) {
+      foundIndex = index;
+      break;
+    }
+  }
+  if (foundIndex !== undefined) {
+    // remove, to update and put last
+    recent.splice(foundIndex, 1);
+  }
+  let newEntry = folderPath;
+  recent.push(newEntry);
+  if (recent.length > 30) {
+    recent.splice(0, recent.length - 30);
   }
 }
 

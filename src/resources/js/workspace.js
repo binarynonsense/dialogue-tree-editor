@@ -22,7 +22,7 @@ function isValidObject(text) {
 // PROJECT ///////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-const g_projectDataVersion = 1;
+const g_projectDataVersion = NL_APPVERSION;
 
 export async function getOrCreateProjectData(projectPath, newProjectName) {
   if (await Path.exists(projectPath)) {
@@ -153,7 +153,7 @@ export async function getNewDialogueTreeData() {
 // DIALOGUE //////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-const g_dialogueDataVersion = 1;
+const g_dialogueDataVersion = NL_APPVERSION;
 
 export async function getDataInDialogueFile(projectPath, dialogueId) {
   if (!projectPath || !dialogueId) return null;

@@ -31,6 +31,7 @@ export function setMenu(menuType, appState) {
 
 export function updateMenu() {
   searchAndModify(g_currentMenu);
+  updateRecent();
   Neutralino.window.setMainMenu(g_currentMenu);
 }
 
@@ -129,6 +130,18 @@ function checkTags(tagsText) {
   return disable;
 }
 
+function updateRecent() {
+  const recentEntry = getItemWithId("recentProjects");
+  let items = [];
+  g_appState.globalConfig.recentProjectPaths.forEach((path) => {
+    items.push({
+      id: "recentProject_" + path,
+      text: path,
+    });
+  });
+  recentEntry.menuItems = items;
+}
+
 ///////////////////////////////
 
 function fillItemMenuItems(itemId, menuItems) {
@@ -178,6 +191,7 @@ const g_baseMenu = [
             customData: "needsProject",
           },
           { id: "deleteProject", text: "Delete", customData: "needsProject" },
+          { id: "recentProjects", text: "Recent", menuItems: [] },
           { text: "-" }, // separator line
           { id: "export", text: "Export...", customData: "needsProject" },
         ],

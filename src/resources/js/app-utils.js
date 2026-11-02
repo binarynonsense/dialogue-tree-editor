@@ -78,11 +78,44 @@ export async function loadGlobalConfig() {
       } else {
         result.lastExportPaths = new Map();
       }
+      // recentProjectPaths
+      if (
+        result.recentProjectPaths &&
+        Array.isArray(result.recentProjectPaths)
+      ) {
+        const cleanArray = [];
+        for (let index = 0; index < result.recentProjectPaths.length; index++) {
+          const path = result.recentProjectPaths[index];
+          // NOTE: commented as for now I don't delete non existent ones here
+          // as maybe they are in an external unplugged drive right now? and the user
+          // still want's them in the list for the future
+          // try {
+          //   await Neutralino.filesystem.readDirectory(path);
+          //   cleanArray.push(path);
+          // } catch (error) {
+          //   Log.debug("project path in history doesn't exist");
+          // }
+          if (typeof path === "string") {
+            cleanArray.push(path);
+          }
+        }
+        result.recentProjectPaths = cleanArray;
+      } else {
+        result.recentProjectPaths = [];
+      }
       //////
+      result.version = NL_APPVERSION;
       return result;
     }
   } catch (error) {
     Log.debug("[AppUtils] No global config found or read error: " + error);
   }
-  return { lastProjectPath: null }; // default state
+  // default state
+  return {
+    version: NL_APPVERSION,
+    lastProjectPath: null,
+    lastZoomValue: 0.7,
+    lastExportPaths: new Map(),
+    recentProjectPaths: [],
+  };
 }
