@@ -200,7 +200,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
         <button class="bb-tab-btn" id="bb-tab-project-vars"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE ? "" : " disabled"}>Project Variables</button>
         <button class="bb-tab-btn" id="bb-tab-dialogue-vars"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE) ? "" : " disabled"}>Dialogue Variables</button>
         <button class="bb-tab-btn" id="bb-tab-dialogue-anchors"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_ANCHOR) ? "" : " disabled"}>Dialogue Anchors</button>
-         <button class="bb-tab-btn" id="bb-tab-project-characters"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_CHARACTER) ? "" : " disabled"}>Project Characters</button>
+        <button class="bb-tab-btn" id="bb-tab-project-characters"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_CHARACTER ? "" : " disabled"}>Project Characters</button>
       </div>
 
       <div class="bb-content">

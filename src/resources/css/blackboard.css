@@ -125,6 +125,7 @@
 .bb-tab-btn:disabled {
   opacity: 0.3;
   pointer-events: none;
+  background-color: transparent;
 }
 .bb-tab-btn:disabled:hover {
   color: #888;
