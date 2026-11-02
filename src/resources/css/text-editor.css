@@ -36,9 +36,9 @@
 }
 
 .te-select-color {
-  background-color: #2d2d2d;
+  background-color: #444;
   border: 1px solid #555;
-  color: #fff;
+  color: #bbb;
   padding: 6px;
   font-size: 13px;
   cursor: pointer;
