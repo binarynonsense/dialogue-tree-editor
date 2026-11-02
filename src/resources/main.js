@@ -1267,6 +1267,11 @@ Neutralino:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
+- create dialogue modal
+  - add template select:
+    - start node only
+    - example 1...
+
 ----- BUGS ------
 
 - 
