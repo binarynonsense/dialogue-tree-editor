@@ -203,7 +203,7 @@ const g_appState = {
           this.snapshots.undo.shift();
         }
         this.snapshots.redo = [];
-        Log.debug("[UndoRedo] snapshot taken");
+        // Log.debug("[UndoRedo] snapshot taken");
       }, 300);
     };
   })(),
@@ -683,6 +683,7 @@ function showSelectProjectModal(startingFolder, canCancel) {
 }
 
 async function openProject(folderPath, data) {
+  Modals.closeActiveModal(Modals.Level.NODE_VIEW, "select-project-modal");
   g_appState.setActiveProject(folderPath, data);
   NodeView.clearView();
   if (await loadDialogue(g_appState.project.data.activeDialogueId)) {

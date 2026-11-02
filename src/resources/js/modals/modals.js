@@ -59,9 +59,16 @@ export function getActiveModal(level) {
   return g_activeModals[level];
 }
 
-export function closeActiveModal(level) {
-  if (g_activeModals[level]) removeModalElement(g_activeModals[level]);
-  g_activeModals[level] = undefined;
+export function closeActiveModal(level, matchesId) {
+  if (matchesId) {
+    if (g_activeModals[level] && g_activeModals[level].id === matchesId) {
+      removeModalElement(g_activeModals[level]);
+      g_activeModals[level] = undefined;
+    }
+  } else {
+    if (g_activeModals[level]) removeModalElement(g_activeModals[level]);
+    g_activeModals[level] = undefined;
+  }
 }
 
 //////////////////////////////////////////////////////////////////////////////

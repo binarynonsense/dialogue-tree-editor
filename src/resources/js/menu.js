@@ -125,6 +125,15 @@ function checkTags(tagsText) {
         disable = true;
         break;
       }
+    } else if (tag === "noModalButStartSelectProject") {
+      const overlay = document.querySelector(".modal-overlay");
+      if (
+        overlay &&
+        (g_appState.project.folderPath || overlay.id !== "select-project-modal")
+      ) {
+        disable = true;
+        break;
+      }
     }
   }
   return disable;
@@ -200,7 +209,8 @@ const g_baseMenu = [
           { text: "-" }, // separator line
           { id: "export", text: "Export...", customData: "needsProject" },
         ],
-        customData: "noModal noBlackboard noTextEditor noDialogueList",
+        customData:
+          "noModalButStartSelectProject noBlackboard noTextEditor noDialogueList",
       },
       {
         id: "dialogueMenu",
@@ -237,7 +247,8 @@ const g_baseMenu = [
       { text: "-" }, // separator line
       { id: "quitApp", text: "Quit" },
     ],
-    customData: "noModal noBlackboard noTextEditor noDialogueList",
+    customData:
+      "noModalButStartSelectProject noBlackboard noTextEditor noDialogueList",
   },
   {
     id: "editMenu",
