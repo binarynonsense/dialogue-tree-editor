@@ -146,8 +146,8 @@
 .inspector-empty-wrapper {
   padding: 20px 12px;
   text-align: center;
-  border: 1px dashed #3f3f3f;
-  background-color: #161616;
+  border: 1px dashed #333;
+  background-color: #222;
 }
 
 .inspector-notice-text {
