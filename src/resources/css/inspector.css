@@ -101,7 +101,7 @@
 .inspector-textarea:focus,
 .inspector-select:focus {
   outline: none;
-  border-color: var(--button-bg-color);
+  border: 1px solid #666;
 }
 
 .inspector-textarea {

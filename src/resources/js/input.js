@@ -40,6 +40,11 @@ export function init(appState) {
     }
     // node view only
     if (!NodeView.isActive()) return;
+    const active = document.activeElement;
+    const isTyping =
+      active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.isContentEditable;
     if (event.ctrlKey && eventKey === "z") {
       event.preventDefault();
       g_appState.undo();
@@ -50,6 +55,7 @@ export function init(appState) {
       event.preventDefault();
       NodeView.duplicateSelectedNodes();
     } else if (eventKey === "delete" || eventKey === "backspace") {
+      if (isTyping) return;
       event.preventDefault();
       NodeView.onDeleteKeyDown();
     } else if (event.ctrlKey && eventKey === "1") {
@@ -62,12 +68,6 @@ export function init(appState) {
       event.preventDefault();
       NodeView.centerViewOnNodes(true);
     }
-
-    // const active = document.activeElement;
-    // const isTyping =
-    //   active.tagName === "INPUT" ||
-    //   active.tagName === "TEXTAREA" ||
-    //   active.isContentEditable;
   });
 
   window.addEventListener("keyup", (event) => {
