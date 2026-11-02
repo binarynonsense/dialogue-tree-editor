@@ -85,25 +85,6 @@ export class Node {
     );
   }
 
-  // _nvGetNewNodePosition() {
-  //   const editor = this._editor;
-  //   const container = editor.container;
-  //   const rect = container.getBoundingClientRect();
-  //   const screenCenterX = rect.left + rect.width / 2;
-  //   const screenCenterY = rect.top + rect.height / 2;
-  //   const canvasContentElement = container.querySelector(".drawflow");
-  //   if (!canvasContentElement) {
-  //     return {
-  //       x: (rect.width / 2 - editor.pos_x) / editor.zoom,
-  //       y: (rect.height / 2 - editor.pos_y) / editor.zoom,
-  //     };
-  //   }
-  //   const transformRect = canvasContentElement.getBoundingClientRect();
-  //   let targetX = (screenCenterX - transformRect.left) / editor.zoom;
-  //   let targetY = (screenCenterY - transformRect.top) / editor.zoom;
-  //   // 220 is the set width for a node
-  //   return { x: targetX - 220 / 2, y: targetY - 0 };
-  // }
   _nvGetNewNodePosition(position) {
     const editor = this._editor;
     const container = editor.container;
