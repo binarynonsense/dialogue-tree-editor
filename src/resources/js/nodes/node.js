@@ -176,7 +176,7 @@ export class Node {
       if (nodeInfo.name === Type.TREE_LABEL) {
         textDiv.setAttribute(
           "data-text-size",
-          nodeInfoData["text_size_" + index] || "medium",
+          nodeInfoData["text_size_" + index] || "big",
         );
       } else {
         textDiv.classList.toggle(
@@ -438,7 +438,7 @@ export class Node {
     ////
     if (nodeInfo.name === Type.TREE_LABEL) {
       const select = container.querySelector("#ins-select-text-size-" + index);
-      select.value = nodeInfoData["text_size_" + index] || "medium";
+      select.value = nodeInfoData["text_size_" + index] || "big";
       select.addEventListener("change", () => {
         const updatedData = { ...nodeInfo.data };
         updatedData["text_size_" + index] = select.value;

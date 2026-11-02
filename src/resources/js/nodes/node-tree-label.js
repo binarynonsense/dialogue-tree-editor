@@ -24,7 +24,13 @@ export class NodeTreeLabel extends Node {
   }
 
   nvAddNewNode(position) {
-    return this._nvAddNewNode(this._type, { text_0: "" }, 0, 0, position);
+    return this._nvAddNewNode(
+      this._type,
+      { text_0: "New Label" },
+      0,
+      0,
+      position,
+    );
   }
 
   ////////////////////////////////////////////////////////////////////////////
