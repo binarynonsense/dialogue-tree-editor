@@ -8,6 +8,7 @@
 import { Node, getOrderedDataParams } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Blackboard from "../blackboard.js";
+import * as Log from "../logger.js";
 
 export class NodeExecuteAction extends Node {
   constructor(appState) {
@@ -74,13 +75,12 @@ export class NodeExecuteAction extends Node {
         mixedVal += `<span style="opacity: 0.5;">[</span>${param}<span style="opacity: 0.5;">]</span>`;
       });
       //
+      paramsDiv.innerHTML = `${mixedVal}`;
       if (mixedVal !== undefined && mixedVal !== null && mixedVal !== "") {
         if (!areAllValid) {
-          paramsDiv.innerHTML = `${mixedVal}`;
           paramsDiv.classList.add("field-error");
           paramsDiv.classList.remove("field-warning");
         } else {
-          paramsDiv.innerHTML = `${mixedVal}`;
           paramsDiv.classList.remove("field-error");
           paramsDiv.classList.remove("field-warning");
         }
