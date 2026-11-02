@@ -172,7 +172,7 @@ ref> other BG options:
 
   /* label */
 
-  &:has(.diagram-label) {
+  &:has(.tree-label) {
     background: transparent;
     border: 0px;
     min-height: 60px;
@@ -187,17 +187,17 @@ ref> other BG options:
     .outputs {
       display: none !important;
     }
-    .diagram-label {
+    .tree-label {
       white-space-collapse: preserve-breaks;
     }
   }
-  &:has(.diagram-label .field-text:empty) {
+  &:has(.tree-label .field-text:empty) {
     border: 3px dashed #444;
   }
   .alert-box:empty {
     display: none;
   }
-  &.selected:has(.diagram-label) {
+  &.selected:has(.tree-label) {
     border: 3px dashed #3069aa !important;
   }
 

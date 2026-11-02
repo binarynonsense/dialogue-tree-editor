@@ -9,15 +9,15 @@ import { Node } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Log from "../logger.js";
 
-export class NodeDiagramLabel extends Node {
+export class NodeTreeLabel extends Node {
   constructor(appState) {
     super(appState);
-    this._type = Type.DIAGRAM_LABEL;
+    this._type = Type.TREE_LABEL;
   }
 
   getHtml(nodeInfo) {
     const html = `
-  <div class="node-body diagram-label">    
+  <div class="node-body tree-label">    
     <div class="field-text" data-index="0"></div>
   </div>`;
     return html;

@@ -173,7 +173,7 @@ export class Node {
     textDivs.forEach((textDiv) => {
       const index = textDiv.dataset.index;
       textDiv.textContent = nodeInfoData["text_" + index] || "";
-      if (nodeInfo.name === Type.DIAGRAM_LABEL) {
+      if (nodeInfo.name === Type.TREE_LABEL) {
         textDiv.setAttribute(
           "data-text-size",
           nodeInfoData["text_size_" + index] || "medium",
@@ -366,7 +366,7 @@ export class Node {
     const labelText =
       nodeInfo.name === Type.SHOW_TEXT
         ? "Dialogue Text"
-        : nodeInfo.name === Type.DIAGRAM_LABEL
+        : nodeInfo.name === Type.TREE_LABEL
           ? "Label Text"
           : "Choice Text";
     let html = `
@@ -380,7 +380,7 @@ export class Node {
       placeholder="${
         nodeInfo.name === Type.SHOW_TEXT
           ? "Enter dialogue text here..."
-          : nodeInfo.name === Type.DIAGRAM_LABEL
+          : nodeInfo.name === Type.TREE_LABEL
             ? "Enter label text here..."
             : "Enter choice text here..."
       }"
@@ -398,7 +398,7 @@ export class Node {
       EDIT
     </button>
     `;
-    if (nodeInfo.name === Type.DIAGRAM_LABEL) {
+    if (nodeInfo.name === Type.TREE_LABEL) {
       html += `
       <label class="inspector-label"
                 >Font Size</label
@@ -436,7 +436,7 @@ export class Node {
       });
     });
     ////
-    if (nodeInfo.name === Type.DIAGRAM_LABEL) {
+    if (nodeInfo.name === Type.TREE_LABEL) {
       const select = container.querySelector("#ins-select-text-size-" + index);
       select.value = nodeInfoData["text_size_" + index] || "medium";
       select.addEventListener("change", () => {

@@ -870,7 +870,7 @@ async function exportProject() {
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
           //
-          if (node.name === Nodes.Type.DIAGRAM_LABEL) {
+          if (node.name === Nodes.Type.TREE_LABEL) {
             // don't export
             continue;
           }

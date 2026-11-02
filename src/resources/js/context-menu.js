@@ -240,6 +240,11 @@ const g_basicMenu = [
         id: `addNodeFromCtx_${Type.GO_TO_ANCHOR}`,
         label: "Go to Anchor",
       },
+      { type: "separator" },
+      {
+        id: `addNodeFromCtx_${Type.TREE_LABEL}`,
+        label: "Tree Label",
+      },
     ],
     customData: "needsProject needsDialogue",
   },
