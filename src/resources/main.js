@@ -1267,9 +1267,6 @@ Neutralino:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- diagram label node
-  - font size in inspector?
-
 ----- BUGS ------
 
 - 
