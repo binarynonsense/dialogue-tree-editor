@@ -305,7 +305,10 @@ export class Node {
     if (!bbCharactersMap)
       bbCharactersMap = Blackboard.getCombinedCharactersMap();
     if (nodeInfoData["character_id_" + index]) {
-      charIdDiv.classList.remove("display-none");
+      if (charIdDiv.classList.contains("display-none")) {
+        charIdDiv.classList.remove("display-none");
+        this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
+      }
       const charDef = bbCharactersMap.get(
         nodeInfoData["character_id_" + index],
       );
@@ -319,7 +322,10 @@ export class Node {
         charIdDiv.classList.add("field-error");
       }
     } else {
-      charIdDiv.classList.add("display-none");
+      if (!charIdDiv.classList.contains("display-none")) {
+        charIdDiv.classList.add("display-none");
+        this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
+      }
     }
   }
 
