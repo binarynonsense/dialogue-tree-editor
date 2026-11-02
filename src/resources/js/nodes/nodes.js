@@ -9,6 +9,7 @@ import { NodeChoiceCondition } from "./node-choice-condition.js";
 import { NodeChoiceText } from "./node-choice-text.js";
 import { NodeAnchor } from "./node-anchor.js";
 import { NodeGoToAnchor } from "./node-go-to-anchor.js";
+import { NodeDiagramLabel } from "./node-diagram-label.js";
 
 import * as Log from "../logger.js";
 
@@ -25,6 +26,8 @@ export const Type = {
   CHOICE_TEXT: "choice_text",
   ANCHOR: "anchor",
   GO_TO_ANCHOR: "go_to_anchor",
+  //
+  DIAGRAM_LABEL: "diagram_label",
 };
 
 const g_nodes = new Map();
@@ -43,6 +46,7 @@ export function init(appState) {
   g_nodes.set(Type.CHOICE_TEXT, new NodeChoiceText(g_appState));
   g_nodes.set(Type.ANCHOR, new NodeAnchor(g_appState));
   g_nodes.set(Type.GO_TO_ANCHOR, new NodeGoToAnchor(g_appState));
+  g_nodes.set(Type.DIAGRAM_LABEL, new NodeDiagramLabel(g_appState));
 
   // sidebar html
   const html = `
@@ -57,6 +61,7 @@ export function init(appState) {
   <button data-node-type="${Type.EXECUTE_ACTION}" class="pink-border-left">Execute Action</button>
   <button data-node-type="${Type.ANCHOR}" class="cyan-border-left">Anchor</button>
   <button data-node-type="${Type.GO_TO_ANCHOR}" class="cyan-border-left">Go to Anchor</button>
+  <button data-node-type="${Type.DIAGRAM_LABEL}" class="yellow-border-left">Diagram Label</button>
   `;
   const root = document.querySelector("#sidebar-node-buttons");
   root.innerHTML = html;

@@ -18,7 +18,7 @@ export class NodeChoiceText extends Node {
     const html = `
   <div class="title orange-bg">Choice Text</div>
   <div class="node-body">
-    <div class="readonly-ellipsis-view ins-min-height" data-index="0"></div>
+    <div class="readonly-ellipsis-view field-text" data-index="0"></div>
   </div>`;
     return html;
   }

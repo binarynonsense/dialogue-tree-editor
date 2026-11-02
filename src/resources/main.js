@@ -869,6 +869,11 @@ async function exportProject() {
         const simplifiedData = {};
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
+          //
+          if (node.name === Nodes.Type.DIAGRAM_LABEL) {
+            // don't export
+            continue;
+          }
           // CUSTOM NODE CODE
           if (node.name === Nodes.Type.BRANCH_VALUES) {
             node.data.var_val_0 = getOrderedDataValues(node.data);
@@ -1261,7 +1266,7 @@ Neutralino:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
-  
+
 - diagram label "nodes" for notes
 
 ----- BUGS ------

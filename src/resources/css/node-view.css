@@ -57,11 +57,45 @@ ref> other BG options:
     border: 3px solid #3069aa;
   }
 
+  /*  */
+
+  &:has(.diagram-label) {
+    background: transparent;
+    border: 0px;
+    min-height: 60px;
+    min-width: 200px;
+    width: auto;
+    font-size: 2em;
+    color: #aaaaaa;
+    white-space-collapse: collapse;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0px;
+    .inputs,
+    .outputs {
+      display: none !important;
+    }
+    .diagram-label {
+      white-space-collapse: preserve-breaks;
+    }
+  }
+  &:has(.diagram-label .field-text:empty) {
+    border: 3px dashed #777;
+  }
+  .alert-box:empty {
+    display: none;
+  }
+  &.selected:has(.diagram-label) {
+    border: 3px dashed #3069aa !important;
+  }
+
   .drawflow_content_node {
     padding: 0;
     box-sizing: border-box;
     width: 100%;
   }
+
+  /*  */
 
   .title {
     width: 100%;

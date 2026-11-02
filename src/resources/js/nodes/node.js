@@ -169,11 +169,16 @@ export class Node {
 
   _nvUpdateNodeHtmlTexts(nodeElement, nodeInfo) {
     const nodeInfoData = nodeInfo.data;
-    const textDivs = nodeElement.querySelectorAll(".readonly-ellipsis-view");
+    const textDivs = nodeElement.querySelectorAll(".field-text");
     textDivs.forEach((textDiv) => {
       const index = textDiv.dataset.index;
       textDiv.textContent = nodeInfoData["text_" + index] || "";
-      textDiv.classList.toggle("field-warning", !nodeInfoData["text_" + index]);
+      if (nodeInfo.name !== Type.DIAGRAM_LABEL) {
+        textDiv.classList.toggle(
+          "field-warning",
+          !nodeInfoData["text_" + index],
+        );
+      }
     });
   }
 
@@ -354,7 +359,11 @@ export class Node {
 
   _insAddText(index, container, nodeElement, nodeInfo) {
     const labelText =
-      nodeInfo.name === Type.SHOW_TEXT ? "Dialogue Text" : "Choice Text";
+      nodeInfo.name === Type.SHOW_TEXT
+        ? "Dialogue Text"
+        : nodeInfo.name === Type.DIAGRAM_LABEL
+          ? "Label Text"
+          : "Choice Text";
     const html = `
     <label class="inspector-label"
                 >${labelText}</label
@@ -363,7 +372,13 @@ export class Node {
       id="${"ins-text-area-" + index}"
       class="inspector-textarea"
       rows="10"
-      placeholder="${"Enter dialogue text here..."}"
+      placeholder="${
+        nodeInfo.name === Type.SHOW_TEXT
+          ? "Enter dialogue text here..."
+          : nodeInfo.name === Type.DIAGRAM_LABEL
+            ? "Enter label text here..."
+            : "Enter choice text here..."
+      }"
       autocomplete="off"
       autocorrect="off"
       autocapitalize="off"
