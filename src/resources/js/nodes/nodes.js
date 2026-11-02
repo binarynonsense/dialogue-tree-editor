@@ -46,7 +46,7 @@ export function init(appState) {
 
   // sidebar html
   const html = `
-  <h3>Create Node</h3>
+  <h3>Add Node</h3>
   <button data-node-type="${Type.SHOW_TEXT}" class="blue-border-left">Show Text</button>
   <button data-node-type="${Type.BRANCH_CONDITION}" class="purple-border-left">Branch (Condition)</button>
   <button data-node-type="${Type.BRANCH_VALUES}" class="purple-border-left">Branch (Values)</button>
