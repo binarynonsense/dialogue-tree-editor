@@ -37,6 +37,9 @@
   text-transform: uppercase;
   margin-left: 30px;
 }
+.bb-header h2 span {
+  margin-left: 15px;
+}
 
 .bb-toolbar {
   display: flex;

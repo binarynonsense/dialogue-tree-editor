@@ -366,7 +366,7 @@ async function init() {
 
   ///////////////////
 
-  document.documentElement.style.setProperty("--sidebar-left-width", "220px");
+  document.documentElement.style.setProperty("--sidebar-left-width", "190px");
   document.documentElement.style.setProperty("--sidebar-right-width", "300px");
   document.documentElement.style.setProperty(
     "--bottombar-height",
@@ -624,7 +624,7 @@ function toggleLeftPanel() {
     sidebarLeftToggle.classList.add("panel-toggle-rotate-180");
   } else {
     sidebarLeft.classList.remove("display-none");
-    document.documentElement.style.setProperty("--sidebar-left-width", "220px");
+    document.documentElement.style.setProperty("--sidebar-left-width", "190px");
     sidebarLeftToggle.classList.remove("panel-toggle-rotate-180");
   }
 }

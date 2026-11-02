@@ -223,13 +223,18 @@ input[type="checkbox"] {
 #sidebar-node-buttons {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 8px;
   overflow-y: auto;
 }
 
 #sidebar-node-buttons button {
   text-align: left;
   text-transform: none;
+  font-size: 12px;
+}
+
+#sidebar-node-buttons h3 {
+  margin-bottom: 8px;
 }
 
 .sidebar h3 {

@@ -38,6 +38,9 @@
   text-transform: uppercase;
   margin-left: 30px;
 }
+.te-header h2 span {
+  margin-left: 15px;
+}
 
 .te-content {
   flex: 1;

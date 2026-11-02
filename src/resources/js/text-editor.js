@@ -23,7 +23,7 @@ export function open(initialText, onSave, onCancel = null) {
   editorElement.innerHTML = `
     <div class="te-panel">
       <div class="te-header">
-        <h2>Text Editor</h2>
+        <h2><i class="fa-solid fa-pen-to-square"></i><span>Text Editor</span></h2>
         <button class="bb-close-btn" id="te-btn-close-x">&times;</button>
       </div>
       

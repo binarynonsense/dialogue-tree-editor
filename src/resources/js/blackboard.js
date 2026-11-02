@@ -179,7 +179,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   g_containerElement.innerHTML = `
     <div id="blackboard-panel" class="bb-panel">
       <div class="bb-header">
-        <h2>${g_selectCallback ? "Blackboard :: Select ID" : "Blackboard"}</h2>
+        <h2><i class="fa-solid fa-chalkboard"></i><span>${g_selectCallback ? "Blackboard :: Select ID" : "Blackboard"}</span></h2>
         <button class="bb-close-btn" id="bb-btn-close-panel">&times;</button>
       </div>
       
