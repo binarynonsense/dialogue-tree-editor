@@ -62,7 +62,7 @@ export function init(appState) {
   <button data-node-type="${Type.ANCHOR}" class="cyan-border-left">Anchor</button>
   <button data-node-type="${Type.GO_TO_ANCHOR}" class="cyan-border-left">Go to Anchor</button>
   <hr>
-  <button data-node-type="${Type.TREE_LABEL}" class="yellow-border-left">Tree Label</button>
+  <button data-node-type="${Type.TREE_LABEL}" class="grey-border-left">Tree Label</button>
   `;
   const root = document.querySelector("#sidebar-node-buttons");
   root.innerHTML = html;
