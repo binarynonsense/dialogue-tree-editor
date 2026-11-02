@@ -72,7 +72,7 @@ export function isActive() {
   if (
     document.querySelector(".modal-overlay") ||
     document.querySelector("#blackboard-panel") ||
-    document.querySelector(".te-panel") ||
+    document.querySelector("#text-editor-panel") ||
     document.querySelector("#dialogue-list-panel")
   ) {
     return false;

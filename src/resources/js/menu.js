@@ -111,7 +111,7 @@ function checkTags(tagsText) {
         break;
       }
     } else if (tag === "noTextEditor") {
-      if (document.querySelector(".te-panel")) {
+      if (document.querySelector("#text-editor-panel")) {
         disable = true;
         break;
       }

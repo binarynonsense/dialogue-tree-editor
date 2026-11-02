@@ -21,6 +21,8 @@
   box-sizing: border-box;
   background-color: rgb(30, 30, 30);
   border: 1px solid #444;
+  max-width: 1500px;
+  margin: auto;
 }
 
 .bb-header {

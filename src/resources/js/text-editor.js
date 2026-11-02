@@ -18,11 +18,11 @@ export function open(initialText, onSave, onCancel = null) {
     document.body.appendChild(editorElement);
   }
 
-  editorElement.className = "te-overlay";
+  editorElement.className = "bb-overlay";
 
   editorElement.innerHTML = `
-    <div class="te-panel">
-      <div class="te-header">
+    <div id="text-editor-panel" class="bb-panel">
+      <div class="bb-header">
         <h2><i class="fa-solid fa-pen-to-square"></i><span>Text Editor</span></h2>
         <button class="bb-close-btn" id="te-btn-close-x">&times;</button>
       </div>
