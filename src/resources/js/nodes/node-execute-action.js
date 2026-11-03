@@ -70,24 +70,30 @@ export class NodeExecuteAction extends Node {
       const params = getOrderedDataParams(nodeInfo.data);
       let mixedVal = "";
       let areAllValid = true;
+      let bb = Blackboard.getAllowedInActionParam();
       params.forEach((param, index) => {
         if (index > 0) mixedVal += ` `;
         mixedVal += `<span style="opacity: 0.5;">[</span>${param ?? ""}<span style="opacity: 0.5;">]</span>`;
-      });
-      //
-      paramsDiv.innerHTML = `${mixedVal}`;
-      if (mixedVal !== undefined && mixedVal !== null && mixedVal !== "") {
-        if (!areAllValid) {
-          paramsDiv.classList.add("field-error");
-          paramsDiv.classList.remove("field-warning");
-        } else {
-          paramsDiv.classList.remove("field-error");
-          paramsDiv.classList.remove("field-warning");
+        ////
+        // TODO: should allow multiple?
+        if (param) {
+          let hasWrongIds = false;
+          const regex = /\$\{([^}]+)\}/g;
+          const ids = [...param.matchAll(regex)].map((match) => match[1]);
+          for (const id of ids) {
+            const bbData = bb.find((entry) => entry.id === id);
+            if (!bbData) {
+              hasWrongIds = true;
+              break;
+            }
+          }
+          if (hasWrongIds) areAllValid = false;
         }
-      } else {
-        paramsDiv.classList.remove("field-warning");
-        paramsDiv.classList.remove("field-error");
-      }
+        ////
+      });
+      paramsDiv.innerHTML = `${mixedVal}`;
+      paramsDiv.classList.remove("field-warning");
+      paramsDiv.classList.toggle("field-error", !areAllValid);
     }
   }
 
@@ -229,10 +235,25 @@ export class NodeExecuteAction extends Node {
 
     const checkValues = () => {
       const params = getOrderedDataParams(nodeInfo.data);
+      let bb = Blackboard.getAllowedInActionParam();
       params.forEach((param, index) => {
         const input = container.querySelector("#ins-param-input-0-" + index);
         if (input) {
-          input.style.borderColor = "";
+          // TODO: should allow multiple?
+          let hasWrongIds = false;
+          if (param) {
+            const regex = /\$\{([^}]+)\}/g;
+            const ids = [...param.matchAll(regex)].map((match) => match[1]);
+            for (const id of ids) {
+              const bbData = bb.find((entry) => entry.id === id);
+              if (!bbData) {
+                hasWrongIds = true;
+                break;
+              }
+            }
+          }
+          input.classList.toggle("inspector-field-error", hasWrongIds);
+          input.title = hasWrongIds ? `Contains invalid ID references` : "";
         } else {
           Log.error("[Inspector] param with no input: " + index);
         }

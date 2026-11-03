@@ -187,7 +187,7 @@ export class Node {
           nodeInfo.name === Type.CHOICE_TEXT
         ) {
           let hasWrongIds = false;
-          let bb = Blackboard.getCombinedAllowedInText();
+          let bb = Blackboard.getAllowedInText();
           const regex = /\$\{([^}]+)\}/g;
           const ids = [...value.matchAll(regex)].map((match) => match[1]);
           for (const id of ids) {
@@ -461,7 +461,7 @@ export class Node {
         //
         if (checkIds) {
           let hasWrongIds = false;
-          let bb = Blackboard.getCombinedAllowedInText();
+          let bb = Blackboard.getAllowedInText();
           const regex = /\$\{([^}]+)\}/g;
           const ids = [...input.value.matchAll(regex)].map((match) => match[1]);
           for (const id of ids) {

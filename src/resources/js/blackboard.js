@@ -106,7 +106,15 @@ export function getCombinedCharactersMap() {
 
 ///
 
-export function getCombinedAllowedInText() {
+export function getAllowedInText() {
+  return [
+    ...g_projectVariables,
+    ...g_dialogueVariables,
+    ...g_projectCharacters,
+  ];
+}
+
+export function getAllowedInActionParam() {
   return [
     ...g_projectVariables,
     ...g_dialogueVariables,
