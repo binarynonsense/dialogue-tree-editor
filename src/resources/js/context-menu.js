@@ -224,7 +224,7 @@ const g_basicMenu = [
       },
       { type: "separator" },
       {
-        id: `addNodeFromCtx_${Type.SET_VAR}`,
+        id: `addNodeFromCtx_${Type.SET_VARIABLE}`,
         label: "Set Variable",
       },
       {

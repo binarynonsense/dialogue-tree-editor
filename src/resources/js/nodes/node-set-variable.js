@@ -8,10 +8,10 @@
 import { Node } from "./node.js";
 import { Type } from "./nodes.js";
 
-export class NodeSetVar extends Node {
+export class NodeSetVariable extends Node {
   constructor(appState) {
     super(appState);
-    this._type = Type.SET_VAR;
+    this._type = Type.SET_VARIABLE;
   }
 
   getHtml(nodeInfo) {

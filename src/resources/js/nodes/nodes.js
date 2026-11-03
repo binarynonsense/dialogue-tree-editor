@@ -1,6 +1,6 @@
 import { NodeStart } from "./node-start.js";
 import { NodeShowText } from "./node-show-text.js";
-import { NodeSetVar } from "./node-set-var.js";
+import { NodeSetVariable } from "./node-set-variable.js";
 import { NodeBranchCondition } from "./node-branch-condition.js";
 import { NodeBranchValues } from "./node-branch-values.js";
 import { NodeExecuteAction } from "./node-execute-action.js";
@@ -17,7 +17,7 @@ export const Type = {
   INVALID: undefined,
   START: "start",
   SHOW_TEXT: "show_text",
-  SET_VAR: "set_variable",
+  SET_VARIABLE: "set_variable",
   BRANCH_CONDITION: "branch_condition",
   BRANCH_VALUES: "branch_values",
   EXECUTE_ACTION: "execute_action",
@@ -37,7 +37,7 @@ export function init(appState) {
   g_appState = appState;
   g_nodes.set(Type.START, new NodeStart(g_appState));
   g_nodes.set(Type.SHOW_TEXT, new NodeShowText(g_appState));
-  g_nodes.set(Type.SET_VAR, new NodeSetVar(g_appState));
+  g_nodes.set(Type.SET_VARIABLE, new NodeSetVariable(g_appState));
   g_nodes.set(Type.BRANCH_CONDITION, new NodeBranchCondition(g_appState));
   g_nodes.set(Type.BRANCH_VALUES, new NodeBranchValues(g_appState));
   g_nodes.set(Type.EXECUTE_ACTION, new NodeExecuteAction(g_appState));
@@ -57,7 +57,7 @@ export function init(appState) {
   <button data-node-type="${Type.SHOW_CHOICES}" class="orange-border-left">Show Choices</button>
   <button data-node-type="${Type.CHOICE_CONDITION}" class="orange-border-left">Choice Condition</button>
   <button data-node-type="${Type.CHOICE_TEXT}" class="orange-border-left">Choice Text</button>
-  <button data-node-type="${Type.SET_VAR}" class="pink-border-left">Set Variable</button>
+  <button data-node-type="${Type.SET_VARIABLE}" class="pink-border-left">Set Variable</button>
   <button data-node-type="${Type.EXECUTE_ACTION}" class="pink-border-left">Execute Action</button>
   <button data-node-type="${Type.ANCHOR}" class="cyan-border-left">Anchor</button>
   <button data-node-type="${Type.GO_TO_ANCHOR}" class="cyan-border-left">Go to Anchor</button>
