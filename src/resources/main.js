@@ -1314,11 +1314,9 @@ Neutralino:
   
 ----- MAYBE -----
 
-- create dialogue:
-  - add select "Starting Content"
-    - Start node only
-    - example dialogue
-    - ...
+- improve menu actions "center" and "center on closest node"
+  - not really centering correctly, maybe not taking into account widths, I don't 
+  remember what I did, need to check the code
 - Execute Action / BB Actions: add fixed num params and types???
 - logger
   - log to terminal some times too?
@@ -1329,8 +1327,5 @@ Neutralino:
 - notifications:
   - use same lib as ACBR?
   - notify export success?
-- improve menu actions "center" and "center on closest node"
-  - not really centering correctly, maybe not taking into account widths, I don't 
-  remember what I did, need to check the code
 
 */
