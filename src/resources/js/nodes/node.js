@@ -182,7 +182,10 @@ export class Node {
         const value = nodeInfoData["text_" + index];
         textDiv.classList.toggle("field-warning", !value);
         //
-        if (nodeInfo.name === Type.SHOW_TEXT) {
+        if (
+          nodeInfo.name === Type.SHOW_TEXT ||
+          nodeInfo.name === Type.CHOICE_TEXT
+        ) {
           let hasWrongIds = false;
           let bb = Blackboard.getCombinedAllowedInText();
           const regex = /\$\{([^}]+)\}/g;
@@ -450,7 +453,10 @@ export class Node {
     const updateInput = (checkIds) => {
       input.classList.remove("inspector-field-error");
       input.classList.remove("inspector-field-warning");
-      if (nodeInfo.name === Type.SHOW_TEXT) {
+      if (
+        nodeInfo.name === Type.SHOW_TEXT ||
+        nodeInfo.name === Type.CHOICE_TEXT
+      ) {
         input.classList.toggle("inspector-field-warning", !input.value);
         //
         if (checkIds) {
@@ -474,6 +480,7 @@ export class Node {
     button.addEventListener("click", () => {
       TextEditor.open(input.value, (result) => {
         input.value = result;
+        updateInput(true);
         const updatedData = { ...nodeInfo.data };
         updatedData["text_" + index] = input.value;
         //
