@@ -7,6 +7,7 @@
 
 import * as Menu from "./menu.js";
 import * as Modals from "./modals/modals.js";
+import * as Blackboard from "./blackboard.js";
 import * as Log from "./logger.js";
 
 export function open(initialText, onSave, onCancel = null) {
@@ -33,8 +34,8 @@ export function open(initialText, onSave, onCancel = null) {
             <button type="button" class="te-tool-btn" id="te-btn-undo" title="Undo (Ctrl+Z)"><i class="fa-solid fa-arrow-rotate-left"></i></button>
             <button type="button" class="te-tool-btn" id="te-btn-redo" title="Redo (Ctrl+Y)"><i class="fa-solid fa-arrow-rotate-right"></i></button>
             <div class="te-divider"></div>
-            <button type="button" class="te-tool-btn" id="te-btn-bold" title="Bold (Ctrl+B)"><i class="fa-solid fa-bold"></i></button>
-            <button type="button" class="te-tool-btn" id="te-btn-italic" title="Italic (Ctrl+I)"><i class="fa-solid fa-italic"></i></button>
+            <button type="button" class="te-tool-btn" id="te-btn-bold" title="Bold"><i class="fa-solid fa-bold"></i></button>
+            <button type="button" class="te-tool-btn" id="te-btn-italic" title="Italic)"><i class="fa-solid fa-italic"></i></button>
             <select class="te-select-color" id="te-select-color">
               <option value="" disabled selected>Color</option>
               <option value="red">Red</option>
@@ -42,6 +43,7 @@ export function open(initialText, onSave, onCancel = null) {
               <option value="green">Green</option>
               <option value="yellow">Yellow</option>
             </select>
+            <button type="button" class="te-tool-btn" id="te-btn-bb-id" title="Blackboard Id">ID</button>
           </div>
           <textarea class="te-textarea" id="te-textarea" placeholder="Enter dialogue text here..." spellcheck="false"></textarea>
         </div>
@@ -64,6 +66,7 @@ export function open(initialText, onSave, onCancel = null) {
   const boldBtn = editorElement.querySelector("#te-btn-bold");
   const italicBtn = editorElement.querySelector("#te-btn-italic");
   const colorSelect = editorElement.querySelector("#te-select-color");
+  const blackboardIdBtn = editorElement.querySelector("#te-btn-bb-id");
 
   textarea.value = initialText || "";
   editorElement.style.display = "block";
@@ -114,33 +117,56 @@ export function open(initialText, onSave, onCancel = null) {
     pushState(textarea.value);
   });
 
-  function wrapSelection(openTag, closeTag) {
+  ////
+
+  function insertBlock(openTag, closeTag, content) {
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const text = textarea.value;
     const selectedText = text.substring(start, end);
-
-    const replacement = openTag + selectedText + closeTag;
+    const replacement = openTag + (content ?? selectedText) + closeTag;
     textarea.value =
       text.substring(0, start) + replacement + text.substring(end);
-
     textarea.selectionStart = start;
     textarea.selectionEnd = start + replacement.length;
     textarea.focus();
     pushState(textarea.value);
   }
 
+  function insertText(content) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    textarea.value = text.substring(0, start) + content + text.substring(end);
+    textarea.selectionStart = start + content.length;
+    textarea.selectionEnd = start + content.length;
+    textarea.focus();
+    pushState(textarea.value);
+  }
+
+  ////
+
   undoBtn.addEventListener("click", executeUndo);
   redoBtn.addEventListener("click", executeRedo);
-  boldBtn.addEventListener("click", () => wrapSelection("[b]", "[/b]"));
-  italicBtn.addEventListener("click", () => wrapSelection("[i]", "[/i]"));
+  boldBtn.addEventListener("click", () => insertBlock("[b]", "[/b]"));
+  italicBtn.addEventListener("click", () => insertBlock("[i]", "[/i]"));
 
   colorSelect.addEventListener("change", (e) => {
     const color = e.target.value;
     if (!color) return;
-    wrapSelection(`[color=${color}]`, "[/color]");
+    insertBlock(`[color=${color}]`, "[/color]");
     colorSelect.value = "";
   });
+
+  blackboardIdBtn.addEventListener("click", () => {
+    Blackboard.open(Blackboard.Mode.SELECT_ID_FOR_TEXT, undefined, (bbData) => {
+      if (bbData && bbData.id) {
+        insertBlock("${", "}", bbData.id);
+      }
+    });
+  });
+
+  ////////////
 
   textarea.addEventListener("keydown", (e) => {
     const isMod = e.ctrlKey || e.metaKey;
@@ -160,14 +186,14 @@ export function open(initialText, onSave, onCancel = null) {
       e.preventDefault();
       saveBtn.click();
     }
-    if (isMod && e.key.toLowerCase() === "b") {
-      e.preventDefault();
-      wrapSelection("[b]", "[/b]");
-    }
-    if (isMod && e.key.toLowerCase() === "i") {
-      e.preventDefault();
-      wrapSelection("[i]", "[/i]");
-    }
+    // if (isMod && e.key.toLowerCase() === "b") {
+    //   e.preventDefault();
+    //   wrapSelection("[b]", "[/b]");
+    // }
+    // if (isMod && e.key.toLowerCase() === "i") {
+    //   e.preventDefault();
+    //   wrapSelection("[i]", "[/i]");
+    // }
     if (isMod && e.key.toLowerCase() === "z") {
       e.preventDefault();
       if (e.shiftKey) {
