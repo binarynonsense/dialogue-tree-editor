@@ -32,6 +32,14 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
             </div>
         </div>
 
+        <div class="modal-field">
+            <label>Tree Template</label>
+            <select id="modal-template-select">
+              <option value="0">Default</option>
+              <option value="1">Example 1</option>
+            </select>
+        </div>
+
         <div class="modal-actions">
             <button type="button" id="btn-action" class="modal-btn-primary">${dialogueInfo ? "Rename Dialogue" : "Create Dialogue"}</button>
             ${canCancel ? `<button type="button" id="btn-cancel" class="modal-btn-cancel">Cancel</button>` : ""}
@@ -42,6 +50,7 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
 
   const nameInput = window.querySelector("#modal-dialogue-name-input");
   const fileNameInput = window.querySelector("#modal-file-name-input");
+  const templateSelect = window.querySelector("#modal-template-select");
   const actionBtn = window.querySelector("#btn-action");
   const cancelBtn = window.querySelector("#btn-cancel");
 
@@ -73,7 +82,8 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
   actionBtn.addEventListener("click", async () => {
     const name = nameInput.value.trim();
     const fileName = fileNameInput.value.trim();
-    const result = { name, fileName };
+    const template = templateSelect.value;
+    const result = { name, fileName, template };
     if (await onClick(result)) {
       closeModal(modal, level);
     } else {

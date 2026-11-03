@@ -1619,6 +1619,8 @@ function saveChanges() {
   NodeView.updateAllNodesHtml(); // marks dialogue as unsaved
   Inspector.refreshView();
 
+  g_appState.saveProjectData(true);
+
   g_hasUnsavedChanges = false;
   updateApplyButtonState();
 }

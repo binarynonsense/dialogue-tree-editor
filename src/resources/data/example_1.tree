@@ -1,0 +1,191 @@
+{
+  "treeData": {
+    "drawflow": {
+      "Home": {
+        "data": {
+          "c9554181-e13a-4b25-97f1-e7d4306e7298": {
+            "id": "c9554181-e13a-4b25-97f1-e7d4306e7298",
+            "name": "start",
+            "data": {},
+            "class": "node-start",
+            "html": "",
+            "typenode": false,
+            "inputs": {},
+            "outputs": {
+              "output_1": {
+                "connections": [
+                  {
+                    "node": "86e7834d-bf1b-4d3a-8ee2-4d7a65ef58d0",
+                    "output": "input_1"
+                  }
+                ]
+              }
+            },
+            "pos_x": 0,
+            "pos_y": 0
+          },
+          "33927522-b9d4-49f5-9d73-63fadc5b8468": {
+            "id": "33927522-b9d4-49f5-9d73-63fadc5b8468",
+            "name": "tree_label",
+            "data": {
+              "text_0": "EXAMPLE DIALOGUE"
+            },
+            "class": "node-tree_label",
+            "html": "",
+            "typenode": false,
+            "inputs": {},
+            "outputs": {},
+            "pos_x": 578.5714285714287,
+            "pos_y": -361.4285278320313
+          },
+          "86e7834d-bf1b-4d3a-8ee2-4d7a65ef58d0": {
+            "id": "86e7834d-bf1b-4d3a-8ee2-4d7a65ef58d0",
+            "name": "branch_condition",
+            "data": {
+              "var_id_0": "dv_did_talk",
+              "var_val_0": false,
+              "condition_0": "equal"
+            },
+            "class": "node-branch_condition",
+            "html": "",
+            "typenode": false,
+            "inputs": {
+              "input_1": {
+                "connections": [
+                  {
+                    "node": "c9554181-e13a-4b25-97f1-e7d4306e7298",
+                    "input": "output_1"
+                  }
+                ]
+              }
+            },
+            "outputs": {
+              "output_1": {
+                "connections": [
+                  {
+                    "node": "9914bf89-d626-4361-b570-9881aea920c0",
+                    "output": "input_1"
+                  }
+                ]
+              },
+              "output_2": {
+                "connections": [
+                  {
+                    "node": "3b4ae789-80af-48d5-81e3-83b1022cd76f",
+                    "output": "input_1"
+                  }
+                ]
+              }
+            },
+            "pos_x": 308.5714285714286,
+            "pos_y": -41.42852783203126
+          },
+          "9914bf89-d626-4361-b570-9881aea920c0": {
+            "id": "9914bf89-d626-4361-b570-9881aea920c0",
+            "name": "show_text",
+            "data": {
+              "text_0": "Hi Player, thanks for coming!\nI'm busy right now, have a look around.",
+              "character_id_0": ""
+            },
+            "class": "node-show_text",
+            "html": "",
+            "typenode": false,
+            "inputs": {
+              "input_1": {
+                "connections": [
+                  {
+                    "node": "86e7834d-bf1b-4d3a-8ee2-4d7a65ef58d0",
+                    "input": "output_1"
+                  }
+                ]
+              }
+            },
+            "outputs": {
+              "output_1": {
+                "connections": [
+                  {
+                    "node": "c4ec0488-97e2-44c2-a2aa-5443a6d6a2a7",
+                    "output": "input_1"
+                  }
+                ]
+              }
+            },
+            "pos_x": 690.0000000000001,
+            "pos_y": -202.85709926060267
+          },
+          "c4ec0488-97e2-44c2-a2aa-5443a6d6a2a7": {
+            "id": "c4ec0488-97e2-44c2-a2aa-5443a6d6a2a7",
+            "name": "set_var",
+            "data": {
+              "var_id_0": "dv_did_talk",
+              "var_val_0": true
+            },
+            "class": "node-set_var",
+            "html": "",
+            "typenode": false,
+            "inputs": {
+              "input_1": {
+                "connections": [
+                  {
+                    "node": "9914bf89-d626-4361-b570-9881aea920c0",
+                    "input": "output_1"
+                  }
+                ]
+              }
+            },
+            "outputs": {
+              "output_1": {
+                "connections": []
+              }
+            },
+            "pos_x": 995.7142857142858,
+            "pos_y": -191.42852783203125
+          },
+          "3b4ae789-80af-48d5-81e3-83b1022cd76f": {
+            "id": "3b4ae789-80af-48d5-81e3-83b1022cd76f",
+            "name": "show_text",
+            "data": {
+              "text_0": "Sorry, as I said, I have no time to talk right now.",
+              "character_id_0": ""
+            },
+            "class": "node-show_text",
+            "html": "",
+            "typenode": false,
+            "inputs": {
+              "input_1": {
+                "connections": [
+                  {
+                    "node": "86e7834d-bf1b-4d3a-8ee2-4d7a65ef58d0",
+                    "input": "output_2"
+                  }
+                ]
+              }
+            },
+            "outputs": {
+              "output_1": {
+                "connections": []
+              }
+            },
+            "pos_x": 685.7142857142858,
+            "pos_y": 54.2857578822545
+          }
+        }
+      }
+    }
+  },
+  "blackboard": {
+    "variables": [
+      {
+        "uuid": "1dead561-ef70-4b57-8c39-ff92b8fa9b6d",
+        "id": "dv_did_talk",
+        "type": "bool",
+        "canRead": true,
+        "canWrite": true,
+        "description": "",
+        "default_value": false
+      }
+    ],
+    "actions": [],
+    "anchors": []
+  }
+}

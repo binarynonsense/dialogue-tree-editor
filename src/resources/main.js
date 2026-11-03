@@ -652,7 +652,7 @@ async function requestClose() {
   }
   //////////
   if (g_appState.project.folderPath && g_appState.project.data) {
-    await g_appState.saveProjectData();
+    await g_appState.saveProjectData(true);
   }
   await g_appState.saveGlobalConfig();
   // TODO: clean up more here if needed
@@ -1011,7 +1011,11 @@ async function showCreateDialogueModal(canCancel) {
         let data = {};
         data.name = result.name;
         data.id = result.fileName;
-        data.treeData = await Workspace.getNewDialogueTreeData();
+        const templateData = await Workspace.getNewDialogueTreeData(
+          result.template,
+        );
+        data.treeData = templateData.treeData;
+        data.blackboard = templateData.blackboard;
         await Neutralino.filesystem.writeFile(
           filePath,
           JSON.stringify(data, null, 2),
@@ -1067,27 +1071,34 @@ export async function saveCurrentDialogue() {
 async function deleteDialogue(dialogueId) {
   if (!dialogueId) return false;
 
-  Modals.showInfoModal(
-    Modals.Level.APP,
-    "Delete " + dialogueId,
-    `Are you sure you want to delete the dialogue?
+  const confirmed = await new Promise((resolve) => {
+    Modals.showInfoModal(
+      Modals.Level.APP,
+      "Delete " + dialogueId,
+      `Are you sure you want to delete the dialogue?
 
     Dialogue File:
     ${dialogueId}.dia`,
-    "Yes",
-    async () => {
-      await Workspace.deleteDialogueFile(
-        g_appState.project.folderPath,
-        dialogueId,
-      );
-      if (g_appState.dialogue.id && dialogueId === g_appState.dialogue.id) {
-        NodeView.clearView();
-        g_appState.setActiveDialogue(null);
-      }
-      await rebuildDialoguesList();
-    },
-    "No",
-  );
+      "Yes",
+      () => resolve(true),
+      "No",
+      () => resolve(false),
+    );
+  });
+
+  if (confirmed) {
+    await Workspace.deleteDialogueFile(
+      g_appState.project.folderPath,
+      dialogueId,
+    );
+    if (g_appState.dialogue.id && dialogueId === g_appState.dialogue.id) {
+      NodeView.clearView();
+      g_appState.setActiveDialogue(null);
+    }
+    await rebuildDialoguesList();
+    return true;
+  }
+  return false;
 }
 
 async function deleteCurrentDialogue() {
@@ -1271,6 +1282,8 @@ Neutralino:
   - add template select:
     - start node only
     - example 1...
+
+- no dialogue open, show open button in canvas? or message?
 
 ----- BUGS ------
 

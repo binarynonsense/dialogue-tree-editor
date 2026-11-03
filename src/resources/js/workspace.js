@@ -36,34 +36,7 @@ export async function getOrCreateProjectData(projectPath, newProjectName) {
     }
     data.updatedAt = new Date().toISOString();
     if (!data.blackboard) {
-      // TODO: delete defaults? same for dialogues
-      data.blackboard = {
-        variables: [
-          {
-            uuid: "p-uuid-gold-001",
-            id: "pv_player_gold",
-            type: "number",
-            canRead: true,
-            canWrite: true,
-            description: "The money the player has right now.",
-          },
-          {
-            uuid: "p-uuid-king-002",
-            id: "pv_met_king",
-            type: "bool",
-            canRead: true,
-            canWrite: true,
-            description: "",
-          },
-        ],
-      };
-    } else {
-      if (!data.blackboard.variables) {
-        // TODO ?
-      }
-      if (!data.blackboard.actions) {
-        // TODO ?
-      }
+      data.blackboard = {};
     }
     await saveDataInProjectFile(projectPath, data);
     return data;
@@ -138,10 +111,20 @@ export async function getDialoguesInProjectList(projectPath) {
 // TREE DATA /////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-export async function getNewDialogueTreeData() {
+export async function getNewDialogueTreeData(templateId) {
   try {
-    let text = await readResourcesFile("/data/new.tree");
-    return JSON.parse(text).treeData;
+    let fileName = "";
+    switch (templateId) {
+      case "0":
+      default:
+        fileName = "/data/new.tree";
+        break;
+      case "1":
+        fileName = "/data/example_1.tree";
+        break;
+    }
+    let text = await readResourcesFile(fileName);
+    return JSON.parse(text);
   } catch (error) {
     Log.error("[Workspace] Read new tree data failed:", error.message);
     return null;
@@ -165,19 +148,7 @@ export async function getDataInDialogueFile(projectPath, dialogueId) {
     if (isValidObject(text)) {
       const data = JSON.parse(text);
       if (!data.blackboard || !data.blackboard.variables) {
-        data.blackboard = {
-          variables: [
-            {
-              uuid: "d-uuid-name-001",
-              id: "dv_player_name",
-              type: "text",
-              canRead: true,
-              canWrite: true,
-              default_value: "Hero",
-              description: "The name of the player.",
-            },
-          ],
-        };
+        data.blackboard = {};
       }
       // TODO: mark as unsaved if I fixed some entries? (like the blackboard)
       // TODO: check all keys and add defaults if not found

@@ -326,7 +326,7 @@
 
 .bb-textarea-desc:focus {
   border-color: #fff;
-  color: #fff;
+  color: #aaa;
   outline: none;
 }
 
