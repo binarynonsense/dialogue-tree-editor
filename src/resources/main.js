@@ -1292,8 +1292,6 @@ Neutralino:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- text editor: variable button to add variable ids from blackboard?
-
 ----- BUGS ------
 
 - 
