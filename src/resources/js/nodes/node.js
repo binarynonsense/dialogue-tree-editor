@@ -179,10 +179,23 @@ export class Node {
           nodeInfoData["text_size_" + index] || "big",
         );
       } else {
-        textDiv.classList.toggle(
-          "field-warning",
-          !nodeInfoData["text_" + index],
-        );
+        const value = nodeInfoData["text_" + index];
+        textDiv.classList.toggle("field-warning", !value);
+        //
+        if (nodeInfo.name === Type.SHOW_TEXT) {
+          let hasWrongIds = false;
+          let bb = Blackboard.getCombinedAllowedInText();
+          const regex = /\$\{([^}]+)\}/g;
+          const ids = [...value.matchAll(regex)].map((match) => match[1]);
+          for (const id of ids) {
+            const bbData = bb.find((entry) => entry.id === id);
+            if (!bbData) {
+              hasWrongIds = true;
+              break;
+            }
+          }
+          textDiv.classList.toggle("field-error", hasWrongIds);
+        }
       }
     });
   }
@@ -412,7 +425,9 @@ export class Node {
       `;
     }
     container.insertAdjacentHTML("beforeend", html);
+
     ////
+
     const nodeInfoData = nodeInfo.data || {};
     const input = container.querySelector("#ins-text-area-" + index);
     const button = document.getElementById("ins-btn-text-edit");
@@ -420,11 +435,42 @@ export class Node {
     input.value = nodeInfoData["text_" + index] || "";
 
     input.addEventListener("input", () => {
+      updateInput(true); //updateInput(false);
       const updatedData = { ...nodeInfo.data };
       updatedData["text_" + index] = input.value;
-      //
       this._insUpdateNodeInfo(nodeInfo, updatedData);
     });
+    // TODO: if performance gets hit do it only on change
+    // input.addEventListener("change", () => {
+    //   updateInput(true);
+    // const updatedData = { ...nodeInfo.data };
+    // updatedData["text_" + index] = input.value;
+    // this._insUpdateNodeInfo(nodeInfo, updatedData);
+    // });
+
+    const updateInput = (checkIds) => {
+      input.classList.remove("inspector-field-error");
+      input.classList.remove("inspector-field-warning");
+      if (nodeInfo.name === Type.SHOW_TEXT) {
+        input.classList.toggle("inspector-field-warning", !input.value);
+        //
+        if (checkIds) {
+          let hasWrongIds = false;
+          let bb = Blackboard.getCombinedAllowedInText();
+          const regex = /\$\{([^}]+)\}/g;
+          const ids = [...input.value.matchAll(regex)].map((match) => match[1]);
+          for (const id of ids) {
+            const bbData = bb.find((entry) => entry.id === id);
+            if (!bbData) {
+              hasWrongIds = true;
+              break;
+            }
+          }
+          input.classList.toggle("inspector-field-error", hasWrongIds);
+          input.title = hasWrongIds ? `Contains invalid ID references` : "";
+        }
+      }
+    };
 
     button.addEventListener("click", () => {
       TextEditor.open(input.value, (result) => {
@@ -435,7 +481,9 @@ export class Node {
         this._insUpdateNodeInfo(nodeInfo, updatedData);
       });
     });
+
     ////
+
     if (nodeInfo.name === Type.TREE_LABEL) {
       const select = container.querySelector("#ins-select-text-size-" + index);
       select.value = nodeInfoData["text_size_" + index] || "big";
@@ -446,6 +494,8 @@ export class Node {
         this._insUpdateNodeInfo(nodeInfo, updatedData);
       });
     }
+
+    updateInput(true);
   }
 
   // BB ID ////////////////////////////////////////////////////////////////////
@@ -457,7 +507,6 @@ export class Node {
     let idLabel = "Variable ID";
     let idPlaceHolder = "-- No Variable Selected --";
     let idHelpText = "Variable IDs can be managed in the blackboard.";
-    let bb = Blackboard.getCombinedVariables();
     let bbMode = Blackboard.Mode.SELECT_VARIABLE;
     let updateTypeBadge = true;
     let noIdAllowed = false;
@@ -467,7 +516,6 @@ export class Node {
       idLabel = "Action ID";
       idPlaceHolder = "-- No Action Selected --";
       idHelpText = "Action IDs can be managed in the blackboard.";
-      bb = Blackboard.getCombinedActions();
       bbMode = Blackboard.Mode.SELECT_ACTION;
       updateTypeBadge = false;
     } else if (
@@ -478,7 +526,6 @@ export class Node {
       idLabel = "Anchor ID";
       idPlaceHolder = "-- No Anchor Selected --";
       idHelpText = "Anchor IDs can be managed in the blackboard.";
-      bb = Blackboard.getDialogueAnchors();
       bbMode = Blackboard.Mode.SELECT_ANCHOR;
       updateTypeBadge = false;
     } else if (nodeInfo.name === Type.SHOW_TEXT) {
@@ -487,7 +534,6 @@ export class Node {
       idPlaceHolder = "-- No Character Selected --";
       idHelpText =
         "Setting a character ID is not required. Character IDs can be managed in the blackboard.";
-      bb = Blackboard.getProjectCharacters();
       bbMode = Blackboard.Mode.SELECT_CHARACTER;
       updateTypeBadge = false;
       noIdAllowed = true;
@@ -519,22 +565,22 @@ export class Node {
         data-id-${index}=""
         placeholder="${idPlaceHolder}"
       />
-      <button
-        type="button"
-        id="${"ins-id-select-button-" + index}"
-        class="inspector-btn"
-        style="width: 100%; height: 38px"
-      >
-        SELECT
-      </button>
-      <button
-        type="button"
-        id="${"ins-id-empty-button-" + index}"
-        class="inspector-btn"
-        style="width: 100%; height: 38px"
-      >
-        EMPTY
-      </button>
+      <div class="inspector-buttons-group">
+        <button
+          type="button"
+          id="${"ins-id-select-button-" + index}"
+          class="inspector-btn"
+        >
+          SELECT
+        </button>
+        <button
+          type="button"
+          id="${"ins-id-empty-button-" + index}"
+          class="inspector-btn"
+        >
+          EMPTY
+        </button>
+      </div>
     </div>
     <small class="inspector-help-text"
       >${idHelpText}</small
@@ -553,6 +599,20 @@ export class Node {
     );
 
     function updateIdInput(newId) {
+      let bb;
+      if (nodeInfo.name === Type.EXECUTE_ACTION) {
+        bb = Blackboard.getCombinedActions();
+      } else if (
+        nodeInfo.name === Type.ANCHOR ||
+        nodeInfo.name === Type.GO_TO_ANCHOR
+      ) {
+        bb = Blackboard.getDialogueAnchors();
+      } else if (nodeInfo.name === Type.SHOW_TEXT) {
+        bb = Blackboard.getProjectCharacters();
+      } else {
+        bb = Blackboard.getCombinedVariables();
+      }
+      ////////////////////
       idInput.classList.remove("inspector-field-error");
       idInput.classList.remove("inspector-field-warning");
       if (!newId) {
