@@ -429,6 +429,13 @@ async function init() {
     selectDialogue();
   });
 
+  const noDialogueButton = document.querySelector(
+    "#no-dialogue-open-overlay button",
+  );
+  noDialogueButton.addEventListener("click", () => {
+    selectDialogue();
+  });
+
   const versionSpan = document.querySelector("#bottombar-version");
   versionSpan.textContent = `v${NL_APPVERSION}`;
 
@@ -1169,8 +1176,15 @@ async function rebuildDialoguesList() {
     input.value = `${activeDialogueId}.dia`;
     input.title = `${activeDialogueId}.dia`;
   } else {
-    input.value = "-- No file selected --";
+    input.value = "";
     input.title = "";
+  }
+
+  const noDialogue = document.getElementById("no-dialogue-open-overlay");
+  if (!activeDialogueId) {
+    noDialogue.classList.remove("display-none");
+  } else {
+    noDialogue.classList.add("display-none");
   }
 }
 
