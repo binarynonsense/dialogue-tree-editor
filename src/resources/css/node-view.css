@@ -1,3 +1,8 @@
+:root {
+  --selected-color: #277ad7;
+  /* #3069aa */
+}
+
 #drawflow-container {
   flex-grow: 1;
   height: 100%;
@@ -54,7 +59,7 @@ ref> other BG options:
 
   &.selected {
     background: #2b2b2b;
-    /* border: 3px solid #3069aa; */
+    /* border: 3px solid var(--selected-color); */
   }
 
   &.selected:before {
@@ -66,7 +71,7 @@ ref> other BG options:
     left: -6px;
     right: -6px;
     bottom: -6px;
-    border: 4px solid #3069aa;
+    border: 4px solid var(--selected-color);
     border-radius: 12px;
   }
 
@@ -211,7 +216,7 @@ ref> other BG options:
     display: none;
   }
   &.selected:has(.tree-label) {
-    border: 3px dashed #3069aa !important;
+    border: 3px dashed var(--selected-color) !important;
   }
   &.selected:has(.tree-label):before {
     border: 0px;
@@ -251,7 +256,7 @@ ref> other BG options:
   stroke: #666;
 }
 .drawflow .connection .main-path.selected {
-  stroke: #3069aa;
+  stroke: var(--selected-color);
 }
 
 /* ************************************************************************* */
