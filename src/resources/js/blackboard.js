@@ -610,7 +610,7 @@ function renderVariablesTabContent() {
           Modals.showInfoModal(
             Modals.Level.BLACKBOARD,
             `Search Nodes`,
-            `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${variableId}":\n\n${nodes.length}`,
+            `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${variableId}" (doesn't include action parameters or text contents):\n\n${nodes.length}`,
             "OK",
           );
         } else {
@@ -1334,13 +1334,13 @@ function renderCharactersTabContent() {
       .querySelector(".bb-btn-used")
       .addEventListener("click", async (e) => {
         const index = parseInt(e.target.dataset.index);
-        const anchorId = chars[index].id;
-        const nodes = NodeView.getNodesUsingId(anchorId);
+        const characterId = chars[index].id;
+        const nodes = NodeView.getNodesUsingId(characterId);
         if (g_appState.dialogue.id) {
           Modals.showInfoModal(
             Modals.Level.BLACKBOARD,
             `Search Nodes`,
-            `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${anchorId}":\n\n${nodes.length}`,
+            `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${characterId}" (doesn't include action parameters or text contents):\n\n${nodes.length}`,
             "OK",
           );
         } else {
