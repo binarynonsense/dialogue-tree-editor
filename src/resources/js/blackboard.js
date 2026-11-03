@@ -210,6 +210,9 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
           </thead>
           <tbody id="bb-variable-list"></tbody>
         </table>
+        <div class="bb-content-down-buttons">
+          <button id="bb-btn-create-2">Create New</button>
+        </div>
       </div>
     </div>
   `;
@@ -217,9 +220,14 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
   document
     .getElementById("bb-btn-close-panel")
     .addEventListener("click", () => requestClose());
+
   document
     .getElementById("bb-btn-apply-changes")
     .addEventListener("click", () => askIfSaveChanges());
+
+  document
+    .querySelector("#bb-btn-create-2")
+    .addEventListener("click", createNew);
 
   const filterInput = document.getElementById("bb-filter-input");
   filterInput.addEventListener("input", (e) => {

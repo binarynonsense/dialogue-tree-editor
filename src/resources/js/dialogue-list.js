@@ -64,14 +64,22 @@ export function open(
           </thead>
           <tbody id="dl-dialogue-list"></tbody>
         </table>
-      </div>
+        <div class="bb-content-down-buttons">
+          <button id="dl-btn-create-2">Create New</button>
+        </div>
+      </div>       
     </div>
   `;
 
   document
     .getElementById("dl-btn-close-panel")
     .addEventListener("click", () => close());
+
   document.querySelector(".bb-btn-create").addEventListener("click", () => {
+    g_onCreateDialogue();
+    close();
+  });
+  document.querySelector("#dl-btn-create-2").addEventListener("click", () => {
     g_onCreateDialogue();
     close();
   });

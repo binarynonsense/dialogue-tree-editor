@@ -205,6 +205,11 @@
   margin: 0 25px;
 }
 
+.bb-content-down-buttons {
+  margin-top: 10px;
+  margin-left: 5px;
+}
+
 .bb-table {
   width: 100%;
   border-collapse: collapse;
