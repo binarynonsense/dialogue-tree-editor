@@ -43,7 +43,7 @@ export function open(initialText, onSave, onCancel = null) {
               <option value="green">Green</option>
               <option value="yellow">Yellow</option>
             </select>
-            <button type="button" class="te-tool-btn" id="te-btn-bb-id" title="Blackboard Id">ID</button>
+            <button type="button" class="te-tool-btn" id="te-btn-bb-id" title="Blackboard ID">ID</button>
           </div>
           <textarea class="te-textarea" id="te-textarea" placeholder="Enter dialogue text here..." spellcheck="false"></textarea>
         </div>
