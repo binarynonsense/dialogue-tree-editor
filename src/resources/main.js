@@ -1292,6 +1292,8 @@ Neutralino:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
+- execute action: check values for bad ids
+
 ----- BUGS ------
 
 - 
