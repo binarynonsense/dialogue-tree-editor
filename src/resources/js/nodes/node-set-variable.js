@@ -40,7 +40,6 @@ export class NodeSetVariable extends Node {
   ////////////////////////////////////////////////////////////////////////////
 
   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
-    Log.test(nodeInfo);
     this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbMaps?.variables);
     return true;
   }
