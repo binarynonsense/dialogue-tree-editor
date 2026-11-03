@@ -1298,6 +1298,7 @@ Neutralino:
 
 ----------------
 
+- action values: add button to add id from blackboard? same format as show text
 - bottom bar
   - use extra section?
 - inspector

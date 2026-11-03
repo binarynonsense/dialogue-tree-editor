@@ -126,6 +126,7 @@ export const Mode = {
   SELECT_CHARACTER: "select_character",
   //
   SELECT_ID_FOR_TEXT: "select_id_for_text",
+  SELECT_ID_FOR_ACTION: "select_id_for_action",
 };
 
 export const Tab = {
@@ -186,10 +187,19 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
     if (tab) g_currentTab = tab;
     else if (!g_currentTab.endsWith("characters"))
       g_currentTab = Tab.PROJECT_CHARACTERS;
-  } else if (g_currentMode === Mode.SELECT_ID_FOR_TEXT) {
+  }
+  ////
+  else if (g_currentMode === Mode.SELECT_ID_FOR_TEXT) {
     if (tab) g_currentTab = tab;
     else if (
-      !g_currentTab.endsWith("variables") ||
+      !g_currentTab.endsWith("variables") &&
+      !g_currentTab.endsWith("characters")
+    )
+      g_currentTab = Tab.PROJECT_VARIABLES;
+  } else if (g_currentMode === Mode.SELECT_ID_FOR_ACTION) {
+    if (tab) g_currentTab = tab;
+    else if (
+      !g_currentTab.endsWith("variables") &&
       !g_currentTab.endsWith("characters")
     )
       g_currentTab = Tab.PROJECT_VARIABLES;
@@ -215,10 +225,10 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
       <div class="bb-tabs">
         <button class="bb-tab-btn" id="bb-tab-project-actions"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_ACTION ? "" : " disabled"}>Project Actions</button>
         <button class="bb-tab-btn" id="bb-tab-dialogue-actions"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_ACTION) ? "" : " disabled"}>Dialogue Actions</button>
-        <button class="bb-tab-btn" id="bb-tab-project-vars"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE || g_currentMode === Mode.SELECT_ID_FOR_TEXT ? "" : " disabled"}>Project Variables</button>
-        <button class="bb-tab-btn" id="bb-tab-dialogue-vars"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE || g_currentMode === Mode.SELECT_ID_FOR_TEXT) ? "" : " disabled"}>Dialogue Variables</button>
+        <button class="bb-tab-btn" id="bb-tab-project-vars"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE || g_currentMode === Mode.SELECT_ID_FOR_TEXT || g_currentMode === Mode.SELECT_ID_FOR_ACTION ? "" : " disabled"}>Project Variables</button>
+        <button class="bb-tab-btn" id="bb-tab-dialogue-vars"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_VARIABLE || g_currentMode === Mode.SELECT_ID_FOR_TEXT || g_currentMode === Mode.SELECT_ID_FOR_ACTION) ? "" : " disabled"}>Dialogue Variables</button>
         <button class="bb-tab-btn" id="bb-tab-dialogue-anchors"${g_appState.dialogue.id && (g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_ANCHOR) ? "" : " disabled"}>Dialogue Anchors</button>
-        <button class="bb-tab-btn" id="bb-tab-project-characters"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_CHARACTER || g_currentMode === Mode.SELECT_ID_FOR_TEXT ? "" : " disabled"}>Project Characters</button>
+        <button class="bb-tab-btn" id="bb-tab-project-characters"${g_currentMode === Mode.SHOW_ALL || g_currentMode === Mode.SELECT_CHARACTER || g_currentMode === Mode.SELECT_ID_FOR_TEXT || g_currentMode === Mode.SELECT_ID_FOR_ACTION ? "" : " disabled"}>Project Characters</button>
       </div>
 
       <div class="bb-content">

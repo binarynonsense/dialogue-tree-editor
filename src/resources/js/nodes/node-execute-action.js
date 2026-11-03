@@ -72,7 +72,7 @@ export class NodeExecuteAction extends Node {
       let areAllValid = true;
       params.forEach((param, index) => {
         if (index > 0) mixedVal += ` `;
-        mixedVal += `<span style="opacity: 0.5;">[</span>${param}<span style="opacity: 0.5;">]</span>`;
+        mixedVal += `<span style="opacity: 0.5;">[</span>${param ?? ""}<span style="opacity: 0.5;">]</span>`;
       });
       //
       paramsDiv.innerHTML = `${mixedVal}`;
@@ -104,20 +104,49 @@ export class NodeExecuteAction extends Node {
   _insAddParams(index, container, nodeElement, nodeInfo) {
     const getInputHtml = (index, value) => {
       return `
-          <input
-            type="text"
-            id="${"ins-param-input-0-" + index}"
-            class="inspector-input"
-            ${value ? `value= "${value}"` : ""}
-          />
+          <div class="inspector-buttons-subgroup">
+            <input
+              type="text"
+              id="${"ins-param-input-0-" + index}"
+              class="inspector-input"
+              ${value ? `value= "${value}"` : ""}
+            />
+            <button
+              type="button"
+              id="${"ins-param-idbutton-0-" + index}"
+              class="inspector-btn"
+              title="Blackboard ID"
+              >
+                ID
+            </button>
+          </div>
           `;
     };
-    const addInputHandler = (nodeInfo, input, dataKey) => {
+    const addInputHandler = (nodeInfo, index) => {
+      const input = container.querySelector("#ins-param-input-0-" + index);
+      const dataKey = "action_param_0_" + index;
       input.addEventListener("input", () => {
         const updatedData = { ...nodeInfo.data };
         updatedData[dataKey] = input.value || null;
         this._insUpdateNodeInfo(nodeInfo, updatedData);
         checkValues();
+      });
+      //
+      const button = container.querySelector("#ins-param-idbutton-0-" + index);
+      button.addEventListener("click", () => {
+        Blackboard.open(
+          Blackboard.Mode.SELECT_ID_FOR_ACTION,
+          undefined,
+          (bbData) => {
+            if (bbData && bbData.id) {
+              const updatedData = { ...nodeInfo.data };
+              updatedData[dataKey] = "${" + bbData.id + "}";
+              input.value = "${" + bbData.id + "}";
+              this._insUpdateNodeInfo(nodeInfo, updatedData);
+              checkValues();
+            }
+          },
+        );
       });
     };
 
@@ -164,11 +193,7 @@ export class NodeExecuteAction extends Node {
     const inputsDiv = container.querySelector("#ins-params-inputs");
     ///
     params.forEach((value, index) => {
-      addInputHandler(
-        nodeInfo,
-        container.querySelector("#ins-param-input-0-" + index),
-        "action_param_0_" + index,
-      );
+      addInputHandler(nodeInfo, index);
     });
 
     ///
@@ -186,11 +211,7 @@ export class NodeExecuteAction extends Node {
       updatedData["action_param_0_" + count] = "";
       this._insUpdateNodeInfo(nodeInfo, updatedData);
       checkValues();
-      addInputHandler(
-        nodeInfo,
-        container.querySelector("#ins-param-input-0-" + count),
-        "action_param_0_" + count,
-      );
+      addInputHandler(nodeInfo, index);
       // TODO: check data to see if correct?
     });
 

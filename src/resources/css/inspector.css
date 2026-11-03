@@ -74,6 +74,12 @@
   gap: 5px;
   height: 38px;
 }
+.inspector-buttons-subgroup {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  height: 38px;
+}
 .inspector-buttons-group button {
   flex-grow: 1;
 }
