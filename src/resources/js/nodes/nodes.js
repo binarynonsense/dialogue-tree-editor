@@ -17,7 +17,7 @@ export const Type = {
   INVALID: undefined,
   START: "start",
   SHOW_TEXT: "show_text",
-  SET_VAR: "set_var",
+  SET_VAR: "set_variable",
   BRANCH_CONDITION: "branch_condition",
   BRANCH_VALUES: "branch_values",
   EXECUTE_ACTION: "execute_action",

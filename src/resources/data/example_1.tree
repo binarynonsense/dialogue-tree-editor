@@ -115,12 +115,12 @@
           },
           "c4ec0488-97e2-44c2-a2aa-5443a6d6a2a7": {
             "id": "c4ec0488-97e2-44c2-a2aa-5443a6d6a2a7",
-            "name": "set_var",
+            "name": "set_variable",
             "data": {
               "var_id_0": "dv_did_talk",
               "var_val_0": true
             },
-            "class": "node-set_var",
+            "class": "node-set_variable",
             "html": "",
             "typenode": false,
             "inputs": {
