@@ -58,8 +58,8 @@ export async function loadGlobalConfig() {
         result.lastZoomValue = safeZoom;
         // clamp
         result.lastZoomValue = Math.max(
-          0.5,
-          Math.min(result.lastZoomValue, 1.5),
+          0.4,
+          Math.min(result.lastZoomValue, 1.6),
         );
       }
       // lastExportPaths

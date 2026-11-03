@@ -25,8 +25,8 @@ export function init(appState, zoomValue) {
 
   const container = document.getElementById("drawflow-container");
   g_appState.editor = new Drawflow(container);
-  g_appState.editor.zoom_max = 1.5;
-  g_appState.editor.zoom_min = 0.5;
+  g_appState.editor.zoom_max = 1.6;
+  g_appState.editor.zoom_min = 0.4;
   g_appState.editor.zoom_value = 0.1;
   g_appState.editor.draggable_inputs = false;
   g_appState.editor.useuuid = true;
