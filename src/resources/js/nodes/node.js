@@ -209,15 +209,14 @@ export class Node {
       let activeVarType = "text";
       if (!bbVariablesMap)
         bbVariablesMap = Blackboard.getCombinedVariablesMap();
+      varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}` ?? "";
       if (nodeInfoData["var_id_" + index]) {
         const variableDef = bbVariablesMap.get(nodeInfoData["var_id_" + index]);
         if (variableDef) {
           activeVarType = variableDef.type;
-          varIdDiv.textContent = nodeInfoData["var_id_" + 0];
           varIdDiv.classList.remove("field-error");
           varIdDiv.classList.remove("field-warning");
         } else {
-          varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}`;
           varIdDiv.classList.add("field-error");
           varIdDiv.classList.remove("field-warning");
         }

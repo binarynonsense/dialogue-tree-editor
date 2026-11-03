@@ -7,6 +7,7 @@
 
 import { Node } from "./node.js";
 import { Type } from "./nodes.js";
+import * as Log from "../logger.js";
 
 export class NodeSetVariable extends Node {
   constructor(appState) {
@@ -39,6 +40,7 @@ export class NodeSetVariable extends Node {
   ////////////////////////////////////////////////////////////////////////////
 
   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
+    Log.test(nodeInfo);
     this._nvUpdateNodeHtmlVariables(nodeElement, nodeInfo, bbMaps?.variables);
     return true;
   }
