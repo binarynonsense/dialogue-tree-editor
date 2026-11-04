@@ -367,6 +367,12 @@ async function init() {
   Nodes.init(g_appState);
   Input.init(g_appState);
 
+  // NOTE: I use this for screenshots
+  // await Neutralino.window.setSize({
+  //   width: 1280,
+  //   height: 700,
+  // });
+
   ///////////////////
 
   if (
