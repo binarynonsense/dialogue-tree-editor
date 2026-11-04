@@ -1292,6 +1292,12 @@ Neutralino:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
+- action no params don't show in node
+- select new added node
+- enum var type?
+- switch move and remove values?
+- action parms label name?
+
 ----- BUGS ------
 
 - 
