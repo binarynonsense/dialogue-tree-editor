@@ -207,6 +207,12 @@ const g_baseMenu = [
           { id: "deleteProject", text: "Delete", customData: "needsProject" },
           { id: "recentProjects", text: "Recent", menuItems: [] },
           { text: "-" }, // separator line
+          {
+            id: "openProjectInExplorer",
+            text: "Show in Explorer",
+            customData: "needsProject",
+          },
+          { text: "-" }, // separator line
           { id: "export", text: "Export...", customData: "needsProject" },
         ],
         customData:

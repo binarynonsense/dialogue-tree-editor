@@ -534,6 +534,11 @@ async function onMenuEntryClicked(id) {
     await renameCurrentProject();
   } else if (id === "deleteProject") {
     await deleteCurrentProject();
+  } else if (id === "openProjectInExplorer") {
+    if (!g_appState.project.data || !g_appState.project.folderPath) return;
+    try {
+      await Neutralino.os.open(g_appState.project.folderPath);
+    } catch (error) {}
   } else if (id === "export") {
     await exportProject();
   } else if (id.startsWith("recentProject_")) {

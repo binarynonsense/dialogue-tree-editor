@@ -277,6 +277,12 @@ const g_basicMenu = [
         label: "Rename...",
         customData: "needsDialogue",
       },
+      { type: "separator" },
+      {
+        id: "openProjectInExplorer",
+        label: "Show in Explorer",
+        customData: "needsDialogue",
+      },
     ],
     customData: "needsProject",
   },
