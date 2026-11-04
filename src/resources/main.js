@@ -1292,10 +1292,8 @@ Neutralino:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- select new added node
 - enum var type?
 - switch move and remove values?
-- action parms label name?
 - start open dialogue focused on start node?
 
 ----- BUGS ------

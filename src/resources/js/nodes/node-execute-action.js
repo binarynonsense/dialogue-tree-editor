@@ -179,7 +179,7 @@ export class NodeExecuteAction extends Node {
     const html = `
           <label
             class="inspector-label"
-            >Values</label
+            >Parameters</label
           >
           <div class="inspector-buttons-group">
             <button
