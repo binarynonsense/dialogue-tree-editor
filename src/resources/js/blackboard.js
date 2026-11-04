@@ -498,7 +498,7 @@ function renderVariablesTabContent() {
         <select class="bb-select-type" data-index="${index}">
           <option value="text" ${variable.type === "text" ? "selected" : ""}>Text</option>
           <option value="number" ${variable.type === "number" ? "selected" : ""}>Number</option>
-          <option value="bool" ${variable.type === "bool" ? "selected" : ""}>Bool</option>
+          <option value="bool" ${variable.type === "bool" ? "selected" : ""}>Boolean</option>
         </select>
       </td>
       ${isDialogue ? `<td><div id="bb-default-val-container-${index}"></div></td>` : ""}
@@ -512,15 +512,15 @@ function renderVariablesTabContent() {
 
     `;
 
-    const drawerRow = document.createElement("tr");
-    drawerRow.className = "bb-drawer-row collapsed";
-    drawerRow.id = `bb-drawer-row-${index}`;
+    const descriptionRow = document.createElement("tr");
+    descriptionRow.className = "bb-drawer-row collapsed";
+    descriptionRow.id = `bb-drawer-row-${index}`;
 
     const totalColumns = isDialogue ? 6 : 5;
-    drawerRow.innerHTML = `
+    descriptionRow.innerHTML = `
       <td colspan="${totalColumns}">
         <div class="bb-desc-container">
-          <textarea class="bb-textarea-desc" placeholder="Add the variable's description here..." data-index="${index}">${variable.description || ""}</textarea>
+          <textarea class="bb-textarea-desc" placeholder="(Optional) Add the variable's description here..." data-index="${index}">${variable.description || ""}</textarea>
         </div>
       </td>
     `;
@@ -532,7 +532,7 @@ function renderVariablesTabContent() {
     mainRow
       .querySelector(`#bb-toggle-desc-${index}`)
       .addEventListener("click", () => {
-        drawerRow.classList.toggle("collapsed");
+        descriptionRow.classList.toggle("collapsed");
       });
 
     if (g_selectCallback) {
@@ -623,7 +623,7 @@ function renderVariablesTabContent() {
         }
       });
 
-    const textareaDesc = drawerRow.querySelector(".bb-textarea-desc");
+    const textareaDesc = descriptionRow.querySelector(".bb-textarea-desc");
     textareaDesc.addEventListener("input", (e) => {
       const index = parseInt(e.target.dataset.index);
       const textVal = e.target.value;
@@ -741,7 +741,7 @@ function renderVariablesTabContent() {
     });
 
     tbody.appendChild(mainRow);
-    tbody.appendChild(drawerRow);
+    tbody.appendChild(descriptionRow);
   });
 }
 
@@ -840,15 +840,15 @@ function renderActionsTabContent() {
       </td>
     `;
 
-    const drawerRow = document.createElement("tr");
-    drawerRow.className = "bb-drawer-row collapsed";
-    drawerRow.id = `bb-drawer-row-${index}`;
+    const descriptionRow = document.createElement("tr");
+    descriptionRow.className = "bb-drawer-row collapsed";
+    descriptionRow.id = `bb-drawer-row-${index}`;
 
     const totalColumns = 2;
-    drawerRow.innerHTML = `
+    descriptionRow.innerHTML = `
       <td colspan="${totalColumns}">
         <div class="bb-desc-container">
-          <textarea class="bb-textarea-desc" placeholder="Add the action's description notes here..." data-index="${index}">${action.description || ""}</textarea>
+          <textarea class="bb-textarea-desc" placeholder="(Optional) Add the action's description here..." data-index="${index}">${action.description || ""}</textarea>
         </div>
       </td>
     `;
@@ -856,7 +856,7 @@ function renderActionsTabContent() {
     mainRow
       .querySelector(`#bb-toggle-desc-${index}`)
       .addEventListener("click", () => {
-        drawerRow.classList.toggle("collapsed");
+        descriptionRow.classList.toggle("collapsed");
       });
 
     if (g_selectCallback) {
@@ -947,7 +947,7 @@ function renderActionsTabContent() {
         }
       });
 
-    const textareaDesc = drawerRow.querySelector(".bb-textarea-desc");
+    const textareaDesc = descriptionRow.querySelector(".bb-textarea-desc");
     textareaDesc.addEventListener("input", (e) => {
       const index = parseInt(e.target.dataset.index);
       const textVal = e.target.value;
@@ -1026,7 +1026,7 @@ function renderActionsTabContent() {
     });
 
     tbody.appendChild(mainRow);
-    tbody.appendChild(drawerRow);
+    tbody.appendChild(descriptionRow);
   });
 }
 

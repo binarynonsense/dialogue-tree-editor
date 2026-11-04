@@ -182,6 +182,9 @@ ref> other BG options:
   .input {
     left: -22px !important;
   }
+  .output[title="{other}"] {
+    background: #777 !important;
+  }
 
   .input:hover,
   .output:hover {
