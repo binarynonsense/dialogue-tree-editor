@@ -22,7 +22,7 @@ I'll only be focusing on adding or improving the things I want or need it to do 
 
 ## Design Decisions
 
-The editor should be simple to use and, at the very least, be able to handle small/medium size dialogues and have enough node types to represent basic dialogue flows. For more advanced uses there are already other dialogue tools out there that are more complex but also more capable and battle-tested (I just wanted something easier and simpler).
+The editor should be simple to use and, at the very least, be able to handle small/medium size dialogues and have enough node types to represent basic dialogue flows. For more advanced uses there are already other dialogue tools out there that are more complex but also more capable and battle-tested (I just wanted something easier and simpler fitted to my needs).
 
 The editor is the source of truth for dialogues in the game: the tree editor has no knowledge of the game's code or data and exports the necessary data for the game to adapt to it. The dialogues are built in the editor independently of anything else:
 
