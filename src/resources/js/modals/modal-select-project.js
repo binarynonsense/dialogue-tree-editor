@@ -88,7 +88,6 @@ export async function showSelectProjectModal(
   }
 
   async function setPath(folderPath, onlyAllowFolderWithData) {
-    Log.test(folderPath);
     selectedPath = folderPath;
     pathInput.value = folderPath;
     pathInput.title = folderPath;
@@ -115,7 +114,6 @@ export async function showSelectProjectModal(
       }
       pathInput.value = selectedPath;
       pathInput.title = selectedPath;
-      Log.test(nameInput.disabled);
     }
   }
 
