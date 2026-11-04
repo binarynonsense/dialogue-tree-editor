@@ -94,6 +94,18 @@ export class NodeExecuteAction extends Node {
       paramsDiv.innerHTML = `${mixedVal}`;
       paramsDiv.classList.remove("field-warning");
       paramsDiv.classList.toggle("field-error", !areAllValid);
+      this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
+      if (mixedVal) {
+        if (paramsDiv.classList.contains("display-none")) {
+          paramsDiv.classList.remove("display-none");
+          this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
+        }
+      } else {
+        if (!paramsDiv.classList.contains("display-none")) {
+          paramsDiv.classList.add("display-none");
+          this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
+        }
+      }
     }
   }
 
