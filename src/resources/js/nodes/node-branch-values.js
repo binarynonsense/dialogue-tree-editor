@@ -250,11 +250,7 @@ export class NodeBranchValues extends Node {
         const input = container.querySelector("#ins-value-input-0-" + index);
         if (input) {
           const isValid = this._isValueValid(value, bbDataType);
-          if (!isValid) {
-            input.style.borderColor = "#dc3545";
-          } else {
-            input.style.borderColor = "";
-          }
+          input.classList.toggle("inspector-field-error", !isValid);
         } else {
           Log.error("[Inspector] value with no input: " + index);
         }
