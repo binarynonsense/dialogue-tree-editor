@@ -283,6 +283,12 @@ const g_basicMenu = [
         label: "Show in Explorer",
         customData: "needsDialogue",
       },
+      {
+        id: "saveDialogueAsImage",
+        label: "Save as Image...",
+        shortcut: "Ctrl+P",
+        customData: "needsDialogue",
+      },
     ],
     customData: "needsProject",
   },

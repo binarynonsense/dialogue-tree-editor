@@ -1265,3 +1265,161 @@ export function duplicateSelectedNodes() {
     }
   });
 }
+
+//////////////////////////////////////////////////////////////////////////////
+// SAVE TO IMAGE /////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+export async function saveDialogueAsImage() {
+  const container = document.querySelector(".drawflow");
+  const originalPathStyles = [];
+  const originalSvgStyles = [];
+
+  ////////////////////////
+
+  // save original zoom and panning
+  const originalTransform = container.style.transform;
+  container.style.transform = "translate(0px, 0px) scale(1)";
+
+  // get the bounds of the tree
+  const nodes = container.querySelectorAll(".drawflow-node");
+  if (nodes.length === 0) {
+    // TODO: info modal for no nodes?
+    // there should always be at least a start node
+    return;
+  }
+
+  let minX = Infinity,
+    minY = Infinity;
+  let maxX = -Infinity,
+    maxY = -Infinity;
+  nodes.forEach((node) => {
+    const x = parseFloat(node.style.left);
+    const y = parseFloat(node.style.top);
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x + node.offsetWidth > maxX) maxX = x + node.offsetWidth;
+    if (y + node.offsetHeight > maxY) maxY = y + node.offsetHeight;
+  });
+
+  const padding = 50;
+  const totalWidth = Math.ceil(maxX - minX + padding * 2);
+  const totalHeight = Math.ceil(maxY - minY + padding * 2);
+
+  ////////////////////////
+
+  try {
+    // ask the user for the file path
+    const savePath = await Neutralino.os.showSaveDialog(
+      "Save Dialogue Tree to Image",
+      {
+        defaultPath: "dialogue_tree.png",
+        filters: [{ name: "PNG Image", extensions: ["png"] }],
+      },
+    );
+    if (!savePath) return;
+
+    // tweak the connections' svg so html-to-image knows how to render them
+    // drawflow gives the svg containing the connections no dimensions but
+    // the library needs them
+    const connectionsSvg = container.querySelector("svg.connection");
+    originalSvgStyles.push({
+      element: connectionsSvg,
+      width: connectionsSvg.getAttribute("width"),
+      height: connectionsSvg.getAttribute("height"),
+      cssWidth: connectionsSvg.style.width,
+      cssHeight: connectionsSvg.style.height,
+    });
+    // span the full tree arena
+    connectionsSvg.setAttribute("width", totalWidth);
+    connectionsSvg.setAttribute("height", totalHeight);
+    connectionsSvg.style.width = `${totalWidth}px`;
+    connectionsSvg.style.height = `${totalHeight}px`;
+
+    // remove black fills on the paths to avoid weird results I had
+    const paths = container.querySelectorAll("path");
+    paths.forEach((path) => {
+      const computed = window.getComputedStyle(path);
+      originalPathStyles.push({
+        element: path,
+        fillAttr: path.getAttribute("fill"),
+        fillStyle: path.style.fill,
+        strokeAttr: path.getAttribute("stroke"),
+        strokeWidth: path.getAttribute("stroke-width"),
+      });
+      // hardcode style as it doesn't render connections correctly if not
+      path.setAttribute("fill", "none");
+      path.style.fill = "none";
+      path.setAttribute("stroke", computed.stroke || "#bbb");
+      path.setAttribute("stroke-width", computed.strokeWidth || "5");
+    });
+
+    // // generate the image
+    // const dataUrl = await htmlToImage.toPng(container, {
+    //   width: totalWidth,
+    //   height: totalHeight,
+    //   style: {
+    //     transform: `translate(${-minX + padding}px, ${-minY + padding}px) scale(1)`,
+    //     width: `${totalWidth}px`,
+    //     height: `${totalHeight}px`,
+    //   },
+    // });
+    // const base64Data = dataUrl.replace(/^data:image\/png;base64,/, "");
+    // const binaryString = atob(base64Data);
+    // const bytes = new Uint8Array(binaryString.length);
+    // for (let i = 0; i < binaryString.length; i++) {
+    //   bytes[i] = binaryString.charCodeAt(i);
+    // }
+    // await Neutralino.filesystem.writeBinaryFile(savePath, bytes);
+
+    // generate the image
+    const blob = await htmlToImage.toBlob(container, {
+      width: totalWidth,
+      height: totalHeight,
+      // type: "image/png",
+      style: {
+        transform: `translate(${-minX + padding}px, ${-minY + padding}px) scale(1)`,
+        width: `${totalWidth}px`,
+        height: `${totalHeight}px`,
+      },
+    });
+    const arrayBuffer = await blob.arrayBuffer();
+    const bytes = new Uint8Array(arrayBuffer);
+    await Neutralino.filesystem.writeBinaryFile(savePath, bytes);
+
+    Log.debug("Dialogue tree saved to image file.");
+  } catch (error) {
+    Log.error(error);
+  } finally {
+    // revert all back to the original state
+    originalPathStyles.forEach((item) => {
+      if (item.fillAttr !== null)
+        item.element.setAttribute("fill", item.fillAttr);
+      else item.element.removeAttribute("fill");
+
+      if (item.strokeAttr !== null)
+        item.element.setAttribute("stroke", item.strokeAttr);
+      else item.element.removeAttribute("stroke");
+
+      if (item.strokeWidth !== null)
+        item.element.setAttribute("stroke-width", item.strokeWidth);
+      else item.element.removeAttribute("stroke-width");
+
+      item.element.style.fill = item.fillStyle;
+    });
+
+    originalSvgStyles.forEach((item) => {
+      if (item.width !== null) item.element.setAttribute("width", item.width);
+      else item.element.removeAttribute("width");
+
+      if (item.height !== null)
+        item.element.setAttribute("height", item.height);
+      else item.element.removeAttribute("height");
+
+      item.element.style.width = item.cssWidth;
+      item.element.style.height = item.cssHeight;
+    });
+
+    container.style.transform = originalTransform;
+  }
+}

@@ -67,6 +67,9 @@ export function init(appState) {
     } else if (event.ctrlKey && eventKey === "3") {
       event.preventDefault();
       NodeView.centerViewOnNodes(true);
+    } else if (event.ctrlKey && eventKey === "p") {
+      event.preventDefault();
+      NodeView.saveDialogueAsImage();
     }
   });
 

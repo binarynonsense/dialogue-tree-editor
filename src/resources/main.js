@@ -611,6 +611,8 @@ async function onMenuEntryClicked(id) {
     await deleteCurrentDialogue();
   } else if (id === "renameDialogue") {
     await renameCurrentDialogue();
+  } else if (id === "saveDialogueAsImage") {
+    await NodeView.saveDialogueAsImage();
   }
   ///////////////////
   else if (id.startsWith("addNodeFromCtx_")) {

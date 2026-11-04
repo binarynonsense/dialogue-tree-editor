@@ -242,6 +242,8 @@ export async function getLicensesTexts() {
   await addLicense("ADTE - Dialogue Tree Editor", "adte.txt");
   await addLicense("DrawFlow", "drawflow.txt");
   await addLicense("Fontawesome", "fontawesome.txt");
+  await addLicense("html-to-image", "html-to-image.txt");
   await addLicense("Neutralino", "neutralino.txt");
+
   return licenses;
 }

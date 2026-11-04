@@ -246,6 +246,13 @@ const g_baseMenu = [
             text: "Rename...",
             customData: "needsDialogue",
           },
+          { text: "-" }, // separator line
+          {
+            id: "saveDialogueAsImage",
+            text: "Save as Image...",
+            shortcut: "Ctrl+P",
+            customData: "needsDialogue",
+          },
         ],
         customData:
           "needsProject noModal noBlackboard noTextEditor noDialogueList",
