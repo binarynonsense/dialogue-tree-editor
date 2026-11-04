@@ -10,6 +10,7 @@ A dialogue tree editor for game development.
 - [Design Decisions](#design-decisions)
 - [Controls](#controls)
 - [Development](#development)
+- [Screenshots](#screenshots)
 
 ## About
 
