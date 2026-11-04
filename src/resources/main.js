@@ -1301,7 +1301,6 @@ Neutralino:
 
 - enum var type?
 - switch move and remove values?
-- start open dialogue focused on start node?
 
 ----- BUGS ------
 
