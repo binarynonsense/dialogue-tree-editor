@@ -1052,12 +1052,19 @@ async function loadDialogue(dialogueId) {
     g_appState.setDialogueState(DialogueState.SAVED);
     await g_appState.setActiveDialogue(dialogueId, data);
     NodeView.updateAllNodesHtml(false);
-    NodeView.centerViewOnNodes(false);
     Inspector.reset();
     document
       .querySelector("#sidebar-node-buttons")
       .classList.remove("display-none");
-
+    // TODO: make start center view an option?
+    const startNode = NodeView.getStartNodeElement();
+    if (startNode) {
+      NodeView.selectNodeElement(startNode);
+      NodeView.centerViewOnSelectedNode();
+    } else {
+      // TODO: add one?
+      NodeView.centerViewOnNodes(false);
+    }
     return true;
   }
   return false;

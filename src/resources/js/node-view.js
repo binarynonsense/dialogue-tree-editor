@@ -911,10 +911,9 @@ export function propagateIdChanges(changedIds) {
 }
 
 export function updateAllNodesHtml(doUnsaveCheck = true) {
-  const activeModule = g_appState.editor.module;
-  const activeModuleData =
-    g_appState.editor.drawflow.drawflow[activeModule].data;
-  Object.keys(activeModuleData).forEach((nodeId) => {
+  const data =
+    g_appState.editor.drawflow.drawflow[g_appState.editor.module].data;
+  Object.keys(data).forEach((nodeId) => {
     updateNodeHtml(nodeId, doUnsaveCheck, {
       variables: Blackboard.getCombinedVariablesMap(),
       actions: Blackboard.getCombinedActionsMap(),
@@ -990,6 +989,18 @@ function removeNode(nodeElement, nodeId) {
 function canvasBackgroundClicked() {
   resetSelectionState();
   Inspector.canvasBackgroundClicked();
+}
+
+export function getStartNodeElement() {
+  const data =
+    g_appState.editor.drawflow.drawflow[g_appState.editor.module].data;
+  const ids = Object.keys(data);
+  for (let index = 0; index < ids.length; index++) {
+    const nodeId = ids[index];
+    if (data[nodeId].name === "start") {
+      return document.getElementById(`node-${nodeId}`);
+    }
+  }
 }
 
 //////////////////////////////////////////////////////////////////////////////
