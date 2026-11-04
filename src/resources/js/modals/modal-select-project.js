@@ -40,7 +40,7 @@ export async function showSelectProjectModal(
         </div>
 
         <div class="modal-actions">
-            <button type="button" id="btn-action" class="modal-btn-primary" style="display: none;"></button>
+            <button type="button" id="btn-action" class="modal-btn-primary"></button>
             ${canCancel ? `<button type="button" id="btn-cancel" class="modal-btn-cancel">Cancel</button>` : ""}
         </div>
     `;
@@ -56,8 +56,10 @@ export async function showSelectProjectModal(
 
   let selectedPath = "";
   let projectConfig = null;
+  actionBtn.textContent = "Create Project";
+  actionBtn.disabled = true;
 
-  if (startingPath) setPath(startingPath);
+  if (startingPath) setPath(startingPath, !canCancel);
 
   browseBtn.addEventListener("click", async () => {
     try {
@@ -85,7 +87,8 @@ export async function showSelectProjectModal(
     });
   }
 
-  async function setPath(folderPath) {
+  async function setPath(folderPath, onlyAllowFolderWithData) {
+    Log.test(folderPath);
     selectedPath = folderPath;
     pathInput.value = folderPath;
     pathInput.title = folderPath;
@@ -93,6 +96,7 @@ export async function showSelectProjectModal(
 
     projectConfig = await loadProjectConfig(selectedPath);
 
+    actionBtn.disabled = false;
     if (projectConfig) {
       nameInput.value = projectConfig.name ?? Path.basename(selectedPath);
       nameInput.disabled = true;
@@ -103,8 +107,16 @@ export async function showSelectProjectModal(
       nameInput.disabled = false;
       actionBtn.textContent = "Create Project";
       actionBtn.className = "modal-btn-success";
+      if (onlyAllowFolderWithData) {
+        selectedPath = "";
+        actionBtn.disabled = true;
+        nameInput.value = "";
+        nameInput.disabled = true;
+      }
+      pathInput.value = selectedPath;
+      pathInput.title = selectedPath;
+      Log.test(nameInput.disabled);
     }
-    actionBtn.style.display = "block";
   }
 
   openModal(modal, level);
