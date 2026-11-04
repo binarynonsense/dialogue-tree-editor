@@ -42,3 +42,18 @@ I designed the editor to be the source of truth for dialogues in the game, the t
 ## Development
 
 I'm programming the tool in javascript + html/css for quick development and it's built using Neutralino (I didn't want to use something as heavy as Electron for a simple tool like this so I thought it was a good oportunity to try Neutralino and learn how to use it). The node rendering and handling is based on a library called drawflow.
+
+## Screenshots
+
+<table align="center">  
+  <tr>
+    <td><img width="1266" height="693" alt="Screenshot 2026-11-04 150237" src="https://github.com/user-attachments/assets/801a0ada-edaf-49b0-89d7-1808181359e7" /></td>
+    <td><img width="1266" height="693" alt="Screenshot 2026-11-04 150310" src="https://github.com/user-attachments/assets/a6d28142-732c-4fa8-9100-e12dffe00dfd" /></td>   
+  </tr>
+  <tr>
+    <td><img width="1266" height="693" alt="Screenshot 2026-11-04 150412" src="https://github.com/user-attachments/assets/137de87d-fa06-46b8-9e77-f4bc2474ff18" /></td> 
+    <td><img width="1266" height="693" alt="Screenshot 2026-11-04 150400" src="https://github.com/user-attachments/assets/42fd8d29-fffc-4d83-8224-772ee24502b1" /></td>       
+  </tr>
+</table>
+
+
