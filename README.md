@@ -22,7 +22,9 @@ I'll only be focusing on adding or improving the things I want or need it to do 
 
 ## Design Decisions
 
-I designed the editor to be the source of truth for dialogues in the game, the tree editor has no knowledge of the game's code or data and exports the necessary data for the game to adapt to it. The dialogues are built in the editor independently of anything else:
+The editor should be simple to use and, at the very least, be able to handle small/medium size dialogues and have enough node types to represent basic dialogue trees. For more advanced workflows there are already other dialogue tools out there that are more complex but also more capable and battle-tested (I just wanted something easier and simpler).
+
+The editor is the source of truth for dialogues in the game: the tree editor has no knowledge of the game's code or data and exports the necessary data for the game to adapt to it. The dialogues are built in the editor independently of anything else:
 
 - Exporting a project will generate a series of files: a project blackboard file "project.board" and a ".dialogue" file and a ".loc" per dialogue. It's the game's task to implement the code needed to interpret them to be able to navigate a dialogue, do the corresponding node logic, manage the blackboard...
 - Variable Ids and Action Ids are created and used in the editor (for a whole project or a particular dialogue) and it's the game's task to implement the needed bridge code for them to work (I've added some example bridge code from my Unity game to the examples folder).
