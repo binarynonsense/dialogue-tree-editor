@@ -11,6 +11,7 @@ import { NodeAnchor } from "./node-anchor.js";
 import { NodeGoToAnchor } from "./node-go-to-anchor.js";
 import { NodeTreeLabel } from "./node-tree-label.js";
 
+import * as NodeView from "../node-view.js";
 import * as Log from "../logger.js";
 
 export const Type = {
@@ -83,8 +84,12 @@ export function getHtml(nodeType, nodeInfo) {
 }
 
 export function addNewNodeInNodeView(nodeType, position) {
-  if (!g_nodes.get(nodeType)?.nvAddNewNode(position)) {
-    console.warn(`No add node function for: "${nodeType}"`);
+  const nodeId = g_nodes.get(nodeType)?.nvAddNewNode(position);
+  if (!nodeId) {
+    Log.warn(`No add node function for: "${nodeType}"`);
+  } else {
+    const nodeEl = document.getElementById(`node-${nodeId}`);
+    NodeView.selectNodeElement(nodeEl, true);
   }
 }
 

@@ -33,7 +33,7 @@ export class Node {
   }
 
   nvAddNewNode(position) {
-    return false;
+    return undefined;
   }
 
   nvUpdateNodeHtml(nodeElement, nodeInfo, bbMaps) {

@@ -1000,7 +1000,10 @@ function isNodeElementSelected(nodeElement) {
   return nodeElement.classList.contains("selected");
 }
 
-export function selectNodeElement(nodeElement) {
+export function selectNodeElement(nodeElement, deselectCurrent) {
+  if (deselectCurrent) {
+    canvasBackgroundClicked();
+  }
   nodeElement.classList.add("selected");
   const id = nodeElement.id.replace("node-", "");
   const nodeInfo = g_appState.editor.getNodeFromId(id);
