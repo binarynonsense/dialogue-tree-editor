@@ -505,7 +505,7 @@ function renderVariablesTabContent() {
             <option value="bool" ${variable.type === "bool" ? "selected" : ""}>Bool (True/False)</option>
             <option value="choice" ${variable.type === "choice" ? "selected" : ""}>Choice (Enum)</option>
           </select>
-          <button class="bb-extrarow-toggle-btn ${variable.type === "choice" && variable.choice_options ? "has-content" : ""} ${variable.type !== "choice" ? "display-none" : ""}" id="bb-toggle-choice-options-${index}" title="Toggle Choice Options"><i class="fa-solid fa-bars"></i></button>
+          <button class="bb-extrarow-toggle-btn ${variable.type !== "choice" ? "display-none" : ""}" id="bb-toggle-choice-options-${index}" title="Toggle Choice Options"><i class="fa-solid fa-bars"></i></button>
         </div>
       </td>
       ${isDialogue ? `<td><div id="bb-default-val-container-${index}"></div></td>` : ""}
@@ -766,6 +766,10 @@ function renderVariablesTabContent() {
     `;
     tbody.appendChild(choiceOptionsRow);
 
+    const optionsToggleButton = mainRow.querySelector(
+      `#bb-toggle-choice-options-${index}`,
+    );
+
     updateChoices();
 
     function updateChoices() {
@@ -778,6 +782,13 @@ function renderVariablesTabContent() {
           <div class="bb-extrarow-option"><span>${option}</span><span class="bb-extrarow-option-remove-btn" data-option-index="${optionIndex}"><i class="fa-solid fa-xmark"></i></span></div>
           `;
           });
+          optionsToggleButton.classList.toggle(
+            "has-content",
+            variable.choice_options.length > 0,
+          );
+          // bb-extrarow-toggle-btn ${variable.type === "choice" && variable.choice_options ? "has-content"
+        } else {
+          optionsToggleButton.classList.toggle("has-content", false);
         }
       }
       choiceOptionsRow.querySelector(".bb-extrarow-options-list").innerHTML =
@@ -848,11 +859,9 @@ function renderVariablesTabContent() {
         );
       });
 
-    mainRow
-      .querySelector(`#bb-toggle-choice-options-${index}`)
-      .addEventListener("click", () => {
-        choiceOptionsRow.classList.toggle("collapsed");
-      });
+    optionsToggleButton.addEventListener("click", () => {
+      choiceOptionsRow.classList.toggle("collapsed");
+    });
 
     ////////////////////////////////////////////////////////////////////////////
 
