@@ -1318,8 +1318,6 @@ html-to-image:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- choice var type (started)
-  - make inpector input a select instead like in bb
 - switch move and remove values?
 
 ----- BUGS ------
