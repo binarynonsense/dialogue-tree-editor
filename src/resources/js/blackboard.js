@@ -484,6 +484,12 @@ function renderVariablesTabContent() {
   visibleVariables.forEach(({ variable, index }) => {
     const mainRow = document.createElement("tr");
     const rawDisplayId = variable.id.substring(3);
+    // sanitize
+    if (variable.type === "choice") {
+      if (!variable.choice_options || !Array.isArray(variable.choice_options)) {
+        variable.choice_options = [];
+      }
+    }
 
     // main row ///////////////////////////////////////////////////////////////
 
@@ -652,7 +658,7 @@ function renderVariablesTabContent() {
       if (variables[idx].id !== newFullId) {
         variables[idx].id = newFullId;
         markAsUnsaved();
-        onVariableChanged(idx, "id", newFullId, oldFullId);
+        // onVariableChanged(idx, "id", newFullId, oldFullId);
       }
       e.target.value = rawInput;
     });
@@ -667,12 +673,24 @@ function renderVariablesTabContent() {
         else if (newValue === "bool") variables[idx].default_value = false;
         else if (newValue === "choice") {
           variables[idx].default_value = "";
+          variables[idx].choice_options = [];
+          updateChoices();
+          const toggleChoiceOptionsButton = mainRow.querySelector(
+            `#bb-toggle-choice-options-${index}`,
+          );
+          if (toggleChoiceOptionsButton)
+            toggleChoiceOptionsButton.classList.toggle(
+              "display-none",
+              variable.type !== "choice",
+            );
         } else variables[idx].default_value = "";
+
+        if (newValue !== "choice") variables[idx].choice_options = undefined;
 
         renderDefaultVariableValueInput(mainRow, variables[idx], idx);
       }
       markAsUnsaved();
-      onVariableChanged(idx, "type", newValue, oldValue);
+      // onVariableChanged(idx, "type", newValue, oldValue);
     });
 
     mainRow.querySelector(".bb-check-read").addEventListener("change", (e) => {
@@ -681,7 +699,7 @@ function renderVariablesTabContent() {
       const newValue = e.target.checked;
       variables[idx].canRead = newValue;
       markAsUnsaved();
-      onVariableChanged(idx, "canRead", newValue, oldValue);
+      // onVariableChanged(idx, "canRead", newValue, oldValue);
     });
 
     mainRow.querySelector(".bb-check-write").addEventListener("change", (e) => {
@@ -690,7 +708,7 @@ function renderVariablesTabContent() {
       const newValue = e.target.checked;
       variables[idx].canWrite = newValue;
       markAsUnsaved();
-      onVariableChanged(idx, "canWrite", newValue, oldValue);
+      // onVariableChanged(idx, "canWrite", newValue, oldValue);
     });
 
     mainRow.querySelector(".bb-btn-delete").addEventListener("click", (e) => {
@@ -705,7 +723,7 @@ function renderVariablesTabContent() {
           variables.splice(idx, 1);
           renderCurrentTabContent();
           markAsUnsaved();
-          onVariableDeleted(removedVariable);
+          // onVariableDeleted(removedVariable);
         },
         "No",
       );
@@ -800,6 +818,7 @@ function renderVariablesTabContent() {
           const optionIndex = button.getAttribute("data-option-index");
           variable.choice_options.splice(optionIndex, 1);
           updateChoices();
+          renderDefaultVariableValueInput(mainRow, variable, index);
           markAsUnsaved();
         });
       });
@@ -840,6 +859,7 @@ function renderVariablesTabContent() {
               variable.choice_options.push(result);
               variable.choice_options.sort((a, b) => a.localeCompare(b));
               updateChoices();
+              renderDefaultVariableValueInput(mainRow, variable, index);
               markAsUnsaved();
             }
           },
@@ -883,12 +903,12 @@ function renderDefaultVariableValueInput(rowElement, variable, index) {
       .addEventListener("change", (e) => {
         variable.default_value = e.target.checked;
         markAsUnsaved();
-        onVariableChanged(
-          index,
-          "default_value",
-          e.target.checked,
-          !e.target.checked,
-        );
+        // onVariableChanged(
+        //   index,
+        //   "default_value",
+        //   e.target.checked,
+        //   !e.target.checked,
+        // );
       });
   } else if (variable.type === "number") {
     container.innerHTML = `<input type="number" class="bb-input-value" value="${variable.default_value ?? 0}">`;
@@ -899,7 +919,39 @@ function renderDefaultVariableValueInput(rowElement, variable, index) {
         const old = variable.default_value;
         variable.default_value = val;
         markAsUnsaved();
-        onVariableChanged(index, "default_value", val, old);
+        // onVariableChanged(index, "default_value", val, old);
+      });
+  } else if (variable.type === "choice") {
+    const includesOption = variable.choice_options.includes(
+      variable.default_value,
+    );
+    let html = `
+    <select class="bb-select-value ${includesOption ? "" : "bb-select-value-error"}" data-index="${index}">
+    `;
+    if (!includesOption) {
+      html += `
+      <option value="${variable.default_value}" selected disabled>${variable.default_value}</option>
+      `;
+    }
+    variable.choice_options.forEach((option) => {
+      const isEqual = variable.default_value === option;
+      html += `
+      <option value="${option}" ${isEqual ? "selected" : ""}>${option}</option>
+      `;
+    });
+    html += `
+    </select>
+    `;
+    container.innerHTML = html;
+    container
+      .querySelector(".bb-select-value")
+      .addEventListener("change", (e) => {
+        const val = e.target.value;
+        const old = variable.default_value;
+        variable.default_value = val;
+        renderDefaultVariableValueInput(rowElement, variable, index);
+        markAsUnsaved();
+        // onVariableChanged(index, "default_value", val, old);
       });
   } else {
     container.innerHTML = `<input type="text" class="bb-input-value" value="${variable.default_value ?? ""}">`;
@@ -910,7 +962,7 @@ function renderDefaultVariableValueInput(rowElement, variable, index) {
         const old = variable.default_value;
         variable.default_value = val;
         markAsUnsaved();
-        onVariableChanged(index, "default_value", val, old);
+        // onVariableChanged(index, "default_value", val, old);
       });
   }
 }
@@ -1128,7 +1180,7 @@ function renderActionsTabContent() {
       if (actions[idx].id !== newFullId) {
         actions[idx].id = newFullId;
         markAsUnsaved();
-        onVariableChanged(idx, "id", newFullId, oldFullId);
+        // onVariableChanged(idx, "id", newFullId, oldFullId);
       }
       e.target.value = rawInput;
     });
@@ -1145,7 +1197,7 @@ function renderActionsTabContent() {
           actions.splice(idx, 1);
           renderCurrentTabContent();
           markAsUnsaved();
-          onActionDeleted(removedAction);
+          // onActionDeleted(removedAction);
         },
         "No",
       );
@@ -1603,7 +1655,7 @@ function createNewAction() {
   activeDataset.push(newAction);
   renderCurrentTabContent();
   markAsUnsaved();
-  onActionCreated(newAction);
+  // onActionCreated(newAction);
 }
 
 function createNewVariable() {
@@ -1635,7 +1687,7 @@ function createNewVariable() {
   activeDataset.push(newVar);
   renderCurrentTabContent();
   markAsUnsaved();
-  onVariableCreated(newVar);
+  // onVariableCreated(newVar);
 }
 
 function createNewAnchor() {

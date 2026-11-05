@@ -298,6 +298,7 @@
   outline: none;
 }
 
+.bb-select-value,
 .bb-select-type {
   background-color: #1e1e1e;
   border: 1px solid #444;
@@ -307,9 +308,14 @@
   width: 100%;
 }
 
+.bb-select-value:focus,
 .bb-select-type:focus {
   border-color: #fff;
   outline: none;
+}
+
+.bb-select-value-error {
+  border-color: #dc3545 !important;
 }
 
 .bb-extrarow-container {
