@@ -825,7 +825,7 @@ function renderVariablesTabContent() {
           `
           Rules:
           - Must start with a letter or underscore
-          - No spaces or special characters
+          - Followed by letters, numbers or underscores
           - No duplicate names
           `,
           async (result) => {
