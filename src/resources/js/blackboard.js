@@ -786,7 +786,6 @@ function renderVariablesTabContent() {
             "has-content",
             variable.choice_options.length > 0,
           );
-          // bb-extrarow-toggle-btn ${variable.type === "choice" && variable.choice_options ? "has-content"
         } else {
           optionsToggleButton.classList.toggle("has-content", false);
         }
