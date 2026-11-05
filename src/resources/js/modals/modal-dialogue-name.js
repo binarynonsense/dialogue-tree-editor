@@ -54,6 +54,8 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
   const actionBtn = window.querySelector("#btn-action");
   const cancelBtn = window.querySelector("#btn-cancel");
 
+  if (dialogueInfo) templateSelect.parentElement.classList.add("display-none");
+
   function checkValid() {
     if (nameInput.value === "" || fileNameInput.value === "") {
       actionBtn.disabled = true;
