@@ -806,6 +806,11 @@ export class Node {
         class="inspector-checkbox-label"
       ></label>
     </div>
+    <!-- select input type -->
+    <select
+      id="${"ins-value-select-" + index}"
+      class="inspector-select">
+    </select>
     <small class="inspector-help-text"
       >${isAction ? "List of comma-separated parameters." : "Value must match the variable type (number, text, boolean)."}</small
     >
@@ -824,6 +829,7 @@ export class Node {
     const valueCheckboxLabel = container.querySelector(
       "#ins-value-checkbox-label-" + index,
     );
+    const valueSelect = container.querySelector("#ins-value-select-" + index);
 
     const datasetId = idInput.dataset[`id-${index}`];
     const bb = isAction
@@ -834,9 +840,9 @@ export class Node {
 
     const updateValueElements = (newValue) => {
       if (bbDataType === "bool") {
-        if (valueInput) valueInput.classList.add("ins-hidden");
-        if (valueCheckboxWrapper)
-          valueCheckboxWrapper.classList.remove("ins-hidden");
+        valueInput.classList.add("ins-hidden");
+        valueSelect.classList.add("ins-hidden");
+        valueCheckboxWrapper.classList.remove("ins-hidden");
         if (newValue !== null && valueCheckbox) {
           valueCheckbox.checked = newValue === true || newValue === "true";
         }
@@ -855,29 +861,53 @@ export class Node {
           updatedData[valueDataKey] = valueCheckbox.checked;
           this._insUpdateNodeInfo(nodeInfo, updatedData);
         }
+      } else if (bbDataType === "choice") {
+        valueCheckboxWrapper.classList.add("ins-hidden");
+        valueInput.classList.add("ins-hidden");
+        valueSelect.classList.remove("ins-hidden");
+        ////
+        const includesOption = bbData.choice_options.includes(newValue);
+        let html = ``;
+        if (!includesOption) {
+          html += `
+          <option value="${newValue}" selected disabled>${newValue}</option>
+          `;
+        }
+        bbData.choice_options.forEach((option) => {
+          const isEqual = newValue === option;
+          html += `
+          <option value="${option}" ${isEqual ? "selected" : ""}>${option}</option>
+          `;
+        });
+        valueSelect.innerHTML = html;
+        ////
+        if (newValue !== null) {
+          valueSelect.value = newValue;
+        }
+        if (
+          !bbData.choice_options ||
+          !bbData.choice_options.includes(newValue)
+        ) {
+          valueSelect.classList.add("inspector-field-error");
+        } else {
+          valueSelect.classList.remove("inspector-field-error");
+        }
       } else {
-        if (valueCheckboxWrapper)
-          valueCheckboxWrapper.classList.add("ins-hidden");
-        if (valueInput) {
-          valueInput.classList.remove("ins-hidden");
-          if (newValue !== null) {
-            valueInput.value = newValue;
-          }
-          const trimmed = valueInput.value.trim();
-          const isNumberValid =
-            /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
+        // number or text
+        valueCheckboxWrapper.classList.add("ins-hidden");
+        valueSelect.classList.add("ins-hidden");
+        valueInput.classList.remove("ins-hidden");
+        if (newValue !== null) {
+          valueInput.value = newValue;
+        }
+        const trimmed = valueInput.value.trim();
+        const isNumberValid =
+          /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
 
-          if (bbDataType === "number" && !isNumberValid) {
-            valueInput.classList.add("inspector-field-error");
-          } else if (
-            bbDataType === "choice" &&
-            (!bbData.choice_options ||
-              !bbData.choice_options.includes(newValue))
-          ) {
-            valueInput.classList.add("inspector-field-error");
-          } else {
-            valueInput.classList.remove("inspector-field-error");
-          }
+        if (bbDataType === "number" && !isNumberValid) {
+          valueInput.classList.add("inspector-field-error");
+        } else {
+          valueInput.classList.remove("inspector-field-error");
         }
       }
     };
@@ -898,6 +928,14 @@ export class Node {
       updateValueElements(valueCheckbox.checked);
       const updatedData = { ...nodeInfo.data };
       updatedData[valueDataKey] = valueCheckbox.checked;
+      //
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
+    });
+
+    valueSelect.addEventListener("change", () => {
+      updateValueElements(valueSelect.value);
+      const updatedData = { ...nodeInfo.data };
+      updatedData[valueDataKey] = valueSelect.value;
       //
       this._insUpdateNodeInfo(nodeInfo, updatedData);
     });

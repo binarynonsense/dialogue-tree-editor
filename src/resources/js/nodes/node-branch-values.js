@@ -138,6 +138,12 @@ export class NodeBranchValues extends Node {
   }
 
   _insAddValues(index, container, nodeElement, nodeInfo) {
+    const idInput = container.querySelector("#ins-id-input-" + index);
+    const datasetId = idInput.dataset[`id-${index}`];
+    const bb = Blackboard.getCombinedVariables();
+    const bbData = bb.find((entry) => entry.id === datasetId);
+    const bbDataType = bbData ? bbData.type : "text";
+    ///
     const getInputHtml = (index, value) => {
       return `
       <input
@@ -156,13 +162,53 @@ export class NodeBranchValues extends Node {
         checkValues();
       });
     };
-
+    ///
+    const getSelectHtml = (index, value = "") => {
+      let html = `
+      <select
+      id="${"ins-value-select-0-" + index}"
+      class="inspector-select">
+      `;
+      ///
+      const includesOption = bbData.choice_options.includes(value);
+      if (!includesOption) {
+        html += `
+          <option value="${value}" selected disabled>${value}</option>
+          `;
+      }
+      bbData.choice_options.forEach((option) => {
+        const isEqual = value === option;
+        html += `
+          <option value="${option}" ${isEqual ? "selected" : ""}>${option}</option>
+          `;
+      });
+      ///
+      html += `
+      </select>
+      `;
+      return html;
+    };
+    const addSelectHandler = (nodeInfo, select, dataKey) => {
+      select.addEventListener("input", () => {
+        const updatedData = { ...nodeInfo.data };
+        updatedData[dataKey] = select.value;
+        this._insUpdateNodeInfo(nodeInfo, updatedData);
+        checkValues();
+      });
+    };
     ///
     const values = getOrderedDataValues(nodeInfo.data);
     let inputs = `<div id="ins-values-inputs" class="inspector-inputs-group"> `;
-    values.forEach((value, index) => {
-      inputs += getInputHtml(index, value);
-    });
+    if (bbDataType === "choice") {
+      values.forEach((value, index) => {
+        inputs += getSelectHtml(index, value);
+      });
+    } else {
+      values.forEach((value, index) => {
+        inputs += getInputHtml(index, value);
+      });
+    }
+
     inputs += `</div> `;
     ///
     const html = `
@@ -194,42 +240,56 @@ export class NodeBranchValues extends Node {
     container.insertAdjacentHTML("beforeend", html);
 
     ////
-    const idInput = container.querySelector("#ins-id-input-" + index);
     const addButton = container.querySelector("#ins-btn-values-add");
     const removeButton = container.querySelector("#ins-btn-values-remove");
     const inputsDiv = container.querySelector("#ins-values-inputs");
     ///
-    values.forEach((value, index) => {
-      addInputHandler(
-        nodeInfo,
-        container.querySelector("#ins-value-input-0-" + index),
-        "var_val_0_" + index,
-      );
-    });
+    if (bbDataType === "choice") {
+      values.forEach((value, index) => {
+        addSelectHandler(
+          nodeInfo,
+          container.querySelector("#ins-value-select-0-" + index),
+          "var_val_0_" + index,
+        );
+      });
+    } else {
+      values.forEach((value, index) => {
+        addInputHandler(
+          nodeInfo,
+          container.querySelector("#ins-value-input-0-" + index),
+          "var_val_0_" + index,
+        );
+      });
+    }
 
     ///
-
-    const datasetId = idInput.dataset[`id-${index}`];
-    const bb = Blackboard.getCombinedVariables();
-    const bbData = bb.find((entry) => entry.id === datasetId);
-    const bbDataType = bbData ? bbData.type : "text";
 
     addButton.addEventListener("click", () => {
       // const count = Object.keys(nodeInfoData).filter((key) =>
       //   key.startsWith("var_val_0_"),
       // ).length;
       const count = inputsDiv.childElementCount;
-      const html = getInputHtml(count);
+      const html =
+        bbDataType === "choice" ? getSelectHtml(count) : getInputHtml(count);
       inputsDiv.insertAdjacentHTML("beforeend", html);
       const updatedData = { ...nodeInfo.data };
       updatedData["var_val_0_" + count] = "";
       this._insUpdateNodeInfo(nodeInfo, updatedData);
       checkValues();
-      addInputHandler(
-        nodeInfo,
-        container.querySelector("#ins-value-input-0-" + count),
-        "var_val_0_" + count,
-      );
+      if (bbDataType === "choice") {
+        addSelectHandler(
+          nodeInfo,
+          container.querySelector("#ins-value-select-0-" + count),
+          "var_val_0_" + count,
+        );
+      } else {
+        addInputHandler(
+          nodeInfo,
+          container.querySelector("#ins-value-input-0-" + count),
+          "var_val_0_" + count,
+        );
+      }
+
       // TODO: check data to see if correct?
     });
 
@@ -248,7 +308,10 @@ export class NodeBranchValues extends Node {
     const checkValues = () => {
       const values = getOrderedDataValues(nodeInfo.data);
       values.forEach((value, index) => {
-        const input = container.querySelector("#ins-value-input-0-" + index);
+        const input =
+          bbDataType === "choice"
+            ? container.querySelector("#ins-value-select-0-" + index)
+            : container.querySelector("#ins-value-input-0-" + index);
         if (input) {
           const isValid = this._isValueValid(value, bbDataType, bbData);
           input.classList.toggle("inspector-field-error", !isValid);
