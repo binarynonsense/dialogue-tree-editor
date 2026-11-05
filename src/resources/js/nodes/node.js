@@ -212,9 +212,10 @@ export class Node {
       let activeVarType = "text";
       if (!bbVariablesMap)
         bbVariablesMap = Blackboard.getCombinedVariablesMap();
+      let variableDef;
       varIdDiv.textContent = `${nodeInfoData["var_id_" + index]}` ?? "";
       if (nodeInfoData["var_id_" + index]) {
-        const variableDef = bbVariablesMap.get(nodeInfoData["var_id_" + index]);
+        variableDef = bbVariablesMap.get(nodeInfoData["var_id_" + index]);
         if (variableDef) {
           activeVarType = variableDef.type;
           varIdDiv.classList.remove("field-error");
@@ -252,6 +253,15 @@ export class Node {
             } else {
               varValDiv.textContent = rawVal;
               varValDiv.classList.remove("field-error");
+              varValDiv.classList.remove("field-warning");
+            }
+          } else if (activeVarType === "choice") {
+            varValDiv.textContent = rawVal;
+            if (variableDef.choice_options.includes(rawVal)) {
+              varValDiv.classList.remove("field-error");
+              varValDiv.classList.remove("field-warning");
+            } else {
+              varValDiv.classList.add("field-error");
               varValDiv.classList.remove("field-warning");
             }
           } else {
@@ -738,16 +748,18 @@ export class Node {
     const nodeVars = nodeInfo.data || {};
     conditionSelect.value = nodeVars["condition_" + index] || "equal";
 
-    const isNumber = bbDataType === "number";
-    if (!isNumber && conditionSelect.value !== "equal") {
-      conditionSelect.value = "equal";
+    const isNotNumber = bbDataType !== "number";
+    if (isNotNumber) {
+      if (conditionSelect.value !== "equal") {
+        conditionSelect.value = "equal";
+        const updatedData = { ...nodeInfo.data };
+        updatedData["condition_" + index] = conditionSelect.value;
+        //
+        this._insUpdateNodeInfo(nodeInfo, updatedData);
+      }
       Array.from(conditionSelect.options).forEach((option) => {
-        if (option.value !== "equal") option.disabled = !isNumber;
+        if (option.value !== "equal") option.disabled = true;
       });
-      const updatedData = { ...nodeInfo.data };
-      updatedData["condition_" + index] = conditionSelect.value;
-      //
-      this._insUpdateNodeInfo(nodeInfo, updatedData);
     }
 
     ////
@@ -856,6 +868,12 @@ export class Node {
             /^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "" && trimmed !== "-";
 
           if (bbDataType === "number" && !isNumberValid) {
+            valueInput.classList.add("inspector-field-error");
+          } else if (
+            bbDataType === "choice" &&
+            (!bbData.choice_options ||
+              !bbData.choice_options.includes(newValue))
+          ) {
             valueInput.classList.add("inspector-field-error");
           } else {
             valueInput.classList.remove("inspector-field-error");

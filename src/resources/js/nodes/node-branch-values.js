@@ -75,9 +75,10 @@ export class NodeBranchValues extends Node {
     const index = idDiv.dataset.index; // 0
     const id = "var_id_" + index;
     let type = "text";
+    let bbData;
     if (!bbVariablesMap) bbVariablesMap = Blackboard.getCombinedVariablesMap();
     if (nodeInfoData[id]) {
-      const bbData = bbVariablesMap.get(nodeInfoData[id]);
+      bbData = bbVariablesMap.get(nodeInfoData[id]);
       idDiv.textContent = nodeInfoData[id];
       if (bbData) {
         type = bbData.type;
@@ -102,7 +103,7 @@ export class NodeBranchValues extends Node {
       values.forEach((value, index) => {
         if (index > 0) mixedVal += ` `;
         mixedVal += `<span style="opacity: 0.5;">[</span>${value}<span style="opacity: 0.5;">]</span>`;
-        const isValid = this._isValueValid(value, type);
+        const isValid = this._isValueValid(value, type, bbData);
         if (!isValid) {
           areAllValid = false;
         }
@@ -249,7 +250,7 @@ export class NodeBranchValues extends Node {
       values.forEach((value, index) => {
         const input = container.querySelector("#ins-value-input-0-" + index);
         if (input) {
-          const isValid = this._isValueValid(value, bbDataType);
+          const isValid = this._isValueValid(value, bbDataType, bbData);
           input.classList.toggle("inspector-field-error", !isValid);
         } else {
           Log.error("[Inspector] value with no input: " + index);
@@ -283,7 +284,7 @@ export class NodeBranchValues extends Node {
   // HELPERS /////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
-  _isValueValid(value, type) {
+  _isValueValid(value, type, bbData) {
     let isValid = true;
     if (type === "bool") {
       const trimmed = String(value).trim();
@@ -293,6 +294,11 @@ export class NodeBranchValues extends Node {
     } else if (type === "number") {
       const trimmed = String(value).trim();
       if (!/^-?\d*\.?\d*$/.test(trimmed) && trimmed !== "-") {
+        isValid = false;
+      }
+    } else if (type === "choice") {
+      const options = bbData.choice_options;
+      if (!options || !options.includes(value)) {
         isValid = false;
       }
     } else {
