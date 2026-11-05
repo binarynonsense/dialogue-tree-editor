@@ -1838,6 +1838,8 @@ function saveChanges() {
   // this way when saving dialogue, project will be saved too
   // so if only project blackboard is changed it would be saved only if user
   // conciously saves
+  // NOTE: wrong, currently the saved project bb changes are saved to file
+  // inmediately and also on close
   NodeView.updateAllNodesHtml(); // marks dialogue as unsaved
   Inspector.refreshView();
 
