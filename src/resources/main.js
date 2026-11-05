@@ -1313,12 +1313,12 @@ html-to-image:
 
 ----- SOON -----
 
-- use in game (already started)
+- use in game (started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- enum var type?
+- choice var type (started)
 - switch move and remove values?
 
 ----- BUGS ------
@@ -1327,6 +1327,10 @@ html-to-image:
 
 ----------------
 
+- saving changes
+  - currently project bb changes are saved to file when bb changes are applied
+  bad?
+  - currently changing dialogue discards changes without asking
 - bottom bar
   - use extra section?
 - inspector
