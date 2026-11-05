@@ -7,20 +7,24 @@
 
 import * as Log from "../logger.js";
 
-import { openModal, closeModal, Level } from "./modals.js";
+import { openModal, closeModal } from "./modals.js";
 
 export function showEditText(
+  level,
   titleText,
   inputLabelText,
   currentValue,
+  messageText,
   onConfirm,
+  onValidateInput,
 ) {
-  const level = Level.NODE_VIEW;
   const modal = document.createElement("div");
   modal.className = "modal-overlay";
 
   const window = document.createElement("div");
   window.className = "modal-container";
+
+  if (messageText) messageText = messageText.replace(/\n/g, "<br>");
 
   window.innerHTML = `
         <div class="modal-title">${titleText}</div>
@@ -29,6 +33,15 @@ export function showEditText(
             <label>${inputLabelText}</label>
             <input type="text" id="edit-input-field" value="${currentValue}" autocomplete="off" />
         </div>
+
+        ${
+          messageText
+            ? `
+        <div class="modal-message">
+            <p>${messageText}</p>
+        </div>`
+            : ""
+        }        
 
         <div class="modal-actions">
             <button type="button" id="btn-edit-ok" class="modal-btn-primary">OK</button>
@@ -47,7 +60,12 @@ export function showEditText(
   inputField.select();
 
   const validateInput = () => {
-    const isValid = inputField.value.trim().length > 0;
+    let isValid = true;
+    if (typeof onValidateInput === "function") {
+      isValid = onValidateInput(inputField);
+    } else {
+      isValid = inputField.value.trim().length > 0;
+    }
     okBtn.disabled = !isValid;
   };
 

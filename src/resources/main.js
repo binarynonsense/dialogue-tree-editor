@@ -742,9 +742,11 @@ async function renameCurrentProject() {
   if (!g_appState.project.data) return;
 
   Modals.showEditText(
+    Modals.Level.NODE_VIEW,
     "Rename Project",
     "Name",
     g_appState.project.data.name,
+    undefined,
     async (result) => {
       if (result !== g_appState.project.data.name) {
         g_appState.project.data.name = result;

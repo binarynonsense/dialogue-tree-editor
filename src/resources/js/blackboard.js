@@ -216,7 +216,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
     <div id="blackboard-panel" class="bb-panel">
       <div class="bb-header">
         <h2><i class="fa-solid fa-chalkboard"></i><span>${g_selectCallback ? "Blackboard :: Select ID" : "Blackboard"}</span></h2>
-        <button class="bb-close-btn" id="bb-btn-close-panel">&times;</button>
+        <button class="bb-close-btn" id="bb-btn-close-panel"><i class="fa-solid fa-xmark"></i></button>
       </div>
       
       <div class="bb-toolbar">
@@ -454,6 +454,7 @@ function renderVariablesTabContent() {
   if (!tbody || !tableHeader) return;
 
   const isDialogue = g_currentTab === Tab.DIALOGUE_VARIABLES;
+  const totalColumns = isDialogue ? 6 : 5;
   const variables = isDialogue
     ? g_tempDialogueVariables
     : g_tempProjectVariables;
@@ -484,6 +485,8 @@ function renderVariablesTabContent() {
     const mainRow = document.createElement("tr");
     const rawDisplayId = variable.id.substring(3);
 
+    // main row ///////////////////////////////////////////////////////////////
+
     mainRow.innerHTML = `
       <td>
         <div class="bb-id-wrapper">
@@ -491,15 +494,19 @@ function renderVariablesTabContent() {
             <span class="bb-prefix">${prefix}</span>
             <input type="text" class="bb-input-id-raw" value="${rawDisplayId}" data-index="${index}">
           </div>
-          <button class="bb-desc-toggle-btn ${variable.description ? "has-content" : ""}" id="bb-toggle-desc-${index}" title="Edit Description">☰</button>
+          <button class="bb-extrarow-toggle-btn ${variable.description ? "has-content" : ""}" id="bb-toggle-desc-${index}" title="Toggle Description"><i class="fa-solid fa-bars"></i></button>
         </div>
       </td>
       <td>
-        <select class="bb-select-type" data-index="${index}">
-          <option value="text" ${variable.type === "text" ? "selected" : ""}>Text</option>
-          <option value="number" ${variable.type === "number" ? "selected" : ""}>Number</option>
-          <option value="bool" ${variable.type === "bool" ? "selected" : ""}>Boolean</option>
-        </select>
+        <div class="bb-id-wrapper">
+          <select class="bb-select-type" data-index="${index}">
+            <option value="text" ${variable.type === "text" ? "selected" : ""}>Text</option>
+            <option value="number" ${variable.type === "number" ? "selected" : ""}>Number</option>
+            <option value="bool" ${variable.type === "bool" ? "selected" : ""}>Bool (True/False)</option>
+            <option value="choice" ${variable.type === "choice" ? "selected" : ""}>Choice (Enum)</option>
+          </select>
+          <button class="bb-extrarow-toggle-btn ${variable.type === "choice" && variable.choice_options ? "has-content" : ""} ${variable.type !== "choice" ? "display-none" : ""}" id="bb-toggle-choice-options-${index}" title="Toggle Choice Options"><i class="fa-solid fa-bars"></i></button>
+        </div>
       </td>
       ${isDialogue ? `<td><div id="bb-default-val-container-${index}"></div></td>` : ""}
       <td><input type="checkbox" class="bb-check-read" ${variable.canRead ? "checked" : ""} data-index="${index}"></td>
@@ -511,29 +518,9 @@ function renderVariablesTabContent() {
       </td>
 
     `;
+    tbody.appendChild(mainRow);
 
-    const descriptionRow = document.createElement("tr");
-    descriptionRow.className = "bb-drawer-row collapsed";
-    descriptionRow.id = `bb-drawer-row-${index}`;
-
-    const totalColumns = isDialogue ? 6 : 5;
-    descriptionRow.innerHTML = `
-      <td colspan="${totalColumns}">
-        <div class="bb-desc-container">
-          <textarea class="bb-textarea-desc" placeholder="(Optional) Add the variable's description here..." data-index="${index}">${variable.description || ""}</textarea>
-        </div>
-      </td>
-    `;
-
-    if (isDialogue) {
-      renderDefaultVariableValueInput(mainRow, variable, index);
-    }
-
-    mainRow
-      .querySelector(`#bb-toggle-desc-${index}`)
-      .addEventListener("click", () => {
-        descriptionRow.classList.toggle("collapsed");
-      });
+    // events ////
 
     if (g_selectCallback) {
       mainRow
@@ -623,21 +610,6 @@ function renderVariablesTabContent() {
         }
       });
 
-    const textareaDesc = descriptionRow.querySelector(".bb-textarea-desc");
-    textareaDesc.addEventListener("input", (e) => {
-      const index = parseInt(e.target.dataset.index);
-      const textVal = e.target.value;
-      variables[index].description = textVal;
-
-      const toggleBtn = mainRow.querySelector(`#bb-toggle-desc-${index}`);
-      if (textVal.trim()) {
-        toggleBtn.classList.add("has-content");
-      } else {
-        toggleBtn.classList.remove("has-content");
-      }
-      markAsUnsaved();
-    });
-
     const inputIdRaw = mainRow.querySelector(".bb-input-id-raw");
     inputIdRaw.addEventListener("input", (e) => {
       const start = e.target.selectionStart;
@@ -689,17 +661,16 @@ function renderVariablesTabContent() {
       const idx = parseInt(e.target.dataset.index);
       const oldValue = variables[idx].type;
       const newValue = e.target.value;
-
       variables[idx].type = newValue;
-
       if (isDialogue) {
         if (newValue === "number") variables[idx].default_value = 0;
         else if (newValue === "bool") variables[idx].default_value = false;
-        else variables[idx].default_value = "";
+        else if (newValue === "choice") {
+          variables[idx].default_value = "";
+        } else variables[idx].default_value = "";
 
         renderDefaultVariableValueInput(mainRow, variables[idx], idx);
       }
-
       markAsUnsaved();
       onVariableChanged(idx, "type", newValue, oldValue);
     });
@@ -740,8 +711,154 @@ function renderVariablesTabContent() {
       );
     });
 
-    tbody.appendChild(mainRow);
+    // extra rows //////////////////////////////////////////////////////////////
+
+    const descriptionRow = document.createElement("tr");
+    descriptionRow.className = "bb-extrarow collapsed";
+    descriptionRow.id = `bb-extrarow-${index}`;
+    descriptionRow.innerHTML = `
+      <td colspan="${totalColumns}">
+        <div class="bb-extrarow-container">
+          <span class="bb-extrarow-label">Description</span>
+          <textarea class="bb-extrarow-textarea" placeholder="(Optional) Add the variable's description here..." data-index="${index}">${variable.description || ""}</textarea>
+        </div>
+      </td>
+    `;
     tbody.appendChild(descriptionRow);
+
+    const descriptionText = descriptionRow.querySelector(
+      ".bb-extrarow-textarea",
+    );
+    descriptionText.addEventListener("input", (e) => {
+      const index = parseInt(e.target.dataset.index);
+      const textVal = e.target.value;
+      variables[index].description = textVal;
+      const toggleBtn = mainRow.querySelector(`#bb-toggle-desc-${index}`);
+      if (textVal.trim()) {
+        toggleBtn.classList.add("has-content");
+      } else {
+        toggleBtn.classList.remove("has-content");
+      }
+      markAsUnsaved();
+    });
+
+    mainRow
+      .querySelector(`#bb-toggle-desc-${index}`)
+      .addEventListener("click", () => {
+        descriptionRow.classList.toggle("collapsed");
+      });
+
+    ///////////
+
+    const choiceOptionsRow = document.createElement("tr");
+    choiceOptionsRow.className = "bb-extrarow collapsed";
+    choiceOptionsRow.id = `bb-extrarow-${index}`;
+    choiceOptionsRow.innerHTML = `
+      <td colspan="${totalColumns}">
+        <div class="bb-extrarow-container">
+          <span class="bb-extrarow-label">Choice Options</span>
+          <div class="bb-extrarow-options">
+            <button class="bb-btn-add-option" title="Add Option"><i class="fa-solid fa-plus"></i></button>  
+            <div class="bb-extrarow-options-list"></div>
+          </div>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(choiceOptionsRow);
+
+    updateChoices();
+
+    function updateChoices() {
+      let html = "";
+      if (variable.type === "choice") {
+        // TODO: on load -> check valid? reorder alphabetically also here?
+        if (variable.choice_options && Array.isArray(variable.choice_options)) {
+          variable.choice_options.forEach((option, optionIndex) => {
+            html += `
+          <div class="bb-extrarow-option"><span>${option}</span><span class="bb-extrarow-option-remove-btn" data-option-index="${optionIndex}"><i class="fa-solid fa-xmark"></i></span></div>
+          `;
+          });
+        }
+      }
+      choiceOptionsRow.querySelector(".bb-extrarow-options-list").innerHTML =
+        html;
+      const removeBtns = choiceOptionsRow.querySelectorAll(
+        ".bb-extrarow-option-remove-btn",
+      );
+      removeBtns.forEach((button) => {
+        button.addEventListener("click", async (e) => {
+          const optionIndex = button.getAttribute("data-option-index");
+          variable.choice_options.splice(optionIndex, 1);
+          updateChoices();
+          markAsUnsaved();
+        });
+      });
+    }
+
+    function isValidChoiceOption(name) {
+      if (!name || name.trim() === "") return false;
+      // enum style restrictions
+      // ^[a-zA-Z_] = start with a letter or underscore
+      // [a-zA-Z0-9_]*$ = followed by letters, numbers or underscores
+      const regex = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+      return regex.test(name);
+    }
+
+    choiceOptionsRow
+      .querySelector(".bb-btn-add-option")
+      .addEventListener("click", async (e) => {
+        Modals.showEditText(
+          Modals.Level.BLACKBOARD,
+          "Choose Option Name",
+          "Name",
+          "",
+          `
+          Rules:
+          - Must start with a letter or underscore
+          - No spaces or special characters
+          - No duplicate names
+          `,
+          async (result) => {
+            if (result) {
+              // NOTE: already trimmed from the modal
+              if (
+                !variable.choice_options ||
+                !Array.isArray(variable.choice_options)
+              ) {
+                variable.choice_options = [];
+              }
+              variable.choice_options.push(result);
+              variable.choice_options.sort((a, b) => a.localeCompare(b));
+              updateChoices();
+              markAsUnsaved();
+            }
+          },
+          (input) => {
+            const value = input.value;
+            if (
+              isValidChoiceOption(value) &&
+              (!variable.choice_options ||
+                !variable.choice_options.includes(value))
+            ) {
+              return true;
+            } else {
+              return false;
+            }
+          },
+        );
+      });
+
+    mainRow
+      .querySelector(`#bb-toggle-choice-options-${index}`)
+      .addEventListener("click", () => {
+        choiceOptionsRow.classList.toggle("collapsed");
+      });
+
+    ////////////////////////////////////////////////////////////////////////////
+
+    if (isDialogue) {
+      renderDefaultVariableValueInput(mainRow, variable, index);
+    }
   });
 }
 
@@ -830,7 +947,7 @@ function renderActionsTabContent() {
             <span class="bb-prefix">${prefix}</span>
             <input type="text" class="bb-input-id-raw" value="${rawDisplayId}" data-index="${index}">
           </div>
-          <button class="bb-desc-toggle-btn ${action.description ? "has-content" : ""}" id="bb-toggle-desc-${index}" title="Edit Description">☰</button>
+          <button class="bb-extrarow-toggle-btn ${action.description ? "has-content" : ""}" id="bb-toggle-desc-${index}" title="Edit Description"><i class="fa-solid fa-bars"></i></button>
         </div>
       </td>
       <td>
@@ -841,14 +958,15 @@ function renderActionsTabContent() {
     `;
 
     const descriptionRow = document.createElement("tr");
-    descriptionRow.className = "bb-drawer-row collapsed";
-    descriptionRow.id = `bb-drawer-row-${index}`;
+    descriptionRow.className = "bb-extrarow collapsed";
+    descriptionRow.id = `bb-extrarow-${index}`;
 
     const totalColumns = 2;
     descriptionRow.innerHTML = `
       <td colspan="${totalColumns}">
-        <div class="bb-desc-container">
-          <textarea class="bb-textarea-desc" placeholder="(Optional) Add the action's description here..." data-index="${index}">${action.description || ""}</textarea>
+        <div class="bb-extrarow-container">
+          <span class="bb-extrarow-label">Description</span>
+          <textarea class="bb-extrarow-textarea" placeholder="(Optional) Add the action's description here..." data-index="${index}">${action.description || ""}</textarea>
         </div>
       </td>
     `;
@@ -947,7 +1065,7 @@ function renderActionsTabContent() {
         }
       });
 
-    const textareaDesc = descriptionRow.querySelector(".bb-textarea-desc");
+    const textareaDesc = descriptionRow.querySelector(".bb-extrarow-textarea");
     textareaDesc.addEventListener("input", (e) => {
       const index = parseInt(e.target.dataset.index);
       const textVal = e.target.value;

@@ -25,7 +25,7 @@ export function open(initialText, onSave, onCancel = null) {
     <div id="text-editor-panel" class="bb-panel">
       <div class="bb-header">
         <h2><i class="fa-solid fa-pen-to-square"></i><span>Text Editor</span></h2>
-        <button class="bb-close-btn" id="te-btn-close-x">&times;</button>
+        <button class="bb-close-btn" id="te-btn-close-x"><i class="fa-solid fa-xmark"></i></button>
       </div>
       
       <div class="te-content">
