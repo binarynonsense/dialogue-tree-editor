@@ -1319,6 +1319,7 @@ html-to-image:
   - make test dialogues in unity
 
 - choice var type (started)
+  - make inpector input a select instead like in bb
 - switch move and remove values?
 
 ----- BUGS ------
