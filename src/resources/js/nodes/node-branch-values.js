@@ -240,8 +240,10 @@ export class NodeBranchValues extends Node {
     container.insertAdjacentHTML("beforeend", html);
 
     ////
-    const addButton = container.querySelector("#ins-btn-values-add");
-    const removeButton = container.querySelector("#ins-btn-values-remove");
+    const addNewValueButton = container.querySelector("#ins-btn-values-add");
+    const removeLastValueButton = container.querySelector(
+      "#ins-btn-values-remove",
+    );
     const inputsDiv = container.querySelector("#ins-values-inputs");
     ///
     if (bbDataType === "choice") {
@@ -264,7 +266,7 @@ export class NodeBranchValues extends Node {
 
     ///
 
-    addButton.addEventListener("click", () => {
+    addNewValueButton.addEventListener("click", () => {
       // const count = Object.keys(nodeInfoData).filter((key) =>
       //   key.startsWith("var_val_0_"),
       // ).length;
@@ -293,7 +295,7 @@ export class NodeBranchValues extends Node {
       checkValues();
     });
 
-    removeButton.addEventListener("click", () => {
+    removeLastValueButton.addEventListener("click", () => {
       const count = inputsDiv.childElementCount;
       if (count <= 0) return;
       inputsDiv.lastElementChild.remove();
@@ -320,9 +322,9 @@ export class NodeBranchValues extends Node {
       });
       //
       if (values.length <= 0) {
-        removeButton.disabled = true;
+        removeLastValueButton.disabled = true;
       } else {
-        removeButton.disabled = false;
+        removeLastValueButton.disabled = false;
       }
     };
 

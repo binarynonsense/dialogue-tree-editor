@@ -68,7 +68,7 @@ export class Node {
   nvOnConnectionRemoved(connection, sourceNodeInfo, targetNodeInfo) {}
 
   ////////////////////////////////////////////////////////////////////////////
-  // NODE VIEW HELPERS ///////////////////////////////////////////////////////
+  // NODEVIEW NODE HELPERS ///////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
   _nvAddNewNode(name, data, numInputs, numOutputs, position) {
@@ -91,76 +91,13 @@ export class Node {
     const rect = container.getBoundingClientRect();
     const canvasContentElement = container.querySelector(".drawflow");
     const transformRect = canvasContentElement.getBoundingClientRect();
-
     const hasCoordinates =
       position && position.x !== undefined && position.y !== undefined;
     const referenceX = hasCoordinates ? position.x : rect.left + rect.width / 2;
     const referenceY = hasCoordinates ? position.y : rect.top + rect.height / 2;
-
     let targetX = (referenceX - transformRect.left) / editor.zoom;
     let targetY = (referenceY - transformRect.top) / editor.zoom;
-
     return { x: targetX - 220 / 2, y: targetY - 0 };
-  }
-
-  _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
-    if (!nodeElement || !nodeInfo) return;
-    const outputsContainer = nodeElement.querySelector(".outputs");
-    if (!outputsContainer) return;
-    const nodeId = nodeInfo.id;
-    let currentCount = outputsContainer.children.length;
-    if (currentCount !== desiredCount) {
-      // add outputs
-      while (currentCount < desiredCount) {
-        currentCount++;
-        this._editor.addNodeOutput(nodeId);
-      }
-      // remove outputs
-      while (currentCount > desiredCount) {
-        const outputName = `output_${currentCount}`;
-        this._editor.removeNodeOutput(nodeId, outputName);
-        currentCount--;
-      }
-      // update node view and state
-      this._editor.updateConnectionNodes(`node-${nodeId}`);
-      this._appState.setDialogueState(DialogueState.UNSAVED);
-    }
-  }
-
-  // TODO: untested / unused, made it for the future
-  _nvDeleteUnconnectedExtraOutputs(nodeElement, nodeInfo, minimumCount) {
-    if (!nodeElement || !nodeInfo) return;
-    const outputsContainer = nodeElement.querySelector(".outputs");
-    if (!outputsContainer) return;
-    const nodeId = nodeInfo.id;
-    let currentCount = outputsContainer.children.length;
-    if (currentCount > minimumCount) {
-      // remove outputs
-      while (currentCount > minimumCount) {
-        const outputName = `output_${currentCount}`;
-        const internalOutput =
-          this._editor.drawflow.drawflow[this._editor.module].data[nodeId]
-            .outputs[outputName];
-        // only delete if it has no active connections
-        if (
-          internalOutput &&
-          (!internalOutput.connections ||
-            internalOutput.connections.length === 0)
-        ) {
-          this._editor.removeNodeOutput(nodeId, outputName);
-          outputsContainer.removeChild(outputsContainer.lastChild);
-          delete this._editor.drawflow.drawflow[this._editor.module].data[
-            nodeId
-          ].outputs[outputName];
-          currentCount--;
-        } else {
-          break;
-        }
-      }
-      // update node view and state
-      this._editor.updateConnectionNodes(`node-${nodeId}`);
-      this._appState.setDialogueState(DialogueState.UNSAVED);
-    }
   }
 
   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
@@ -361,6 +298,255 @@ export class Node {
         charIdDiv.classList.add("display-none");
         this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
       }
+    }
+  }
+
+  ////////////////////////////////////////////////////////////////////////////
+  // NODEVIEW NODE OUTPUTS HELPERS ///////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+
+  _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
+    if (!nodeElement || !nodeInfo) return;
+    const outputsContainer = nodeElement.querySelector(".outputs");
+    if (!outputsContainer) return;
+    const nodeId = nodeInfo.id;
+    let currentCount = outputsContainer.children.length;
+    if (currentCount !== desiredCount) {
+      // add outputs
+      while (currentCount < desiredCount) {
+        currentCount++;
+        this._editor.addNodeOutput(nodeId);
+      }
+      // remove outputs
+      while (currentCount > desiredCount) {
+        const outputName = `output_${currentCount}`;
+        this._editor.removeNodeOutput(nodeId, outputName);
+        currentCount--;
+      }
+      // update node view and state
+      this._editor.updateConnectionNodes(`node-${nodeId}`);
+      this._appState.setDialogueState(DialogueState.UNSAVED);
+    }
+  }
+
+  // TODO:untested
+  _nvDeleteNodeOutput(nodeElement, nodeInfo, outputIndex, updateState = true) {
+    if (!nodeElement || !nodeInfo) return;
+    const nodeId = nodeInfo.id;
+    const outputName = `output_${outputIndex}`;
+    const nodeInfoData = nodeInfo.data;
+    const totalOutputs = Object.keys(nodeInfoData.outputs).length;
+    if (outputIndex < 1 || outputIndex > totalOutputs) return;
+    // connections for that output must be removed before the output so the
+    // svg is updated correctly
+    // this isn't needed when removing the last one
+    if (
+      outputIndex < totalOutputs &&
+      nodeInfoData.outputs &&
+      nodeInfoData.outputs[outputName]
+    ) {
+      const connections = [...nodeInfoData.outputs[outputName].connections];
+      connections.forEach((connection) => {
+        this._editor.removeSingleConnection(
+          nodeId,
+          connection.node,
+          outputName,
+          connection.output,
+        );
+      });
+    }
+    // remove output
+    this._editor.removeNodeOutput(nodeId, outputName);
+    // update node view and state
+    if (updateState) {
+      this._editor.updateConnectionNodes(`node-${nodeId}`);
+      this._appState.setDialogueState(DialogueState.UNSAVED);
+    }
+  }
+
+  // TODO: untested
+  _nvInsertNodeOutput(nodeElement, nodeInfo, insertIndex) {
+    if (!nodeElement || !nodeInfo) return;
+    const nodeId = nodeInfo.id;
+    const nodeInfoData = nodeInfo.data;
+    if (!nodeInfoData?.outputs) return;
+    const currentLength = Object.keys(nodeInfoData.outputs).length;
+    if (insertIndex < 1 || insertIndex > currentLength + 1) return;
+    // save current outputs data
+    const savedConnections = {};
+    for (let i = 1; i <= currentLength; i++) {
+      savedConnections[`output_${i}`] = [
+        ...(nodeInfoData.outputs[`output_${i}`]?.connections || []),
+      ];
+    }
+    // add new output at the end
+    this._editor.addNodeOutput(nodeId);
+    const totalOutputs = Object.keys(nodeInfoData.outputs).length;
+    // move the connections to the next one
+    // connections must be removed first so the svg is updated correctly
+    // by reconnecting them after the changes
+    for (let i = totalOutputs; i > insertIndex; i--) {
+      const currentKey = `output_${i}`;
+      const previousKey = `output_${i - 1}`;
+      savedConnections[previousKey].forEach((connection) => {
+        this._editor.removeSingleConnection(
+          nodeId,
+          connection.node,
+          previousKey,
+          connection.output,
+        );
+      });
+      nodeInfoData.outputs[currentKey].connections =
+        savedConnections[previousKey];
+    }
+    // clear the new output
+    const insertedKey = `output_${insertIndex}`;
+    nodeInfoData.outputs[insertedKey].connections = [];
+    // reconnect the lines to their new outputs
+    for (let i = insertIndex + 1; i <= totalOutputs; i++) {
+      const currentKey = `output_${i}`;
+      nodeInfoData.outputs[currentKey].connections.forEach((connection) => {
+        this._editor.addConnection(
+          nodeId,
+          connection.node,
+          currentKey,
+          connection.output,
+        );
+      });
+    }
+    // update node view and state
+    if (updateState) {
+      this._editor.updateConnectionNodes(`node-${nodeId}`);
+      this._appState.setDialogueState(DialogueState.UNSAVED);
+    }
+  }
+
+  // TODO: untested
+  _nvMoveNodeOutput(nodeElement, nodeInfo, outputIndex, moveUp) {
+    if (!nodeElement || !nodeInfo) return;
+    const nodeId = nodeInfo.id;
+    const nodeInfoData = nodeInfo.data;
+    const targetIndex = moveUp ? outputIndex - 1 : outputIndex + 1;
+    if (
+      outputIndex < 1 ||
+      targetIndex < 1 ||
+      targetIndex > Object.keys(nodeInfoData.outputs).length
+    )
+      return;
+    const sourceKey = `output_${outputIndex}`;
+    const targetKey = `output_${targetIndex}`;
+    if (
+      !nodeInfoData?.outputs?.[sourceKey] ||
+      !nodeInfoData?.outputs?.[targetKey]
+    )
+      return;
+    // swap them
+    const sourceConnections = [...nodeInfoData.outputs[sourceKey].connections];
+    const targetConnections = [...nodeInfoData.outputs[targetKey].connections];
+    sourceConnections.forEach((connection) =>
+      this._editor.removeSingleConnection(
+        nodeId,
+        connection.node,
+        sourceKey,
+        connection.output,
+      ),
+    );
+    targetConnections.forEach((connection) =>
+      this._editor.removeSingleConnection(
+        nodeId,
+        connection.node,
+        targetKey,
+        connection.output,
+      ),
+    );
+    nodeInfoData.outputs[sourceKey].connections = targetConnections;
+    nodeInfoData.outputs[targetKey].connections = sourceConnections;
+    // reconnect the lines
+    nodeInfoData.outputs[sourceKey].connections.forEach((connection) => {
+      this._editor.addConnection(
+        nodeId,
+        connection.node,
+        sourceKey,
+        connection.output,
+      );
+    });
+    nodeInfoData.outputs[targetKey].connections.forEach((connection) => {
+      this._editor.addConnection(
+        nodeId,
+        connection.node,
+        targetKey,
+        connection.output,
+      );
+    });
+    // update node view and state
+    this._editor.updateConnectionNodes(`node-${nodeId}`);
+    this._appState.setDialogueState(DialogueState.UNSAVED);
+  }
+
+  // TODO: untested / don't know if I'll need it
+  _nvRemoveEmptyNodeOutputs(nodeElement, nodeInfo, minimumOutputsCount = 1) {
+    if (!nodeElement || !nodeInfo) return;
+    const nodeInfoData = nodeInfo.data;
+    if (!nodeInfoData?.outputs) return;
+    const totalOutputs = Object.keys(nodeInfoData.outputs).length;
+    let connectedCount = 0;
+    for (let i = 1; i <= totalOutputs; i++) {
+      if (nodeInfoData.outputs[`output_${i}`]?.connections?.length > 0)
+        connectedCount++;
+    }
+    const maxAllowedDeletions =
+      totalOutputs - Math.max(minimumOutputsCount, connectedCount);
+    let deletionsCount = 0;
+    // delete only as many as allowed to keep the minimum number of outputs
+    for (let i = totalOutputs; i >= 1; i--) {
+      if (deletionsCount >= maxAllowedDeletions) break;
+      const outputName = `output_${i}`;
+      const internalOutput = nodeInfoData.outputs[outputName];
+      if (
+        !internalOutput ||
+        !internalOutput.connections ||
+        internalOutput.connections.length === 0
+      ) {
+        this._nvDeleteNodeOutput(nodeElement, nodeInfo, i, false);
+        deletionsCount++;
+      }
+    }
+    if (deletionsCount > 0) {
+      this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
+      this._appState.setDialogueState(DialogueState.UNSAVED);
+    }
+  }
+
+  // TODO: untested / don't know if I'll need it
+  _nvRemoveEmptyNodeOutputsAtTheEnd(
+    nodeElement,
+    nodeInfo,
+    minimumOutputsCount,
+  ) {
+    if (!nodeElement || !nodeInfo) return;
+    const nodeInfoData = nodeInfo.data;
+    if (!nodeInfoData?.outputs) return;
+    let currentCount = Object.keys(nodeInfoData.outputs).length;
+    let deletionsCount = 0;
+    while (currentCount > minimumOutputsCount) {
+      const outputName = `output_${currentCount}`;
+      const internalOutput = nodeInfoData.outputs[outputName];
+      // remove outputs from the end if they are empty
+      if (
+        !internalOutput ||
+        !internalOutput.connections ||
+        internalOutput.connections.length === 0
+      ) {
+        this._nvDeleteNodeOutput(nodeElement, nodeInfo, currentCount, false);
+        deletionsCount++;
+        currentCount--;
+      } else {
+        break;
+      }
+    }
+    if (deletionsCount > 0) {
+      this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
+      this._appState.setDialogueState(DialogueState.UNSAVED);
     }
   }
 
