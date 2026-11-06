@@ -46,6 +46,8 @@ The editor is the source of truth for dialogues in the game, it has no knowledge
 
 I'm programming the tool in javascript + html/css for quick development and it's built using Neutralino (I didn't want to use something as heavy as Electron for a simple tool like this so I thought it was a good oportunity to try Neutralino and learn how to use it). The node rendering and handling is based on a library called drawflow.
 
+Also, I didn't want to depend on npm/neu to work with Neutralino and build the resulting program so I made custom scripts to run the unpacked version while developing and build a neu package for releases, they are in the tools folder.
+
 ## Screenshots
 
 <table align="center">  
