@@ -8,6 +8,7 @@
 import { Node, getOrderedDataValues } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Blackboard from "../blackboard.js";
+import * as Modals from "../modals/modals.js";
 import * as Log from "../logger.js";
 
 export class NodeBranchValues extends Node {
@@ -144,56 +145,186 @@ export class NodeBranchValues extends Node {
     const bbData = bb.find((entry) => entry.id === datasetId);
     const bbDataType = bbData ? bbData.type : "text";
     ///
+    const showModalValueOptions = (nodeInfo, dataKey, valueIndex) => {
+      function moveConnectionData(data, valueIndex, moveUp) {
+        const values = [];
+        let i = 0;
+        while (`var_val_0_${i}` in data) {
+          values.push(data[`var_val_0_${i}`]);
+          i++;
+        }
+        const targetIndex = moveUp ? valueIndex - 1 : valueIndex + 1;
+        if (
+          targetIndex < 0 ||
+          targetIndex >= values.length ||
+          valueIndex < 0 ||
+          valueIndex >= values.length
+        ) {
+          return false;
+        }
+        let j = 0;
+        while (`var_val_0_${j}` in data) {
+          delete data[`var_val_0_${j}`];
+          j++;
+        }
+        const temp = values[valueIndex];
+        values[valueIndex] = values[targetIndex];
+        values[targetIndex] = temp;
+        values.forEach((value, index) => {
+          data[`var_val_0_${index}`] = value;
+        });
+        return true;
+      }
+
+      Modals.showMenuModal(Modals.Level.NODE_VIEW, "Options", undefined, [
+        {
+          text: "Remove",
+          callback: () => {
+            this._nvDeleteNodeOutput(nodeElement, nodeInfo, valueIndex + 1);
+            const updatedData = { ...nodeInfo.data };
+            // Log.test(JSON.parse(JSON.stringify(updatedData)));
+            const values = [];
+            let i = 0;
+            while (`var_val_0_${i}` in updatedData) {
+              values.push(updatedData[`var_val_0_${i}`]);
+              delete updatedData[`var_val_0_${i}`];
+              i++;
+            }
+            values.splice(valueIndex, 1);
+            values.forEach((val, idx) => {
+              updatedData[`var_val_0_${idx}`] = val;
+            });
+            this._insUpdateNodeInfo(nodeInfo, updatedData);
+            checkValues();
+            // brute force, rebuild all
+            this._insAddAll(container, nodeElement, nodeInfo);
+          },
+        },
+
+        {
+          text: "Move Up",
+          callback: () => {
+            const updatedData = { ...nodeInfo.data };
+            const result = moveConnectionData(updatedData, valueIndex, true);
+            if (result) {
+              this._nvMoveNodeOutput(
+                nodeElement,
+                nodeInfo,
+                valueIndex + 1,
+                true,
+              );
+              this._insUpdateNodeInfo(nodeInfo, updatedData);
+              checkValues();
+              // brute force, rebuild all
+              this._insAddAll(container, nodeElement, nodeInfo);
+            }
+          },
+        },
+        {
+          text: "Move Down",
+          callback: () => {
+            //
+            const updatedData = { ...nodeInfo.data };
+            const result = moveConnectionData(updatedData, valueIndex, false);
+            if (result) {
+              this._nvMoveNodeOutput(
+                nodeElement,
+                nodeInfo,
+                valueIndex + 1,
+                false,
+              );
+              this._insUpdateNodeInfo(nodeInfo, updatedData);
+              checkValues();
+              // brute force, rebuild all
+              this._insAddAll(container, nodeElement, nodeInfo);
+            }
+          },
+        },
+        {
+          text: "Cancel",
+          callback: () => {
+            Log.test("Cancel");
+          },
+        },
+      ]);
+    };
+    ///
     const getInputHtml = (index, value) => {
       return `
-      <input
-        type="text"
-        id="${"ins-value-input-0-" + index}"
-        class="inspector-input"
-        ${value ? `value= "${value}"` : ""}
-      />
+      <div class="inspector-buttons-subgroup">
+        <input
+          type="text"
+          id="${"ins-value-input-0-" + index}"
+          class="inspector-input"
+          ${value ? `value= "${value}"` : ""}
+        />
+        <button
+          type="button"
+          id="${"ins-value-input-optionsbutton-0-" + index}"
+          class="inspector-btn"
+          title="Options"
+          >
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </button>
+      </div>
       `;
     };
-    const addInputHandler = (nodeInfo, input, dataKey) => {
+    const addInputHandlers = (nodeInfo, input, button, dataKey, index) => {
       input.addEventListener("input", () => {
         const updatedData = { ...nodeInfo.data };
         updatedData[dataKey] = input.value;
         this._insUpdateNodeInfo(nodeInfo, updatedData);
         checkValues();
       });
+      button.addEventListener("click", () => {
+        showModalValueOptions(nodeInfo, dataKey, index);
+      });
     };
     ///
     const getSelectHtml = (index, value = "") => {
       let html = `
-      <select
-      id="${"ins-value-select-0-" + index}"
-      class="inspector-select">
+      <div class="inspector-buttons-subgroup">
+        <select
+        id="${"ins-value-select-0-" + index}"
+        class="inspector-select">
       `;
       ///
       const includesOption = bbData.choice_options.includes(value);
       if (!includesOption) {
         html += `
-          <option value="${value}" selected disabled>${value}</option>
+            <option value="${value}" selected disabled>${value}</option>
           `;
       }
       bbData.choice_options.forEach((option) => {
         const isEqual = value === option;
         html += `
-          <option value="${option}" ${isEqual ? "selected" : ""}>${option}</option>
+            <option value="${option}" ${isEqual ? "selected" : ""}>${option}</option>
           `;
       });
       ///
       html += `
-      </select>
+        </select>
+        <button
+          type="button"
+          id="${"ins-value-select-optionsbutton-0-" + index}"
+          class="inspector-btn"
+          title="Options"
+          >
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </button>
+      </div>
       `;
       return html;
     };
-    const addSelectHandler = (nodeInfo, select, dataKey) => {
+    const addSelectHandlers = (nodeInfo, select, button, dataKey, index) => {
       select.addEventListener("input", () => {
         const updatedData = { ...nodeInfo.data };
         updatedData[dataKey] = select.value;
         this._insUpdateNodeInfo(nodeInfo, updatedData);
         checkValues();
+      });
+      button.addEventListener("click", () => {
+        showModalValueOptions(nodeInfo, dataKey, index);
       });
     };
     ///
@@ -248,18 +379,22 @@ export class NodeBranchValues extends Node {
     ///
     if (bbDataType === "choice") {
       values.forEach((value, index) => {
-        addSelectHandler(
+        addSelectHandlers(
           nodeInfo,
           container.querySelector("#ins-value-select-0-" + index),
+          container.querySelector("#ins-value-select-optionsbutton-0-" + index),
           "var_val_0_" + index,
+          index,
         );
       });
     } else {
       values.forEach((value, index) => {
-        addInputHandler(
+        addInputHandlers(
           nodeInfo,
           container.querySelector("#ins-value-input-0-" + index),
+          container.querySelector("#ins-value-input-optionsbutton-0-" + index),
           "var_val_0_" + index,
+          index,
         );
       });
     }
@@ -276,15 +411,17 @@ export class NodeBranchValues extends Node {
         bbDataType === "choice" ? getSelectHtml(count) : getInputHtml(count),
       );
       if (bbDataType === "choice") {
-        addSelectHandler(
+        addSelectHandlers(
           nodeInfo,
           container.querySelector("#ins-value-select-0-" + count),
+          container.querySelector("#ins-value-select-optionsbutton-0-" + count),
           "var_val_0_" + count,
         );
       } else {
-        addInputHandler(
+        addInputHandlers(
           nodeInfo,
           container.querySelector("#ins-value-input-0-" + count),
+          container.querySelector("#ins-value-input-optionsbutton-0-" + count),
           "var_val_0_" + count,
         );
       }

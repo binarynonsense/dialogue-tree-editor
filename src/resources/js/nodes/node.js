@@ -323,6 +323,9 @@ export class Node {
         this._editor.removeNodeOutput(nodeId, outputName);
         currentCount--;
       }
+      // add/removeNodeOutput makes drawflow create a new data object, making
+      // current nodeInfo stale
+      Object.assign(nodeInfo, this._editor.getNodeFromId(nodeId));
       // update node view and state
       this._editor.updateConnectionNodes(`node-${nodeId}`);
       this._appState.setDialogueState(DialogueState.UNSAVED);
@@ -356,6 +359,9 @@ export class Node {
     }
     // remove output
     this._editor.removeNodeOutput(nodeId, outputName);
+    // removeNodeOutput makes drawflow create a new data object, making
+    // current nodeInfo stale
+    Object.assign(nodeInfo, this._editor.getNodeFromId(nodeId));
     // update node view and state
     if (updateState) {
       this._editor.updateConnectionNodes(`node-${nodeId}`);

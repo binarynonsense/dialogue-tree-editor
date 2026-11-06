@@ -1318,8 +1318,6 @@ html-to-image:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- switch move and remove values?
-
 ----- BUGS ------
 
 - middle click selects connections
