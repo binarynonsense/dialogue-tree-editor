@@ -1317,6 +1317,10 @@ html-to-image:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
+  
+- dialogue list:
+  - rename button
+  - duplicate button
 
 ----- BUGS ------
 
@@ -1334,9 +1338,6 @@ html-to-image:
   - debug mode: show selected node ids...
 - export, don't allow if warnings or errors?
 - Nodes export function to clean up and customize data?
-- dialogue list:
-  - rename button
-  - duplicate button
 - robustness / error protection and recovery:
   - load dialogue:
     - if no nodes, add start
