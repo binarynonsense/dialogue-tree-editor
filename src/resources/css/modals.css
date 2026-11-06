@@ -63,6 +63,12 @@
   align-items: center;
 }
 
+.modal-menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 /* inputs */
 
 .modal-container input[type="text"] {
