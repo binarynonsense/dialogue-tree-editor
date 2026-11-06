@@ -334,18 +334,17 @@ export class Node {
     if (!nodeElement || !nodeInfo) return;
     const nodeId = nodeInfo.id;
     const outputName = `output_${outputIndex}`;
-    const nodeInfoData = nodeInfo.data;
-    const totalOutputs = Object.keys(nodeInfoData.outputs).length;
+    const totalOutputs = Object.keys(nodeInfo.outputs).length;
     if (outputIndex < 1 || outputIndex > totalOutputs) return;
     // connections for that output must be removed before the output so the
     // svg is updated correctly
     // this isn't needed when removing the last one
     if (
       outputIndex < totalOutputs &&
-      nodeInfoData.outputs &&
-      nodeInfoData.outputs[outputName]
+      nodeInfo.outputs &&
+      nodeInfo.outputs[outputName]
     ) {
-      const connections = [...nodeInfoData.outputs[outputName].connections];
+      const connections = [...nodeInfo.outputs[outputName].connections];
       connections.forEach((connection) => {
         this._editor.removeSingleConnection(
           nodeId,
@@ -368,20 +367,19 @@ export class Node {
   _nvInsertNodeOutput(nodeElement, nodeInfo, insertIndex) {
     if (!nodeElement || !nodeInfo) return;
     const nodeId = nodeInfo.id;
-    const nodeInfoData = nodeInfo.data;
-    if (!nodeInfoData?.outputs) return;
-    const currentLength = Object.keys(nodeInfoData.outputs).length;
+    if (!nodeInfo?.outputs) return;
+    const currentLength = Object.keys(nodeInfo.outputs).length;
     if (insertIndex < 1 || insertIndex > currentLength + 1) return;
     // save current outputs data
     const savedConnections = {};
     for (let i = 1; i <= currentLength; i++) {
       savedConnections[`output_${i}`] = [
-        ...(nodeInfoData.outputs[`output_${i}`]?.connections || []),
+        ...(nodeInfo.outputs[`output_${i}`]?.connections || []),
       ];
     }
     // add new output at the end
     this._editor.addNodeOutput(nodeId);
-    const totalOutputs = Object.keys(nodeInfoData.outputs).length;
+    const totalOutputs = Object.keys(nodeInfo.outputs).length;
     // move the connections to the next one
     // connections must be removed first so the svg is updated correctly
     // by reconnecting them after the changes
@@ -396,16 +394,15 @@ export class Node {
           connection.output,
         );
       });
-      nodeInfoData.outputs[currentKey].connections =
-        savedConnections[previousKey];
+      nodeInfo.outputs[currentKey].connections = savedConnections[previousKey];
     }
     // clear the new output
     const insertedKey = `output_${insertIndex}`;
-    nodeInfoData.outputs[insertedKey].connections = [];
+    nodeInfo.outputs[insertedKey].connections = [];
     // reconnect the lines to their new outputs
     for (let i = insertIndex + 1; i <= totalOutputs; i++) {
       const currentKey = `output_${i}`;
-      nodeInfoData.outputs[currentKey].connections.forEach((connection) => {
+      nodeInfo.outputs[currentKey].connections.forEach((connection) => {
         this._editor.addConnection(
           nodeId,
           connection.node,
@@ -415,34 +412,28 @@ export class Node {
       });
     }
     // update node view and state
-    if (updateState) {
-      this._editor.updateConnectionNodes(`node-${nodeId}`);
-      this._appState.setDialogueState(DialogueState.UNSAVED);
-    }
+    this._editor.updateConnectionNodes(`node-${nodeId}`);
+    this._appState.setDialogueState(DialogueState.UNSAVED);
   }
 
   // TODO: untested
   _nvMoveNodeOutput(nodeElement, nodeInfo, outputIndex, moveUp) {
     if (!nodeElement || !nodeInfo) return;
     const nodeId = nodeInfo.id;
-    const nodeInfoData = nodeInfo.data;
     const targetIndex = moveUp ? outputIndex - 1 : outputIndex + 1;
     if (
       outputIndex < 1 ||
       targetIndex < 1 ||
-      targetIndex > Object.keys(nodeInfoData.outputs).length
+      targetIndex > Object.keys(nodeInfo.outputs).length
     )
       return;
     const sourceKey = `output_${outputIndex}`;
     const targetKey = `output_${targetIndex}`;
-    if (
-      !nodeInfoData?.outputs?.[sourceKey] ||
-      !nodeInfoData?.outputs?.[targetKey]
-    )
+    if (!nodeInfo?.outputs?.[sourceKey] || !nodeInfo?.outputs?.[targetKey])
       return;
     // swap them
-    const sourceConnections = [...nodeInfoData.outputs[sourceKey].connections];
-    const targetConnections = [...nodeInfoData.outputs[targetKey].connections];
+    const sourceConnections = [...nodeInfo.outputs[sourceKey].connections];
+    const targetConnections = [...nodeInfo.outputs[targetKey].connections];
     sourceConnections.forEach((connection) =>
       this._editor.removeSingleConnection(
         nodeId,
@@ -459,10 +450,10 @@ export class Node {
         connection.output,
       ),
     );
-    nodeInfoData.outputs[sourceKey].connections = targetConnections;
-    nodeInfoData.outputs[targetKey].connections = sourceConnections;
+    nodeInfo.outputs[sourceKey].connections = targetConnections;
+    nodeInfo.outputs[targetKey].connections = sourceConnections;
     // reconnect the lines
-    nodeInfoData.outputs[sourceKey].connections.forEach((connection) => {
+    nodeInfo.outputs[sourceKey].connections.forEach((connection) => {
       this._editor.addConnection(
         nodeId,
         connection.node,
@@ -470,7 +461,7 @@ export class Node {
         connection.output,
       );
     });
-    nodeInfoData.outputs[targetKey].connections.forEach((connection) => {
+    nodeInfo.outputs[targetKey].connections.forEach((connection) => {
       this._editor.addConnection(
         nodeId,
         connection.node,
@@ -486,12 +477,11 @@ export class Node {
   // TODO: untested / don't know if I'll need it
   _nvRemoveEmptyNodeOutputs(nodeElement, nodeInfo, minimumOutputsCount = 1) {
     if (!nodeElement || !nodeInfo) return;
-    const nodeInfoData = nodeInfo.data;
-    if (!nodeInfoData?.outputs) return;
-    const totalOutputs = Object.keys(nodeInfoData.outputs).length;
+    if (!nodeInfo?.outputs) return;
+    const totalOutputs = Object.keys(nodeInfo.outputs).length;
     let connectedCount = 0;
     for (let i = 1; i <= totalOutputs; i++) {
-      if (nodeInfoData.outputs[`output_${i}`]?.connections?.length > 0)
+      if (nodeInfo.outputs[`output_${i}`]?.connections?.length > 0)
         connectedCount++;
     }
     const maxAllowedDeletions =
@@ -501,7 +491,7 @@ export class Node {
     for (let i = totalOutputs; i >= 1; i--) {
       if (deletionsCount >= maxAllowedDeletions) break;
       const outputName = `output_${i}`;
-      const internalOutput = nodeInfoData.outputs[outputName];
+      const internalOutput = nodeInfo.outputs[outputName];
       if (
         !internalOutput ||
         !internalOutput.connections ||
@@ -524,13 +514,12 @@ export class Node {
     minimumOutputsCount,
   ) {
     if (!nodeElement || !nodeInfo) return;
-    const nodeInfoData = nodeInfo.data;
-    if (!nodeInfoData?.outputs) return;
-    let currentCount = Object.keys(nodeInfoData.outputs).length;
+    if (!nodeInfo?.outputs) return;
+    let currentCount = Object.keys(nodeInfo.outputs).length;
     let deletionsCount = 0;
     while (currentCount > minimumOutputsCount) {
       const outputName = `output_${currentCount}`;
-      const internalOutput = nodeInfoData.outputs[outputName];
+      const internalOutput = nodeInfo.outputs[outputName];
       // remove outputs from the end if they are empty
       if (
         !internalOutput ||
