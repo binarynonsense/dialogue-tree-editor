@@ -1322,6 +1322,9 @@ html-to-image:
   - rename button
   - duplicate button
 
+- could each connection have a slightly different color?
+- move up and move down value disable if not possible?
+
 ----- BUGS ------
 
 - middle click selects connections
