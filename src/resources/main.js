@@ -1323,7 +1323,10 @@ html-to-image:
   - duplicate button
 
 - could each connection have a slightly different color?
-- move up and move down value disable if not possible?
+
+- branch values
+  - move up and move down value disable if not possible?
+  - show error color if repeated value/s? warning?
 
 ----- BUGS ------
 
