@@ -384,10 +384,15 @@ export class Node {
     }
     // add new output at the end
     this._editor.addNodeOutput(nodeId);
-    const totalOutputs = Object.keys(nodeInfo.outputs).length;
+    // TODO: not sure if addNodeOutput does like removeNodeOutput and
+    // makes drawflow create a new data object, making current nodeInfo
+    // stale
+    // refreshing it just in case
+    Object.assign(nodeInfo, this._editor.getNodeFromId(nodeId));
     // move the connections to the next one
     // connections must be removed first so the svg is updated correctly
     // by reconnecting them after the changes
+    const totalOutputs = Object.keys(nodeInfo.outputs).length;
     for (let i = totalOutputs; i > insertIndex; i--) {
       const currentKey = `output_${i}`;
       const previousKey = `output_${i - 1}`;
