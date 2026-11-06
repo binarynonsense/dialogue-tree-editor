@@ -332,7 +332,6 @@ export class Node {
     }
   }
 
-  // TODO:untested
   _nvDeleteNodeOutput(nodeElement, nodeInfo, outputIndex, updateState = true) {
     if (!nodeElement || !nodeInfo) return;
     const nodeId = nodeInfo.id;
@@ -422,7 +421,6 @@ export class Node {
     this._appState.setDialogueState(DialogueState.UNSAVED);
   }
 
-  // TODO: untested
   _nvMoveNodeOutput(nodeElement, nodeInfo, outputIndex, moveUp) {
     if (!nodeElement || !nodeInfo) return;
     const nodeId = nodeInfo.id;
