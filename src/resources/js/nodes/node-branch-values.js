@@ -269,13 +269,10 @@ export class NodeBranchValues extends Node {
       //   key.startsWith("var_val_0_"),
       // ).length;
       const count = inputsDiv.childElementCount;
-      const html =
-        bbDataType === "choice" ? getSelectHtml(count) : getInputHtml(count);
-      inputsDiv.insertAdjacentHTML("beforeend", html);
-      const updatedData = { ...nodeInfo.data };
-      updatedData["var_val_0_" + count] = "";
-      this._insUpdateNodeInfo(nodeInfo, updatedData);
-      checkValues();
+      inputsDiv.insertAdjacentHTML(
+        "beforeend",
+        bbDataType === "choice" ? getSelectHtml(count) : getInputHtml(count),
+      );
       if (bbDataType === "choice") {
         addSelectHandler(
           nodeInfo,
@@ -289,6 +286,11 @@ export class NodeBranchValues extends Node {
           "var_val_0_" + count,
         );
       }
+      //
+      const updatedData = { ...nodeInfo.data };
+      updatedData["var_val_0_" + count] = "";
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
+      checkValues();
     });
 
     removeButton.addEventListener("click", () => {
