@@ -12,6 +12,7 @@ import { openModal, closeModal } from "./modals.js";
 export function showMenuModal(level, titleText, subtitleText, buttons = []) {
   const modal = document.createElement("div");
   modal.className = "modal-overlay";
+  modal.id = "menu-modal";
   const window = document.createElement("div");
   window.className = "modal-container";
   window.innerHTML = `
