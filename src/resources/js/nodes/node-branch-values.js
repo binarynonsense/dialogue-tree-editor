@@ -289,8 +289,6 @@ export class NodeBranchValues extends Node {
           "var_val_0_" + count,
         );
       }
-
-      // TODO: check data to see if correct?
     });
 
     removeButton.addEventListener("click", () => {
@@ -302,7 +300,6 @@ export class NodeBranchValues extends Node {
       delete updatedData["var_val_0_" + (count - 1)];
       this._insUpdateNodeInfo(nodeInfo, updatedData);
       checkValues();
-      // TODO: check data to see if correct?
     });
 
     const checkValues = () => {
