@@ -305,6 +305,15 @@ export class Node {
   // NODEVIEW NODE OUTPUTS HELPERS ///////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
 
+  _nvSyncNodeInfo(nodeInfo) {
+    // NOTE: getNodeFromId returns a serialized version (a copy) of the info,
+    // so everytime I do something that would result in changes to it I should
+    // call this or I risk nodeInfo being unsynced
+    if (!nodeInfo || !nodeInfo.id) return;
+    Object.assign(nodeInfo, this._editor.getNodeFromId(nodeInfo.id));
+    //Log.test(JSON.parse(JSON.stringify(nodeInfo)));
+  }
+
   _nvAdjustNodeOutputs(nodeElement, nodeInfo, desiredCount) {
     if (!nodeElement || !nodeInfo) return;
     const outputsContainer = nodeElement.querySelector(".outputs");
@@ -323,9 +332,7 @@ export class Node {
         this._editor.removeNodeOutput(nodeId, outputName);
         currentCount--;
       }
-      // removeNodeOutput makes drawflow create a new data object, making
-      // current nodeInfo stale
-      Object.assign(nodeInfo, this._editor.getNodeFromId(nodeId));
+      this._nvSyncNodeInfo(nodeInfo);
       // update node view and state
       this._editor.updateConnectionNodes(`node-${nodeId}`);
       this._appState.setDialogueState(DialogueState.UNSAVED);
@@ -360,7 +367,7 @@ export class Node {
     this._editor.removeNodeOutput(nodeId, outputName);
     // removeNodeOutput makes drawflow create a new data object, making
     // current nodeInfo stale
-    Object.assign(nodeInfo, this._editor.getNodeFromId(nodeId));
+    this._nvSyncNodeInfo(nodeInfo);
     // update node view and state
     if (updateState) {
       this._editor.updateConnectionNodes(`node-${nodeId}`);
@@ -373,29 +380,24 @@ export class Node {
     if (!nodeElement || !nodeInfo) return;
     const nodeId = nodeInfo.id;
     if (!nodeInfo?.outputs) return;
-    const currentLength = Object.keys(nodeInfo.outputs).length;
-    if (insertIndex < 1 || insertIndex > currentLength + 1) return;
+    const oldOutputsCount = Object.keys(nodeInfo.outputs).length;
+    if (insertIndex < 1 || insertIndex > oldOutputsCount + 1) return;
     // save current outputs data
     const savedConnections = {};
-    for (let i = 1; i <= currentLength; i++) {
+    for (let i = 1; i <= oldOutputsCount; i++) {
       savedConnections[`output_${i}`] = [
         ...(nodeInfo.outputs[`output_${i}`]?.connections || []),
       ];
     }
     // add new output at the end
     this._editor.addNodeOutput(nodeId);
-    // TODO: not sure if addNodeOutput does like removeNodeOutput and
-    // makes drawflow create a new data object, making current nodeInfo
-    // stale
-    // refreshing it just in case
-    Object.assign(nodeInfo, this._editor.getNodeFromId(nodeId));
+    this._nvSyncNodeInfo(nodeInfo);
     // move the connections to the next one
     // connections must be removed first so the svg is updated correctly
     // by reconnecting them after the changes
-    const totalOutputs = Object.keys(nodeInfo.outputs).length;
-    for (let i = totalOutputs; i > insertIndex; i--) {
-      const currentKey = `output_${i}`;
-      const previousKey = `output_${i - 1}`;
+    for (let i = oldOutputsCount; i >= insertIndex; i--) {
+      const currentKey = `output_${i + 1}`;
+      const previousKey = `output_${i}`;
       savedConnections[previousKey].forEach((connection) => {
         this._editor.removeSingleConnection(
           nodeId,
@@ -410,7 +412,8 @@ export class Node {
     const insertedKey = `output_${insertIndex}`;
     nodeInfo.outputs[insertedKey].connections = [];
     // reconnect the lines to their new outputs
-    for (let i = insertIndex + 1; i <= totalOutputs; i++) {
+    const newOutputsCount = Object.keys(nodeInfo.outputs).length;
+    for (let i = insertIndex + 1; i <= newOutputsCount; i++) {
       const currentKey = `output_${i}`;
       nodeInfo.outputs[currentKey].connections.forEach((connection) => {
         this._editor.addConnection(

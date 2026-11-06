@@ -146,55 +146,11 @@ export class NodeBranchValues extends Node {
     const bbDataType = bbData ? bbData.type : "text";
     ///
     const showModalValueOptions = (nodeInfo, dataKey, valueIndex) => {
-      function moveConnectionData(data, valueIndex, moveUp) {
-        const values = [];
-        let i = 0;
-        while (`var_val_0_${i}` in data) {
-          values.push(data[`var_val_0_${i}`]);
-          i++;
-        }
-        const targetIndex = moveUp ? valueIndex - 1 : valueIndex + 1;
-        if (
-          targetIndex < 0 ||
-          targetIndex >= values.length ||
-          valueIndex < 0 ||
-          valueIndex >= values.length
-        ) {
-          return false;
-        }
-        let j = 0;
-        while (`var_val_0_${j}` in data) {
-          delete data[`var_val_0_${j}`];
-          j++;
-        }
-        const temp = values[valueIndex];
-        values[valueIndex] = values[targetIndex];
-        values[targetIndex] = temp;
-        values.forEach((value, index) => {
-          data[`var_val_0_${index}`] = value;
-        });
-        return true;
-      }
-
       Modals.showMenuModal(Modals.Level.NODE_VIEW, "Options", undefined, [
         {
           text: "Remove",
           callback: () => {
-            this._nvDeleteNodeOutput(nodeElement, nodeInfo, valueIndex + 1);
-            const updatedData = { ...nodeInfo.data };
-            // Log.test(JSON.parse(JSON.stringify(updatedData)));
-            const values = [];
-            let i = 0;
-            while (`var_val_0_${i}` in updatedData) {
-              values.push(updatedData[`var_val_0_${i}`]);
-              delete updatedData[`var_val_0_${i}`];
-              i++;
-            }
-            values.splice(valueIndex, 1);
-            values.forEach((val, idx) => {
-              updatedData[`var_val_0_${idx}`] = val;
-            });
-            this._insUpdateNodeInfo(nodeInfo, updatedData);
+            this._insRemoveValue(nodeInfo, nodeElement, valueIndex);
             checkValues();
             // brute force, rebuild all
             this._insAddAll(container, nodeElement, nodeInfo);
@@ -204,47 +160,24 @@ export class NodeBranchValues extends Node {
         {
           text: "Move Up",
           callback: () => {
-            const updatedData = { ...nodeInfo.data };
-            const result = moveConnectionData(updatedData, valueIndex, true);
-            if (result) {
-              this._nvMoveNodeOutput(
-                nodeElement,
-                nodeInfo,
-                valueIndex + 1,
-                true,
-              );
-              this._insUpdateNodeInfo(nodeInfo, updatedData);
-              checkValues();
-              // brute force, rebuild all
-              this._insAddAll(container, nodeElement, nodeInfo);
-            }
+            this._insMoveValue(nodeInfo, nodeElement, valueIndex, true);
+            checkValues();
+            // brute force, rebuild all
+            this._insAddAll(container, nodeElement, nodeInfo);
           },
         },
         {
           text: "Move Down",
           callback: () => {
-            //
-            const updatedData = { ...nodeInfo.data };
-            const result = moveConnectionData(updatedData, valueIndex, false);
-            if (result) {
-              this._nvMoveNodeOutput(
-                nodeElement,
-                nodeInfo,
-                valueIndex + 1,
-                false,
-              );
-              this._insUpdateNodeInfo(nodeInfo, updatedData);
-              checkValues();
-              // brute force, rebuild all
-              this._insAddAll(container, nodeElement, nodeInfo);
-            }
+            this._insMoveValue(nodeInfo, nodeElement, valueIndex, false);
+            checkValues();
+            // brute force, rebuild all
+            this._insAddAll(container, nodeElement, nodeInfo);
           },
         },
         {
           text: "Cancel",
-          callback: () => {
-            Log.test("Cancel");
-          },
+          callback: () => {},
         },
       ]);
     };
@@ -405,6 +338,7 @@ export class NodeBranchValues extends Node {
       // const count = Object.keys(nodeInfoData).filter((key) =>
       //   key.startsWith("var_val_0_"),
       // ).length;
+      this._nvSyncNodeInfo(nodeInfo);
       const count = inputsDiv.childElementCount;
       inputsDiv.insertAdjacentHTML(
         "beforeend",
@@ -416,6 +350,7 @@ export class NodeBranchValues extends Node {
           container.querySelector("#ins-value-select-0-" + count),
           container.querySelector("#ins-value-select-optionsbutton-0-" + count),
           "var_val_0_" + count,
+          count,
         );
       } else {
         addInputHandlers(
@@ -423,6 +358,7 @@ export class NodeBranchValues extends Node {
           container.querySelector("#ins-value-input-0-" + count),
           container.querySelector("#ins-value-input-optionsbutton-0-" + count),
           "var_val_0_" + count,
+          count,
         );
       }
       //
@@ -430,17 +366,30 @@ export class NodeBranchValues extends Node {
       updatedData["var_val_0_" + count] = "";
       this._insUpdateNodeInfo(nodeInfo, updatedData);
       checkValues();
+      // brute force, rebuild all
+      this._insAddAll(container, nodeElement, nodeInfo);
     });
 
     removeLastValueButton.addEventListener("click", () => {
+      // this._nvSyncNodeInfo(nodeInfo);
+      // const count = inputsDiv.childElementCount;
+      // if (count <= 0) return;
+      // inputsDiv.lastElementChild.remove();
+      // this._nvDeleteNodeOutput(nodeElement, nodeInfo, count + 1);
+      // //
+      // const updatedData = { ...nodeInfo.data };
+      // delete updatedData["var_val_0_" + (count - 1)];
+      // this._insUpdateNodeInfo(nodeInfo, updatedData);
+      // checkValues();
       const count = inputsDiv.childElementCount;
       if (count <= 0) return;
       inputsDiv.lastElementChild.remove();
       //
-      const updatedData = { ...nodeInfo.data };
-      delete updatedData["var_val_0_" + (count - 1)];
-      this._insUpdateNodeInfo(nodeInfo, updatedData);
+      const valueIndex = count - 1;
+      this._insRemoveValue(nodeInfo, nodeElement, valueIndex);
       checkValues();
+      // brute force, rebuild all
+      this._insAddAll(container, nodeElement, nodeInfo);
     });
 
     const checkValues = () => {
@@ -469,16 +418,80 @@ export class NodeBranchValues extends Node {
   }
 
   _insUpdateNodeInfo(nodeInfo, updatedData) {
-    if (!updatedData) updatedData = { ...nodeInfo.data };
+    if (!updatedData) {
+      this._nvSyncNodeInfo(nodeInfo);
+      updatedData = { ...nodeInfo.data };
+    }
     const values = getOrderedDataValues(updatedData);
     const nodeElement = document.getElementById(`node-${nodeInfo.id}`);
     this._nvAdjustNodeOutputs(nodeElement, nodeInfo, values.length + 1);
     ////
     this._addPinTitles(nodeElement, nodeInfo);
     /////
-    nodeInfo.data = updatedData;
+    // nodeInfo.data = updatedData;
     this._editor.updateNodeDataFromId(nodeInfo.id, updatedData);
     this._editor.dispatch("nodeInfoChanged", nodeInfo.id);
+    // update the info copy
+    this._nvSyncNodeInfo(nodeInfo);
+  }
+
+  _insRemoveValue(nodeInfo, nodeElement, valueIndex) {
+    this._nvSyncNodeInfo(nodeInfo);
+    this._nvDeleteNodeOutput(nodeElement, nodeInfo, valueIndex + 1);
+    const updatedData = { ...nodeInfo.data };
+    const values = [];
+    let i = 0;
+    while (`var_val_0_${i}` in updatedData) {
+      values.push(updatedData[`var_val_0_${i}`]);
+      delete updatedData[`var_val_0_${i}`];
+      i++;
+    }
+    values.splice(valueIndex, 1);
+    values.forEach((val, idx) => {
+      updatedData[`var_val_0_${idx}`] = val;
+    });
+    this._insUpdateNodeInfo(nodeInfo, updatedData);
+  }
+
+  _insMoveValue(nodeInfo, nodeElement, valueIndex, moveUp) {
+    function moveConnectionData(data, valueIndex, moveUp) {
+      const values = [];
+      let i = 0;
+      while (`var_val_0_${i}` in data) {
+        values.push(data[`var_val_0_${i}`]);
+        i++;
+      }
+      const targetIndex = moveUp ? valueIndex - 1 : valueIndex + 1;
+      if (
+        targetIndex < 0 ||
+        targetIndex >= values.length ||
+        valueIndex < 0 ||
+        valueIndex >= values.length
+      ) {
+        return false;
+      }
+      let j = 0;
+      while (`var_val_0_${j}` in data) {
+        delete data[`var_val_0_${j}`];
+        j++;
+      }
+      const temp = values[valueIndex];
+      values[valueIndex] = values[targetIndex];
+      values[targetIndex] = temp;
+      values.forEach((value, index) => {
+        data[`var_val_0_${index}`] = value;
+      });
+      return true;
+    }
+    this._nvSyncNodeInfo(nodeInfo);
+    const updatedData = { ...nodeInfo.data };
+    const result = moveConnectionData(updatedData, valueIndex, moveUp);
+    if (result) {
+      // this._editor.updateNodeDataFromId(nodeInfo.id, updatedData); // needed?
+      // this._nvSyncNodeInfo(nodeInfo); // needed?
+      this._nvMoveNodeOutput(nodeElement, nodeInfo, valueIndex + 1, moveUp);
+      this._insUpdateNodeInfo(nodeInfo, updatedData);
+    }
   }
 
   ////////////////////////////////////////////////////////////////////////////
