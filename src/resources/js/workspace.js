@@ -162,6 +162,14 @@ export async function getDataInDialogueFile(projectPath, dialogueId) {
   return null;
 }
 
+export async function dialogueFileExists(projectPath, dialogueId) {
+  const filePath = Path.join(
+    projectPath,
+    dialogueId + "." + Extension.TOOL_DIALOGUE,
+  );
+  return await Path.exists(filePath);
+}
+
 export async function saveDataInDialogueFile(projectPath, dialogueId, data) {
   try {
     if (!data) return false;
