@@ -1328,6 +1328,10 @@ html-to-image:
   - move up and move down value disable if not possible?
   - show error color if repeated value/s? warning?
 
+- vertical input/outputs? arrows at curve ends?
+
+- generc / custom node?
+
 ----- BUGS ------
 
 - middle click selects connections
