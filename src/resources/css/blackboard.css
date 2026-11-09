@@ -161,6 +161,7 @@
   background: none;
 }
 
+.bb-btn-action,
 .bb-btn-used,
 .bb-btn-delete,
 .bb-btn-select-choice {
@@ -168,10 +169,6 @@
   line-height: 1;
   height: 28px;
   min-width: 28px;
-}
-
-.bb-btn-delete {
-  margin-left: 4px;
 }
 
 .bb-btn-delete:hover {

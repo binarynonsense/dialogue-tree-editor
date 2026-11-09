@@ -8,6 +8,10 @@
 // NOTE: uses blackboard.css
 
 import { Extension } from "./constants.js";
+import * as Workspace from "./workspace.js";
+import * as Modals from "./modals/modals.js";
+import * as Path from "./path-utils.js";
+import { rebuildDialoguesList, updateUI } from "../main.js";
 import * as Log from "./logger.js";
 
 //////////////////////////////////////////////////////////////////////////////
@@ -139,27 +143,132 @@ function renderDialogueList() {
         </div>
       </td>
       <td>
-        <button class="bb-btn-select-choice" data-index="${index}">Open</button>
+        <button class="bb-btn-select-choice" data-index="${index}" title="Open"><i class="fa-solid fa-folder-open"></i></button>
+        <button id="bb-btn-rename-${index}" class="bb-btn-action" data-index="${index}" title="Rename"><i class="fa-solid fa-pen"></i></button>
+        <button id="bb-btn-duplicate-${index}" class="bb-btn-action" data-index="${index}" title="Duplicate"><i class="fa-solid fa-clone"></i></button>
         <button class="bb-btn-delete" data-index="${index}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
       </td>
     `;
 
     row
       .querySelector(".bb-btn-select-choice")
-      .addEventListener("click", (e) => {
-        const idx = parseInt(e.target.dataset.index);
-        g_onOpenDialogue(g_dialogueFiles[idx]);
+      .addEventListener("click", (event) => {
+        g_onOpenDialogue(g_dialogueFiles[index]);
         close();
       });
 
-    row.querySelector(".bb-btn-delete").addEventListener("click", async (e) => {
-      const index = parseInt(e.target.dataset.index);
-      const targetFile = g_dialogueFiles[index];
-      if (await g_onDeleteDialogue(targetFile)) {
-        g_dialogueFiles = [...g_appState.project.dialoguesList];
-        renderDialogueList();
-      }
-    });
+    row
+      .querySelector(`#bb-btn-rename-${index}`)
+      .addEventListener("click", async (event) => {
+        const data = await Workspace.getDataInDialogueFile(
+          g_appState.project.folderPath,
+          g_dialogueFiles[index],
+        );
+        const isCurrent =
+          g_appState.project?.data?.activeDialogueId &&
+          g_appState.project.data.activeDialogueId === g_dialogueFiles[index];
+        if (data) {
+          // similar to main rename current
+          await Modals.showDialogueNameModal(
+            g_appState.project.folderPath,
+            { name: data.name, id: g_dialogueFiles[index] },
+            async (result) => {
+              let fileName = g_dialogueFiles[index];
+              if (result.fileName !== fileName) {
+                const renameResult = await Workspace.renameFile(
+                  Path.join(
+                    g_appState.project.folderPath,
+                    fileName + "." + Extension.TOOL_DIALOGUE,
+                  ),
+                  Path.join(
+                    g_appState.project.folderPath,
+                    result.fileName + "." + Extension.TOOL_DIALOGUE,
+                  ),
+                );
+                if (renameResult < 0) {
+                  return false;
+                } else if (isCurrent) {
+                  g_appState.project.data.activeDialogueId = result.fileName;
+                  g_appState.dialogue.id = result.fileName;
+                  await g_appState.saveProjectData();
+                }
+              }
+              //
+              if (isCurrent) {
+                if (result.name !== g_appState.dialogue.data.name) {
+                  g_appState.dialogue.data.name = result.name;
+                  if (await g_appState.saveDialogueData()) {
+                  } else {
+                    // NOTE: if this fails I don't recover
+                  }
+                }
+              } else {
+                data.name = result.name;
+                // NOTE: if this fails I don't recover
+                await Workspace.saveDataInDialogueFile(
+                  g_appState.project.folderPath,
+                  result.fileName,
+                  data,
+                );
+              }
+              ///
+              await rebuildDialoguesList();
+              updateUI();
+              g_dialogueFiles = [...g_appState.project.dialoguesList];
+              renderDialogueList();
+              return true;
+            },
+            true,
+          );
+        }
+      });
+
+    row
+      .querySelector(`#bb-btn-duplicate-${index}`)
+      .addEventListener("click", async (event) => {
+        const data = await Workspace.getDataInDialogueFile(
+          g_appState.project.folderPath,
+          g_dialogueFiles[index],
+        );
+        if (data) {
+          // similar to main rename current
+          await Modals.showDialogueNameModal(
+            g_appState.project.folderPath,
+            {
+              name: data.name,
+              id: g_dialogueFiles[index],
+              isDuplicate: true,
+            },
+            async (result) => {
+              if (g_dialogueFiles[index] === result.fileName) return false;
+              data.name = result.name;
+              data.id = result.fileName;
+              await Workspace.saveDataInDialogueFile(
+                g_appState.project.folderPath,
+                result.fileName,
+                data,
+              );
+              ///
+              await rebuildDialoguesList();
+              updateUI();
+              g_dialogueFiles = [...g_appState.project.dialoguesList];
+              renderDialogueList();
+              return true;
+            },
+            true,
+          );
+        }
+      });
+
+    row
+      .querySelector(".bb-btn-delete")
+      .addEventListener("click", async (event) => {
+        const targetFile = g_dialogueFiles[index];
+        if (await g_onDeleteDialogue(targetFile)) {
+          g_dialogueFiles = [...g_appState.project.dialoguesList];
+          renderDialogueList();
+        }
+      });
 
     tbody.appendChild(row);
   });

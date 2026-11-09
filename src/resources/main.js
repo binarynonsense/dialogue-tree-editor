@@ -496,7 +496,7 @@ async function updateTitle() {
   await Neutralino.window.setTitle(title);
 }
 
-function updateUI() {
+export function updateUI() {
   updateTitle();
   Menu.updateMenu();
   document.querySelector("#dialogue-name").textContent =
@@ -1020,6 +1020,7 @@ function addPathToRecentProjects(folderPath) {
 
 async function showCreateDialogueModal(canCancel) {
   await Modals.showDialogueNameModal(
+    g_appState.project.folderPath,
     undefined,
     async (result) => {
       const filePath = Path.join(
@@ -1144,7 +1145,8 @@ async function renameCurrentDialogue() {
   )
     return;
 
-  const newId = await Modals.showDialogueNameModal(
+  await Modals.showDialogueNameModal(
+    g_appState.project.folderPath,
     { name: g_appState.dialogue.data.name, id: g_appState.dialogue.id },
     async (result) => {
       let fileName = g_appState.dialogue.id;
@@ -1181,13 +1183,9 @@ async function renameCurrentDialogue() {
     },
     true,
   );
-
-  if (newId !== null) {
-    loadDialogue(newId);
-  }
 }
 
-async function rebuildDialoguesList() {
+export async function rebuildDialoguesList() {
   g_appState.project.dialoguesList = await Workspace.getDialoguesInProjectList(
     g_appState.project.folderPath,
   );
@@ -1317,16 +1315,18 @@ html-to-image:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
-  
-- dialogue list:
-  - rename button
-  - duplicate button
 
 - branch values
   - move up and move down value disable if not possible?
   - show error color if repeated value/s? warning?
 
 - generic / custom node?
+  - title: text and color, or even a no title area option?
+  - content 
+    - one textarea for showing any info?
+    - a visible label and the longer optional text is only in inspector?
+    - both?
+  - number of outputs
 
 ----- BUGS ------
 
@@ -1351,6 +1351,9 @@ html-to-image:
   
 ----- MAYBE -----
 
+- subtree node? just to open a sub diagram? having a step that is made of a subtree
+  to make big trees more compact? when reached it enters the subtrees start node and
+  when that reaches an end goes to the output of the subtree node
 - vertical input/outputs? ref: https://github.com/jerosoler/Drawflow/issues/20
 - arrows at curve ends? (tried, didn't like result so far), could be option
 - could each connection have a slightly different color?
