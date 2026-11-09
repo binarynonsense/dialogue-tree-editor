@@ -409,6 +409,7 @@ function initEvents() {
         !event.target.closest(".drawflow_content_node");
       if (
         isCanvasBackground &&
+        !event.target.closest(".connection") &&
         (isMiddleClick || (isLeftClick && Input.isSpacebarDown()))
       ) {
         // trick it into reading left click

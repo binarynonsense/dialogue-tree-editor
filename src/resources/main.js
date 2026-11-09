@@ -1342,7 +1342,7 @@ html-to-image:
 
 ----- BUGS ------
 
-- middle click selects connections
+- 
 
 ----------------
 
