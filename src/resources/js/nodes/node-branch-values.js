@@ -112,16 +112,16 @@ export class NodeBranchValues extends Node {
       //
       if (mixedVal !== undefined && mixedVal !== null) {
         if (!areAllValid) {
-          valsDiv.innerHTML = `${mixedVal}`;
+          valsDiv.textContent = `${mixedVal}`;
           valsDiv.classList.add("field-error");
           valsDiv.classList.remove("field-warning");
         } else {
-          valsDiv.innerHTML = `${mixedVal}`;
+          valsDiv.textContent = `${mixedVal}`;
           valsDiv.classList.remove("field-error");
           valsDiv.classList.remove("field-warning");
         }
       } else {
-        // valsDiv.innerHTML = "(No values entered)";
+        // valsDiv.textContent = "(No values entered)";
         valsDiv.classList.add("field-warning");
         valsDiv.classList.remove("field-error");
       }

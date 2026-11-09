@@ -91,7 +91,7 @@ export class NodeExecuteAction extends Node {
         }
         ////
       });
-      paramsDiv.innerHTML = `${mixedVal}`;
+      paramsDiv.textContent = `${mixedVal}`;
       paramsDiv.classList.remove("field-warning");
       paramsDiv.classList.toggle("field-error", !areAllValid);
       this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
