@@ -1326,10 +1326,9 @@ html-to-image:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- sanitize tree imports / other xss precautions
-
-- branch values
-  - show error color if repeated value/s? warning?
+- sanitize 
+  - tree imports
+  - all input/select/option/textarea value assigments 
 
 - generic / custom node?
   - title: text and color, or even a no title area option?
