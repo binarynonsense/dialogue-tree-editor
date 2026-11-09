@@ -1326,10 +1326,6 @@ html-to-image:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- copy/paste:
-  - don't allow duplicating start!
-  - don't load html from clipboard, or store it once that's done
-
 - sanitize tree imports / other xss precautions
 
 - branch values

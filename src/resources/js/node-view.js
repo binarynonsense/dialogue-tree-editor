@@ -1289,7 +1289,6 @@ export async function copySelectedNodesToClipboard() {
       pos_y: node.pos_y,
       class: node.class,
       data: node.data,
-      html: node.html, // TODO: don't save once I don't need it below
       typenode: node.typenode,
     });
     if (!node.outputs) return;
@@ -1315,7 +1314,25 @@ export async function copySelectedNodesToClipboard() {
   });
   try {
     const jsonString = JSON.stringify(clipboardData);
-    await Neutralino.clipboard.writeText(jsonString);
+    // await Neutralino.clipboard.writeText(jsonString);
+    // js string to utf-8 byte array
+    const utf8Bytes = new TextEncoder().encode(jsonString);
+    // convert back to a string btoa can use (all chars are 8-bit)
+    let byteString = "";
+    utf8Bytes.forEach((byte) => {
+      byteString += String.fromCharCode(byte);
+    });
+    // create base64 string
+    const base64String = btoa(byteString);
+    // TODO: when it's more widely supported:
+    // const secureString = utf8Bytes.toBase64();
+    const encodedData = {
+      type: "ADTE_nodes",
+      version: NL_APPVERSION,
+      time: Date.now(),
+      data: base64String,
+    };
+    await Neutralino.clipboard.writeText(JSON.stringify(encodedData));
   } catch (error) {
     Log.error(error);
   }
@@ -1328,11 +1345,36 @@ export async function pasteNodesFromClipboard(mouseCoords) {
   try {
     const clipboardText = await Neutralino.clipboard.readText();
     if (!clipboardText) return;
-    let clipboardData;
+    let clipboardData = null;
     try {
-      clipboardData = JSON.parse(clipboardText);
-      if (!clipboardData.nodes || !clipboardData.connections) return;
+      // clipboardData = JSON.parse(clipboardText);
+      // if (!clipboardData.nodes || !clipboardData.connections) return;
+      let encodedData = JSON.parse(clipboardText);
+      if (
+        !encodedData ||
+        encodedData.type !== "ADTE_nodes" ||
+        !encodedData.data
+      )
+        return;
+      const byteString = atob(encodedData.data);
+      const utf8Bytes = new Uint8Array(byteString.length);
+      for (let i = 0; i < byteString.length; i++) {
+        utf8Bytes[i] = byteString.charCodeAt(i);
+      }
+      const decodedJson = new TextDecoder().decode(utf8Bytes);
+      // TODO: when it's more widely supported:
+      // const utf8Bytes = Uint8Array.fromBase64(encodedData.data);
+      // const decodedJson = new TextDecoder().decode(utf8Bytes);
+      clipboardData = JSON.parse(decodedJson);
+      if (
+        !clipboardData ||
+        !Array.isArray(clipboardData.nodes) ||
+        !Array.isArray(clipboardData.connections)
+      ) {
+        return;
+      }
     } catch (error) {
+      Log.error(error);
       return;
     }
     //////////////
@@ -1368,6 +1410,8 @@ export async function pasteNodesFromClipboard(mouseCoords) {
       // NOTE: parse-stringify in this case serves as a security pass/sanitization,
       // not to make a copy like in the duplicate one. don't delete it!
       const nodeData = JSON.parse(JSON.stringify(node.data));
+      //
+      const latestHTML = Nodes.getHtml(node.name, node);
       const newId = editor.addNode(
         node.name,
         node.inputs,
@@ -1376,7 +1420,7 @@ export async function pasteNodesFromClipboard(mouseCoords) {
         node.pos_y + posYOffset,
         node.class,
         nodeData,
-        node.html, // TODO: don't load html, use the templates?
+        latestHTML,
         node.typenode,
       );
       oldToNewIdsMap.set(node.id, newId);
@@ -1425,12 +1469,15 @@ export async function hasValidClipboardNodes() {
   try {
     const clipboardText = await Neutralino.clipboard.readText();
     if (!clipboardText) return false;
-
-    const data = JSON.parse(clipboardText);
-    if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
+    // const data = JSON.parse(clipboardText);
+    // if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
+    //   return true;
+    // }
+    const encodedData = JSON.parse(clipboardText);
+    if (encodedData && encodedData.type === "ADTE_nodes" && encodedData.data) {
       return true;
     }
-  } catch (err) {
+  } catch (error) {
     return false;
   }
   return false;
