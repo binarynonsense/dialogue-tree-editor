@@ -572,9 +572,19 @@ async function onMenuEntryClicked(id) {
     g_appState.redo();
   } else if (id === "editDuplicate") {
     NodeView.duplicateSelectedNodes();
+  } else if (id === "editCopy") {
+    NodeView.copySelectedNodesToClipboard();
+  } else if (id === "editPaste") {
+    NodeView.pasteNodesFromClipboard();
+  } else if (id === "editPaste_ctx") {
+    NodeView.pasteNodesFromClipboard(ContextMenu.getCoords());
   } else if (id === "editDelete") {
     NodeView.onDeleteKeyDown();
   }
+  //   else if (id.startsWith("addNodeFromCtx_")) {
+  //   const nodeType = id.substring("addNodeFromCtx_".length);
+  //   Nodes.addNewNodeInNodeView(nodeType, ContextMenu.getCoords());
+  // }
   ///////////////////
   else if (id === "viewCenter") {
     NodeView.centerViewOnNodes(false);
@@ -1315,6 +1325,12 @@ html-to-image:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
+
+- copy/paste:
+  - don't allow duplicating start!
+  - don't load html from clipboard, or store it once that's done
+
+- sanitize tree imports / other xss precautions
 
 - branch values
   - move up and move down value disable if not possible?

@@ -27,7 +27,7 @@ export function getCoords() {
   return g_mouseCoords;
 }
 
-export function create(inputEvent) {
+export async function create(inputEvent) {
   if (g_contextMenu) {
     g_contextMenu.remove();
     g_contextMenu = undefined;
@@ -57,7 +57,7 @@ export function create(inputEvent) {
     // }
   }
 
-  searchAndModify(menu);
+  await searchAndModify(menu);
   buildMenu(menu, inputEvent);
 
   const menuWidth = g_contextMenu.offsetWidth;
@@ -315,6 +315,18 @@ const g_basicMenu = [
         label: "Duplicate Node/s",
         shortcut: "Ctrl+D",
         customData: "needsDialogue hasSelectedNodes",
+      },
+      {
+        id: "editCopy",
+        label: "Copy Node/s",
+        shortcut: "Ctrl+C",
+        customData: "needsDialogue hasSelectedNodes",
+      },
+      {
+        id: "editPaste_ctx",
+        label: "Paste Node/s",
+        shortcut: "Ctrl+P",
+        customData: "needsDialogue hasClipboardNodes",
       },
       {
         id: "editDelete",

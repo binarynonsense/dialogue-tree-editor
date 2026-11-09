@@ -7,6 +7,7 @@
 
 import { DialogueState } from "./constants.js";
 import { canDelete } from "./node-view.js";
+import * as NodeView from "./node-view.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -29,8 +30,8 @@ export function setMenu(menuType, appState) {
   updateMenu();
 }
 
-export function updateMenu() {
-  searchAndModify(g_currentMenu);
+export async function updateMenu() {
+  await searchAndModify(g_currentMenu);
   updateRecent();
   Neutralino.window.setMainMenu(g_currentMenu);
 }
@@ -39,23 +40,23 @@ export function updateMenu() {
 // HELPERS ///////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-export function searchAndModify(items) {
+export async function searchAndModify(items) {
   if (!items) return;
   for (let item of items) {
     if (item.customData) {
-      const disable = checkTags(item.customData);
+      const disable = await checkTags(item.customData);
       item.isDisabled = disable;
     }
     if (item.menuItems) {
-      searchAndModify(item.menuItems);
+      await searchAndModify(item.menuItems);
     }
     if (item.submenu) {
-      searchAndModify(item.submenu);
+      await searchAndModify(item.submenu);
     }
   }
 }
 
-function checkTags(tagsText) {
+async function checkTags(tagsText) {
   let disable = false;
   if (!tagsText || !tagsText.trim()) return disable;
   const tags = tagsText.trim().split(/\s+/);
@@ -72,6 +73,11 @@ function checkTags(tagsText) {
       }
     } else if (tag === "hasSelectedNodes") {
       if (g_appState.selection.selectedNodes.size === 0) {
+        disable = true;
+        continue;
+      }
+    } else if (tag === "hasClipboardNodes") {
+      if (!(await NodeView.hasValidClipboardNodes())) {
         disable = true;
         continue;
       }
@@ -285,6 +291,18 @@ const g_baseMenu = [
         text: "Duplicate Node/s",
         shortcut: "Ctrl+D",
         customData: "needsDialogue hasSelectedNodes",
+      },
+      {
+        id: "editCopy",
+        text: "Copy Node/s",
+        shortcut: "Ctrl+C",
+        customData: "needsDialogue hasSelectedNodes",
+      },
+      {
+        id: "editPaste",
+        text: "Paste Node/s",
+        shortcut: "Ctrl+P",
+        customData: "needsDialogue hasClipboardNodes",
       },
       {
         id: "editDelete",

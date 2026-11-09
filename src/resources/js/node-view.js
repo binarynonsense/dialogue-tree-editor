@@ -483,7 +483,10 @@ export function onDeleteKeyDown() {
   for (const id of selectedNodes.keys()) {
     const nodeElement = selectedNodes.get(id);
     if (nodeElement) {
-      if (nodes[id].name !== "start") {
+      if (
+        nodes[id].name !== "start" ||
+        editor.getNodesFromName("start").length > 1
+      ) {
         removeNode(nodeElement, id);
       } else {
         triedToDeleteStart = true;
@@ -1199,11 +1202,9 @@ export function duplicateSelectedNodes() {
   const editor = g_appState.editor;
   const selectedNodes = g_appState.selection.selectedNodes;
   if (selectedNodes.size === 0) return;
-
   const oldToNewIdsMap = new Map();
   const positionOffset = 40;
   const selectedIds = Array.from(selectedNodes.keys());
-
   // duplicate the nodes
   selectedIds.forEach((oldId) => {
     const originalNode = editor.getNodeFromId(oldId);
@@ -1223,7 +1224,6 @@ export function duplicateSelectedNodes() {
     );
     oldToNewIdsMap.set(oldId, newId);
   });
-
   // recreate connections between them
   selectedIds.forEach((oldId) => {
     const originalNode = editor.getNodeFromId(oldId);
@@ -1245,7 +1245,6 @@ export function duplicateSelectedNodes() {
       });
     });
   });
-
   // just in case, make sure there's no connection selected
   // not sure if needed
   if (editor.connection_selected) {
@@ -1264,6 +1263,177 @@ export function duplicateSelectedNodes() {
       selectedNodes.set(newId, newElement);
     }
   });
+  Menu.updateMenu();
+}
+
+export async function copySelectedNodesToClipboard() {
+  const editor = g_appState.editor;
+  const selectedNodes = g_appState.selection.selectedNodes;
+  if (!selectedNodes || selectedNodes.size === 0) return;
+  const selectedIds = Array.from(selectedNodes.keys());
+  const clipboardData = {
+    nodes: [],
+    connections: [],
+  };
+  const excludedNodeNames = ["start"];
+  selectedIds.forEach((id) => {
+    const node = editor.getNodeFromId(id);
+    if (!node) return;
+    if (excludedNodeNames.includes(node.name)) return;
+    clipboardData.nodes.push({
+      id: node.id,
+      name: node.name,
+      inputs: node.inputs ? Object.keys(node.inputs).length : 0,
+      outputs: node.outputs ? Object.keys(node.outputs).length : 0,
+      pos_x: node.pos_x,
+      pos_y: node.pos_y,
+      class: node.class,
+      data: node.data,
+      html: node.html, // TODO: don't save once I don't need it below
+      typenode: node.typenode,
+    });
+    if (!node.outputs) return;
+    Object.keys(node.outputs).forEach((outputKey) => {
+      const connections = node.outputs[outputKey].connections;
+      connections.forEach((connection) => {
+        const targetId = connection.node;
+        const targetNode = editor.getNodeFromId(targetId);
+        if (
+          selectedNodes.has(targetId) &&
+          targetNode &&
+          !excludedNodeNames.includes(targetNode.name)
+        ) {
+          clipboardData.connections.push({
+            outputNodeId: id,
+            inputNodeId: targetId,
+            outputKey: outputKey,
+            inputKey: connection.output,
+          });
+        }
+      });
+    });
+  });
+  try {
+    const jsonString = JSON.stringify(clipboardData);
+    await Neutralino.clipboard.writeText(jsonString);
+  } catch (error) {
+    Log.error(error);
+  }
+  Menu.updateMenu();
+}
+
+export async function pasteNodesFromClipboard(mouseCoords) {
+  const editor = g_appState.editor;
+  const selectedNodes = g_appState.selection.selectedNodes;
+  try {
+    const clipboardText = await Neutralino.clipboard.readText();
+    if (!clipboardText) return;
+    let clipboardData;
+    try {
+      clipboardData = JSON.parse(clipboardText);
+      if (!clipboardData.nodes || !clipboardData.connections) return;
+    } catch (error) {
+      return;
+    }
+    //////////////
+    // get the offset,
+    // - if no mousecoords I just offset them a little so they not overlap
+    // - if mousecoords I need to translate those to canvas coords, so the
+    //   panning/zoom is taken into account, and then substract the position
+    //   of the top-left most node to use to offset them all in addNode
+    let posXOffset = 40;
+    let posYOffset = 40;
+    if (
+      mouseCoords &&
+      typeof mouseCoords.x === "number" &&
+      typeof mouseCoords.y === "number"
+    ) {
+      // precanvas is the transformed canvas layer, its bounding box
+      // has the panning and zoom already applied
+      const precanvasRect = editor.precanvas.getBoundingClientRect();
+      // get the position of the top-left most node
+      let minX = Infinity;
+      let minY = Infinity;
+      clipboardData.nodes.forEach((node) => {
+        if (node.pos_x < minX) minX = node.pos_x;
+        if (node.pos_y < minY) minY = node.pos_y;
+      });
+      // getting the offset based on mouse click coords
+      posXOffset = (mouseCoords.x - precanvasRect.left) / editor.zoom - minX;
+      posYOffset = (mouseCoords.y - precanvasRect.top) / editor.zoom - minY;
+    }
+    ///////////////
+    const oldToNewIdsMap = new Map();
+    clipboardData.nodes.forEach((node) => {
+      // NOTE: parse-stringify in this case serves as a security pass/sanitization,
+      // not to make a copy like in the duplicate one. don't delete it!
+      const nodeData = JSON.parse(JSON.stringify(node.data));
+      const newId = editor.addNode(
+        node.name,
+        node.inputs,
+        node.outputs,
+        node.pos_x + posXOffset,
+        node.pos_y + posYOffset,
+        node.class,
+        nodeData,
+        node.html, // TODO: don't load html, use the templates?
+        node.typenode,
+      );
+      oldToNewIdsMap.set(node.id, newId);
+    });
+    //
+    clipboardData.connections.forEach((connection) => {
+      if (
+        oldToNewIdsMap.has(connection.outputNodeId) &&
+        oldToNewIdsMap.has(connection.inputNodeId)
+      ) {
+        const newSourceId = oldToNewIdsMap.get(connection.outputNodeId);
+        const newTargetId = oldToNewIdsMap.get(connection.inputNodeId);
+        editor.addConnection(
+          newSourceId,
+          newTargetId,
+          connection.outputKey,
+          connection.inputKey,
+        );
+      }
+    });
+    // just in case, make sure there's no connection selected
+    // not sure if needed
+    if (editor.connection_selected) {
+      editor.connection_selected.classList.remove("selected");
+      editor.connection_selected = null;
+    }
+    // replace selected list with the new ones
+    selectedNodes.forEach((element) => {
+      if (element) element.classList.remove("selected");
+    });
+    selectedNodes.clear();
+    oldToNewIdsMap.forEach((newId) => {
+      const newElement = document.getElementById(`node-${newId}`);
+      if (newElement) {
+        newElement.classList.add("selected");
+        selectedNodes.set(newId, newElement);
+      }
+    });
+    Menu.updateMenu();
+  } catch (error) {
+    Log.error(error);
+  }
+}
+
+export async function hasValidClipboardNodes() {
+  try {
+    const clipboardText = await Neutralino.clipboard.readText();
+    if (!clipboardText) return false;
+
+    const data = JSON.parse(clipboardText);
+    if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
+      return true;
+    }
+  } catch (err) {
+    return false;
+  }
+  return false;
 }
 
 //////////////////////////////////////////////////////////////////////////////

@@ -26,7 +26,7 @@ export function init(appState) {
 
   // KEYS ////////////////////////////////////////////////////////////////////
 
-  window.addEventListener("keydown", (event) => {
+  window.addEventListener("keydown", async (event) => {
     const eventKey = event.key.toLowerCase();
     // global
     if (event.ctrlKey && eventKey === "s") {
@@ -45,20 +45,39 @@ export function init(appState) {
       active.tagName === "INPUT" ||
       active.tagName === "TEXTAREA" ||
       active.isContentEditable;
+    ///
     if (event.ctrlKey && eventKey === "z") {
       event.preventDefault();
       g_appState.undo();
     } else if (event.ctrlKey && eventKey === "y") {
       event.preventDefault();
       g_appState.redo();
-    } else if (event.ctrlKey && eventKey === "d") {
-      event.preventDefault();
-      NodeView.duplicateSelectedNodes();
-    } else if (eventKey === "delete" || eventKey === "backspace") {
+    }
+    ///
+    else if (event.ctrlKey && eventKey === "d") {
+      if (g_appState.selection?.selectedNodes?.size > 0) {
+        event.preventDefault();
+        NodeView.duplicateSelectedNodes();
+      }
+    } else if (event.ctrlKey && eventKey === "c") {
+      if (g_appState.selection?.selectedNodes?.size > 0) {
+        event.preventDefault();
+        NodeView.copySelectedNodesToClipboard();
+      }
+    } else if (event.ctrlKey && eventKey === "v") {
+      if (await NodeView.hasValidClipboardNodes()) {
+        event.preventDefault();
+        NodeView.pasteNodesFromClipboard();
+      }
+    }
+    ///
+    else if (eventKey === "delete" || eventKey === "backspace") {
       if (isTyping) return;
       event.preventDefault();
       NodeView.onDeleteKeyDown();
-    } else if (event.ctrlKey && eventKey === "1") {
+    }
+    ///
+    else if (event.ctrlKey && eventKey === "1") {
       event.preventDefault();
       NodeView.centerViewOnNodes(false);
     } else if (event.ctrlKey && eventKey === "2") {
