@@ -145,43 +145,6 @@ export class NodeBranchValues extends Node {
     const bbData = bb.find((entry) => entry.id === datasetId);
     const bbDataType = bbData ? bbData.type : "text";
     ///
-    const showModalValueOptions = (nodeInfo, dataKey, valueIndex) => {
-      Modals.showMenuModal(Modals.Level.NODE_VIEW, "Options", undefined, [
-        {
-          text: "Remove",
-          callback: () => {
-            this._insRemoveValue(nodeInfo, nodeElement, valueIndex);
-            checkValues();
-            // brute force, rebuild all
-            this._insAddAll(container, nodeElement, nodeInfo);
-          },
-        },
-
-        {
-          text: "Move Up",
-          callback: () => {
-            this._insMoveValue(nodeInfo, nodeElement, valueIndex, true);
-            checkValues();
-            // brute force, rebuild all
-            this._insAddAll(container, nodeElement, nodeInfo);
-          },
-        },
-        {
-          text: "Move Down",
-          callback: () => {
-            this._insMoveValue(nodeInfo, nodeElement, valueIndex, false);
-            checkValues();
-            // brute force, rebuild all
-            this._insAddAll(container, nodeElement, nodeInfo);
-          },
-        },
-        {
-          text: "Cancel",
-          callback: () => {},
-        },
-      ]);
-    };
-    ///
     const getInputHtml = (index, value) => {
       return `
       <div class="inspector-buttons-subgroup">
@@ -415,6 +378,45 @@ export class NodeBranchValues extends Node {
     };
 
     checkValues();
+
+    /////////
+    const showModalValueOptions = (nodeInfo, dataKey, valueIndex) => {
+      Modals.showMenuModal(Modals.Level.NODE_VIEW, "Options", undefined, [
+        {
+          text: "Remove",
+          callback: () => {
+            this._insRemoveValue(nodeInfo, nodeElement, valueIndex);
+            checkValues();
+            // brute force, rebuild all
+            this._insAddAll(container, nodeElement, nodeInfo);
+          },
+        },
+        {
+          text: "Move Up",
+          callback: () => {
+            this._insMoveValue(nodeInfo, nodeElement, valueIndex, true);
+            checkValues();
+            // brute force, rebuild all
+            this._insAddAll(container, nodeElement, nodeInfo);
+          },
+          disabled: valueIndex <= 0,
+        },
+        {
+          text: "Move Down",
+          callback: () => {
+            this._insMoveValue(nodeInfo, nodeElement, valueIndex, false);
+            checkValues();
+            // brute force, rebuild all
+            this._insAddAll(container, nodeElement, nodeInfo);
+          },
+          disabled: valueIndex >= inputsDiv.childElementCount - 1,
+        },
+        {
+          text: "Cancel",
+          callback: () => {},
+        },
+      ]);
+    };
   }
 
   _insUpdateNodeInfo(nodeInfo, updatedData) {

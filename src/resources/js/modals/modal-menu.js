@@ -41,6 +41,9 @@ export function showMenuModal(level, titleText, subtitleText, buttons = []) {
       }
       closeModal(modal, level);
     });
+    if (data.disabled) {
+      button.disabled = true;
+    }
     buttonsParent.appendChild(button);
   });
   //

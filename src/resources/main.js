@@ -1329,7 +1329,6 @@ html-to-image:
 - sanitize tree imports / other xss precautions
 
 - branch values
-  - move up and move down value disable if not possible?
   - show error color if repeated value/s? warning?
 
 - generic / custom node?
