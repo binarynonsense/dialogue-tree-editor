@@ -837,9 +837,9 @@ export async function loadDialogueTree(treeData) {
     const nodes = treeData.drawflow.Home.data;
     for (const nodeId in nodes) {
       const node = nodes[nodeId];
-      const latestHTML = Nodes.getHtml(node.name, node);
-      if (latestHTML) {
-        node.html = latestHTML;
+      const templateHtml = Nodes.getHtml(node.name, node);
+      if (templateHtml) {
+        node.html = templateHtml;
         // TODO: example migration step, if a new version introduces a new variable, I need to ensure
         // it has a safe default value, example idea:
         // if (
@@ -1412,7 +1412,7 @@ export async function pasteNodesFromClipboard(mouseCoords) {
       // not to make a copy like in the duplicate one. don't delete it!
       const nodeData = JSON.parse(JSON.stringify(node.data));
       //
-      const latestHTML = Nodes.getHtml(node.name, node);
+      const templateHtml = Nodes.getHtml(node.name, node);
       const newId = editor.addNode(
         node.name,
         node.inputs,
@@ -1421,7 +1421,7 @@ export async function pasteNodesFromClipboard(mouseCoords) {
         node.pos_y + posYOffset,
         node.class,
         nodeData,
-        latestHTML,
+        templateHtml,
         node.typenode,
       );
       oldToNewIdsMap.set(node.id, newId);
