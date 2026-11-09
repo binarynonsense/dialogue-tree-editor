@@ -1205,9 +1205,20 @@ export function duplicateSelectedNodes(mouseCoords) {
   const oldToNewIdsMap = new Map();
   const selectedIds = Array.from(selectedNodes.keys());
   const nodesList = [];
+  const excludedNodeNames = ["start"];
   selectedIds.forEach((oldId) => {
     const originalNode = editor.getNodeFromId(oldId);
-    if (originalNode) nodesList.push(originalNode);
+    if (!originalNode) return;
+    if (excludedNodeNames.includes(originalNode.name)) return;
+    const nodeElement = document.getElementById(`node-${oldId}`);
+    const rect = nodeElement
+      ? nodeElement.getBoundingClientRect()
+      : { width: 0, height: 0 };
+    nodesList.push({
+      ...originalNode,
+      visualWidth: rect.width / editor.zoom,
+      visualHeight: rect.height / editor.zoom,
+    });
   });
   const { posXOffset, posYOffset } = calculateCanvasOffsets(
     editor,
@@ -1216,9 +1227,7 @@ export function duplicateSelectedNodes(mouseCoords) {
     true,
   );
   // duplicate the nodes
-  selectedIds.forEach((oldId) => {
-    const originalNode = editor.getNodeFromId(oldId);
-    if (!originalNode) return;
+  nodesList.forEach((originalNode) => {
     const nodeData = JSON.parse(JSON.stringify(originalNode.data));
     // name, inputs, outputs, pos_x, pos_y, class, data, html, typenode
     const newId = editor.addNode(
@@ -1232,18 +1241,16 @@ export function duplicateSelectedNodes(mouseCoords) {
       originalNode.html,
       originalNode.typenode,
     );
-    oldToNewIdsMap.set(oldId, newId);
+    oldToNewIdsMap.set(originalNode.id, newId);
   });
   // recreate connections between them
-  selectedIds.forEach((oldId) => {
-    const originalNode = editor.getNodeFromId(oldId);
-    if (!originalNode) return;
+  nodesList.forEach((originalNode) => {
     Object.keys(originalNode.outputs).forEach((outputKey) => {
       const connections = originalNode.outputs[outputKey].connections;
       connections.forEach((connection) => {
         const oldTargetId = connection.node;
         if (oldToNewIdsMap.has(oldTargetId)) {
-          const newSourceId = oldToNewIdsMap.get(oldId);
+          const newSourceId = oldToNewIdsMap.get(originalNode.id);
           const newTargetId = oldToNewIdsMap.get(oldTargetId);
           editor.addConnection(
             newSourceId,
@@ -1290,6 +1297,10 @@ export async function copySelectedNodesToClipboard() {
     const node = editor.getNodeFromId(id);
     if (!node) return;
     if (excludedNodeNames.includes(node.name)) return;
+    const nodeElement = document.getElementById(`node-${id}`);
+    const rect = nodeElement
+      ? nodeElement.getBoundingClientRect()
+      : { width: 0, height: 0 };
     clipboardData.nodes.push({
       id: node.id,
       name: node.name,
@@ -1297,6 +1308,8 @@ export async function copySelectedNodesToClipboard() {
       outputs: node.outputs ? Object.keys(node.outputs).length : 0,
       pos_x: node.pos_x,
       pos_y: node.pos_y,
+      visualWidth: rect.width / editor.zoom,
+      visualHeight: rect.height / editor.zoom,
       class: node.class,
       data: node.data,
       typenode: node.typenode,
@@ -1496,30 +1509,44 @@ export function calculateCanvasOffsets(
   let maxX = -Infinity;
   let maxY = -Infinity;
   nodesList.forEach((node) => {
+    const width = node.visualWidth || 0;
+    const height = node.visualHeight || 0;
     if (node.pos_x < minX) minX = node.pos_x;
     if (node.pos_y < minY) minY = node.pos_y;
-    if (node.pos_x > maxX) maxX = node.pos_x;
-    if (node.pos_y > maxY) maxY = node.pos_y;
+    if (node.pos_x + width > maxX) maxX = node.pos_x + width;
+    if (node.pos_y + height > maxY) maxY = node.pos_y + height;
   });
   let anchorX = minX;
   let anchorY = minY;
-  if (centerOnNode && nodesList.length > 0) {
-    // find the one closest to the center of the nodes in the list
+  if (nodesList.length > 0) {
     const middleX = minX + (maxX - minX) / 2;
     const middleY = minY + (maxY - minY) / 2;
-    let closestNode = nodesList[0];
-    let minDistanceSq = Infinity;
-    nodesList.forEach((node) => {
-      const deltaX = node.pos_x - middleX;
-      const deltaY = node.pos_y - middleY;
-      const distanceSq = deltaX * deltaX + deltaY * deltaY;
-      if (distanceSq < minDistanceSq) {
-        minDistanceSq = distanceSq;
-        closestNode = node;
-      }
-    });
-    anchorX = closestNode.pos_x;
-    anchorY = closestNode.pos_y;
+    if (centerOnNode) {
+      // find the one closest to the center of the nodes group
+      let closestNode = nodesList[0];
+      let minDistanceSq = Infinity;
+      nodesList.forEach((node) => {
+        const width = node.visualWidth || 0;
+        const height = node.visualHeight || 0;
+        const nodeMiddleX = node.pos_x + width / 2;
+        const nodeMiddleY = node.pos_y + height / 2;
+        const deltaX = nodeMiddleX - middleX;
+        const deltaY = nodeMiddleY - middleY;
+        const distanceSq = deltaX * deltaX + deltaY * deltaY;
+        if (distanceSq < minDistanceSq) {
+          minDistanceSq = distanceSq;
+          closestNode = node;
+        }
+      });
+      const nodeWidth = closestNode.visualWidth || 0;
+      const nodeHeight = closestNode.visualHeight || 0;
+      anchorX = closestNode.pos_x + nodeWidth / 2;
+      anchorY = closestNode.pos_y + nodeHeight / 2;
+    } else {
+      // use the mathematical center of the nodes group
+      anchorX = middleX;
+      anchorY = middleY;
+    }
   }
   // getting the offset based on target screen coords
   const posXOffset = (targetX - precanvasRect.left) / editor.zoom - anchorX;
