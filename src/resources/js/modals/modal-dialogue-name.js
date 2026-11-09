@@ -5,11 +5,17 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
+import * as Workspace from "../workspace.js";
 import * as Log from "../logger.js";
 
-import { openModal, closeModal, Level } from "./modals.js";
+import { openModal, closeModal, Level, showInfoModal } from "./modals.js";
 
-export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
+export async function showDialogueNameModal(
+  projectPath,
+  dialogueInfo,
+  onClick,
+  canCancel,
+) {
   const level = Level.NODE_VIEW;
   const modal = document.createElement("div");
   modal.className = "modal-overlay";
@@ -17,7 +23,7 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
   const window = document.createElement("div");
   window.className = "modal-container";
   window.innerHTML = `
-        <div class="modal-title">${dialogueInfo ? "Rename Dialogue" : "Create Dialogue"}</div>
+        <div class="modal-title">${dialogueInfo ? (dialogueInfo.isDuplicate ? "Duplicate Dialogue" : "Rename Dialogue") : "Create Dialogue"}</div>
 
         <div class="modal-field">
             <label>Dialogue Name</label>
@@ -41,7 +47,7 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
         </div>
 
         <div class="modal-actions">
-            <button type="button" id="btn-action" class="modal-btn-primary">${dialogueInfo ? "Rename Dialogue" : "Create Dialogue"}</button>
+            <button type="button" id="btn-action" class="modal-btn-primary">${dialogueInfo ? (dialogueInfo.isDuplicate ? "Create" : "Rename") : "Create"}</button>
             ${canCancel ? `<button type="button" id="btn-cancel" class="modal-btn-cancel">Cancel</button>` : ""}
         </div>
     `;
@@ -56,21 +62,26 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
 
   if (dialogueInfo) templateSelect.parentElement.classList.add("display-none");
 
-  function checkValid() {
+  async function checkValid() {
     if (nameInput.value === "" || fileNameInput.value === "") {
       actionBtn.disabled = true;
     } else {
       actionBtn.disabled = false;
+      if (
+        await Workspace.dialogueFileExists(projectPath, fileNameInput.value)
+      ) {
+        actionBtn.disabled = true;
+      }
     }
   }
 
-  checkValid();
+  await checkValid();
 
-  nameInput.addEventListener("input", (event) => {
-    checkValid();
+  nameInput.addEventListener("input", async (event) => {
+    await checkValid();
   });
 
-  fileNameInput.addEventListener("input", (event) => {
+  fileNameInput.addEventListener("input", async (event) => {
     let sanitizedValue = event.target.value.replace(
       /[\\/:*?"<>|\x00-\x1F]/g,
       "",
@@ -78,7 +89,7 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
     // don't allow starting dot or space
     sanitizedValue = sanitizedValue.replace(/^[.\s]+/g, "");
     event.target.value = sanitizedValue;
-    checkValid();
+    await checkValid();
   });
 
   actionBtn.addEventListener("click", async () => {
@@ -89,7 +100,13 @@ export async function showDialogueNameModal(dialogueInfo, onClick, canCancel) {
     if (await onClick(result)) {
       closeModal(modal, level);
     } else {
-      // TODO
+      closeModal(modal, level);
+      showInfoModal(
+        level,
+        "Error",
+        "Couldn't rename the dialogue's file.",
+        "OK",
+      );
     }
   });
 
