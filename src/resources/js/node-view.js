@@ -1204,40 +1204,17 @@ export function duplicateSelectedNodes(mouseCoords) {
   if (selectedNodes.size === 0) return;
   const oldToNewIdsMap = new Map();
   const selectedIds = Array.from(selectedNodes.keys());
-  // check the paste function below for explanation
-  let posXOffset = 0;
-  let posYOffset = 0;
-  if (
-    mouseCoords &&
-    typeof mouseCoords.x === "number" &&
-    typeof mouseCoords.y === "number"
-  ) {
-    const precanvasRect = editor.precanvas.getBoundingClientRect();
-    let minX = Infinity;
-    let minY = Infinity;
-    selectedIds.forEach((oldId) => {
-      const originalNode = editor.getNodeFromId(oldId);
-      if (!originalNode) return;
-      if (originalNode.pos_x < minX) minX = originalNode.pos_x;
-      if (originalNode.pos_y < minY) minY = originalNode.pos_y;
-    });
-    posXOffset = (mouseCoords.x - precanvasRect.left) / editor.zoom - minX;
-    posYOffset = (mouseCoords.y - precanvasRect.top) / editor.zoom - minY;
-  } else {
-    const precanvasRect = editor.precanvas.getBoundingClientRect();
-    let minX = Infinity;
-    let minY = Infinity;
-    selectedIds.forEach((oldId) => {
-      const originalNode = editor.getNodeFromId(oldId);
-      if (!originalNode) return;
-      if (originalNode.pos_x < minX) minX = originalNode.pos_x;
-      if (originalNode.pos_y < minY) minY = originalNode.pos_y;
-    });
-    const targetCenterX = window.innerWidth / 2;
-    const targetCenterY = window.innerHeight / 2;
-    posXOffset = (targetCenterX - precanvasRect.left) / editor.zoom - minX;
-    posYOffset = (targetCenterY - precanvasRect.top) / editor.zoom - minY;
-  }
+  const nodesList = [];
+  selectedIds.forEach((oldId) => {
+    const originalNode = editor.getNodeFromId(oldId);
+    if (originalNode) nodesList.push(originalNode);
+  });
+  const { posXOffset, posYOffset } = calculateCanvasOffsets(
+    editor,
+    nodesList,
+    mouseCoords,
+    true,
+  );
   // duplicate the nodes
   selectedIds.forEach((oldId) => {
     const originalNode = editor.getNodeFromId(oldId);
@@ -1410,39 +1387,12 @@ export async function pasteNodesFromClipboard(mouseCoords) {
       Log.error(error);
       return;
     }
-    //////////////
-    // get the offset,
-    // - if no mousecoords I just offset them a little so they not overlap
-    // - if mousecoords I need to translate those to canvas coords, so the
-    //   panning/zoom is taken into account, and then substract the position
-    //   of the top-left most node to use to offset them all in addNode
-    let posXOffset = 0;
-    let posYOffset = 0;
-    let minX = Infinity;
-    let minY = Infinity;
-    clipboardData.nodes.forEach((node) => {
-      if (node.pos_x < minX) minX = node.pos_x;
-      if (node.pos_y < minY) minY = node.pos_y;
-    });
-    // precanvas is the transformed canvas layer, its bounding box
-    // has the panning and zoom already applied
-    const precanvasRect = editor.precanvas.getBoundingClientRect();
-    if (
-      mouseCoords &&
-      typeof mouseCoords.x === "number" &&
-      typeof mouseCoords.y === "number"
-    ) {
-      // getting the offset based on mouse click coords
-      posXOffset = (mouseCoords.x - precanvasRect.left) / editor.zoom - minX;
-      posYOffset = (mouseCoords.y - precanvasRect.top) / editor.zoom - minY;
-    } else {
-      // get the position for the center of the window
-      const targetCenterX = window.innerWidth / 2;
-      const targetCenterY = window.innerHeight / 2;
-      posXOffset = (targetCenterX - precanvasRect.left) / editor.zoom - minX;
-      posYOffset = (targetCenterY - precanvasRect.top) / editor.zoom - minY;
-    }
-    ///////////////
+    const { posXOffset, posYOffset } = calculateCanvasOffsets(
+      editor,
+      clipboardData.nodes,
+      mouseCoords,
+      true,
+    );
     const oldToNewIdsMap = new Map();
     clipboardData.nodes.forEach((node) => {
       // NOTE: parse-stringify in this case serves as a security pass/sanitization,
@@ -1519,6 +1469,62 @@ export async function hasValidClipboardNodes() {
     return false;
   }
   return false;
+}
+
+export function calculateCanvasOffsets(
+  editor,
+  nodesList,
+  mouseCoords,
+  centerOnNode = false,
+) {
+  let targetX = window.innerWidth / 2;
+  let targetY = window.innerHeight / 2;
+  if (
+    mouseCoords &&
+    typeof mouseCoords.x === "number" &&
+    typeof mouseCoords.y === "number"
+  ) {
+    targetX = mouseCoords.x;
+    targetY = mouseCoords.y;
+  }
+  // precanvas is the transformed canvas layer, its bounding box
+  // has the panning and zoom already applied
+  const precanvasRect = editor.precanvas.getBoundingClientRect();
+  // get the position of the top-left most node
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  nodesList.forEach((node) => {
+    if (node.pos_x < minX) minX = node.pos_x;
+    if (node.pos_y < minY) minY = node.pos_y;
+    if (node.pos_x > maxX) maxX = node.pos_x;
+    if (node.pos_y > maxY) maxY = node.pos_y;
+  });
+  let anchorX = minX;
+  let anchorY = minY;
+  if (centerOnNode && nodesList.length > 0) {
+    // find the one closest to the center of the nodes in the list
+    const middleX = minX + (maxX - minX) / 2;
+    const middleY = minY + (maxY - minY) / 2;
+    let closestNode = nodesList[0];
+    let minDistanceSq = Infinity;
+    nodesList.forEach((node) => {
+      const deltaX = node.pos_x - middleX;
+      const deltaY = node.pos_y - middleY;
+      const distanceSq = deltaX * deltaX + deltaY * deltaY;
+      if (distanceSq < minDistanceSq) {
+        minDistanceSq = distanceSq;
+        closestNode = node;
+      }
+    });
+    anchorX = closestNode.pos_x;
+    anchorY = closestNode.pos_y;
+  }
+  // getting the offset based on target screen coords
+  const posXOffset = (targetX - precanvasRect.left) / editor.zoom - anchorX;
+  const posYOffset = (targetY - precanvasRect.top) / editor.zoom - anchorY;
+  return { posXOffset, posYOffset };
 }
 
 //////////////////////////////////////////////////////////////////////////////
