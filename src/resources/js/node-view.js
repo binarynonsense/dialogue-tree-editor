@@ -1198,13 +1198,46 @@ function centerViewOnNode(nodeId) {
 // COPY / PASTE //////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-export function duplicateSelectedNodes() {
+export function duplicateSelectedNodes(mouseCoords) {
   const editor = g_appState.editor;
   const selectedNodes = g_appState.selection.selectedNodes;
   if (selectedNodes.size === 0) return;
   const oldToNewIdsMap = new Map();
-  const positionOffset = 40;
   const selectedIds = Array.from(selectedNodes.keys());
+  // check the paste function below for explanation
+  let posXOffset = 0;
+  let posYOffset = 0;
+  if (
+    mouseCoords &&
+    typeof mouseCoords.x === "number" &&
+    typeof mouseCoords.y === "number"
+  ) {
+    const precanvasRect = editor.precanvas.getBoundingClientRect();
+    let minX = Infinity;
+    let minY = Infinity;
+    selectedIds.forEach((oldId) => {
+      const originalNode = editor.getNodeFromId(oldId);
+      if (!originalNode) return;
+      if (originalNode.pos_x < minX) minX = originalNode.pos_x;
+      if (originalNode.pos_y < minY) minY = originalNode.pos_y;
+    });
+    posXOffset = (mouseCoords.x - precanvasRect.left) / editor.zoom - minX;
+    posYOffset = (mouseCoords.y - precanvasRect.top) / editor.zoom - minY;
+  } else {
+    const precanvasRect = editor.precanvas.getBoundingClientRect();
+    let minX = Infinity;
+    let minY = Infinity;
+    selectedIds.forEach((oldId) => {
+      const originalNode = editor.getNodeFromId(oldId);
+      if (!originalNode) return;
+      if (originalNode.pos_x < minX) minX = originalNode.pos_x;
+      if (originalNode.pos_y < minY) minY = originalNode.pos_y;
+    });
+    const targetCenterX = window.innerWidth / 2;
+    const targetCenterY = window.innerHeight / 2;
+    posXOffset = (targetCenterX - precanvasRect.left) / editor.zoom - minX;
+    posYOffset = (targetCenterY - precanvasRect.top) / editor.zoom - minY;
+  }
   // duplicate the nodes
   selectedIds.forEach((oldId) => {
     const originalNode = editor.getNodeFromId(oldId);
@@ -1215,8 +1248,8 @@ export function duplicateSelectedNodes() {
       originalNode.name,
       originalNode.inputs ? Object.keys(originalNode.inputs).length : 0,
       originalNode.outputs ? Object.keys(originalNode.outputs).length : 0,
-      originalNode.pos_x + positionOffset,
-      originalNode.pos_y + positionOffset,
+      originalNode.pos_x + posXOffset,
+      originalNode.pos_y + posYOffset,
       originalNode.class,
       nodeData,
       originalNode.html,
@@ -1383,26 +1416,31 @@ export async function pasteNodesFromClipboard(mouseCoords) {
     // - if mousecoords I need to translate those to canvas coords, so the
     //   panning/zoom is taken into account, and then substract the position
     //   of the top-left most node to use to offset them all in addNode
-    let posXOffset = 40;
-    let posYOffset = 40;
+    let posXOffset = 0;
+    let posYOffset = 0;
+    let minX = Infinity;
+    let minY = Infinity;
+    clipboardData.nodes.forEach((node) => {
+      if (node.pos_x < minX) minX = node.pos_x;
+      if (node.pos_y < minY) minY = node.pos_y;
+    });
+    // precanvas is the transformed canvas layer, its bounding box
+    // has the panning and zoom already applied
+    const precanvasRect = editor.precanvas.getBoundingClientRect();
     if (
       mouseCoords &&
       typeof mouseCoords.x === "number" &&
       typeof mouseCoords.y === "number"
     ) {
-      // precanvas is the transformed canvas layer, its bounding box
-      // has the panning and zoom already applied
-      const precanvasRect = editor.precanvas.getBoundingClientRect();
-      // get the position of the top-left most node
-      let minX = Infinity;
-      let minY = Infinity;
-      clipboardData.nodes.forEach((node) => {
-        if (node.pos_x < minX) minX = node.pos_x;
-        if (node.pos_y < minY) minY = node.pos_y;
-      });
       // getting the offset based on mouse click coords
       posXOffset = (mouseCoords.x - precanvasRect.left) / editor.zoom - minX;
       posYOffset = (mouseCoords.y - precanvasRect.top) / editor.zoom - minY;
+    } else {
+      // get the position for the center of the window
+      const targetCenterX = window.innerWidth / 2;
+      const targetCenterY = window.innerHeight / 2;
+      posXOffset = (targetCenterX - precanvasRect.left) / editor.zoom - minX;
+      posYOffset = (targetCenterY - precanvasRect.top) / editor.zoom - minY;
     }
     ///////////////
     const oldToNewIdsMap = new Map();
