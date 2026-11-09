@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-import { Node, getOrderedDataValues } from "./node.js";
+import { Node, getOrderedDataValues, escapeHtml } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Blackboard from "../blackboard.js";
 import * as Modals from "../modals/modals.js";
@@ -103,7 +103,7 @@ export class NodeBranchValues extends Node {
       let noErrors = true;
       values.forEach((value, index) => {
         if (index > 0) mixedVal += ` `;
-        mixedVal += `<span style="opacity: 0.5;">[</span>${value}<span style="opacity: 0.5;">]</span>`;
+        mixedVal += `<span style="opacity: 0.5;">[</span>${escapeHtml(value)}<span style="opacity: 0.5;">]</span>`;
         const isValid = this._isValueValid(value, type, bbData);
         if (!isValid) {
           noErrors = false;
@@ -147,7 +147,7 @@ export class NodeBranchValues extends Node {
           type="text"
           id="${"ins-value-input-0-" + index}"
           class="inspector-input"
-          ${value ? `value= "${value}"` : ""}
+          ${value ? `value="${escapeHtml(value)}"` : ""}
         />
         <button
           type="button"
@@ -183,13 +183,13 @@ export class NodeBranchValues extends Node {
       const includesOption = bbData.choice_options.includes(value);
       if (!includesOption) {
         html += `
-            <option value="${value}" selected disabled>${value}</option>
+            <option value="${escapeHtml(value)}" selected disabled>${escapeHtml(value)}</option>
           `;
       }
       bbData.choice_options.forEach((option) => {
         const isEqual = value === option;
         html += `
-            <option value="${option}" ${isEqual ? "selected" : ""}>${option}</option>
+            <option value="${escapeHtml(option)}" ${isEqual ? "selected" : ""}>${escapeHtml(option)}</option>
           `;
       });
       ///

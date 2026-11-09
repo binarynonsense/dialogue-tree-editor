@@ -1057,13 +1057,13 @@ export class Node {
         let html = ``;
         if (!includesOption) {
           html += `
-          <option value="${newValue}" selected disabled>${newValue}</option>
+          <option value="${escapeHtml(newValue)}" selected disabled>${escapeHtml(newValue)}</option>
           `;
         }
         bbData.choice_options.forEach((option) => {
           const isEqual = newValue === option;
           html += `
-          <option value="${option}" ${isEqual ? "selected" : ""}>${option}</option>
+          <option value="${escapeHtml(option)}" ${isEqual ? "selected" : ""}>${escapeHtml(option)}</option>
           `;
         });
         valueSelect.innerHTML = html;
@@ -1181,8 +1181,16 @@ export function separateValues(input) {
   return result;
 }
 
-export function sanitizeValue(value) {
-  const hiddenDiv = document.createElement("div");
-  hiddenDiv.textContent = value;
-  return hiddenDiv.innerHTML;
+export function escapeHtml(value) {
+  if (!value) return "";
+  return String(value).replace(/[&<>"']/g, (match) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[match];
+  });
 }

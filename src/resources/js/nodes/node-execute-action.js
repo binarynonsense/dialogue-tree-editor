@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-import { Node, getOrderedDataParams } from "./node.js";
+import { Node, getOrderedDataParams, escapeHtml } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Blackboard from "../blackboard.js";
 import * as Log from "../logger.js";
@@ -73,7 +73,7 @@ export class NodeExecuteAction extends Node {
       let bb = Blackboard.getAllowedInActionParam();
       params.forEach((param, index) => {
         if (index > 0) mixedVal += ` `;
-        mixedVal += `<span style="opacity: 0.5;">[</span>${param ?? ""}<span style="opacity: 0.5;">]</span>`;
+        mixedVal += `<span style="opacity: 0.5;">[</span>${escapeHtml(param) ?? ""}<span style="opacity: 0.5;">]</span>`;
         ////
         // TODO: should allow multiple?
         if (param) {
