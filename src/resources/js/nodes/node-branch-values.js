@@ -100,26 +100,21 @@ export class NodeBranchValues extends Node {
     if (valsDiv) {
       const values = getOrderedDataValues(nodeInfo.data);
       let mixedVal = "";
-      let areAllValid = true;
+      let noErrors = true;
       values.forEach((value, index) => {
         if (index > 0) mixedVal += ` `;
         mixedVal += `<span style="opacity: 0.5;">[</span>${value}<span style="opacity: 0.5;">]</span>`;
         const isValid = this._isValueValid(value, type, bbData);
         if (!isValid) {
-          areAllValid = false;
+          noErrors = false;
         }
       });
+      const hasDuplicates = new Set(values).size !== values.length;
       //
       if (mixedVal !== undefined && mixedVal !== null) {
-        if (!areAllValid) {
-          valsDiv.textContent = `${mixedVal}`;
-          valsDiv.classList.add("field-error");
-          valsDiv.classList.remove("field-warning");
-        } else {
-          valsDiv.textContent = `${mixedVal}`;
-          valsDiv.classList.remove("field-error");
-          valsDiv.classList.remove("field-warning");
-        }
+        valsDiv.innerHTML = `${mixedVal}`;
+        valsDiv.classList.toggle("field-warning", hasDuplicates);
+        valsDiv.classList.toggle("field-error", !noErrors);
       } else {
         // valsDiv.textContent = "(No values entered)";
         valsDiv.classList.add("field-warning");
@@ -365,6 +360,10 @@ export class NodeBranchValues extends Node {
         if (input) {
           const isValid = this._isValueValid(value, bbDataType, bbData);
           input.classList.toggle("inspector-field-error", !isValid);
+          const isDuplicated =
+            values.indexOf(input.value) !== -1 &&
+            values.indexOf(input.value) !== values.lastIndexOf(input.value);
+          input.classList.toggle("inspector-field-warning", isDuplicated);
         } else {
           Log.error("[Inspector] value with no input: " + index);
         }

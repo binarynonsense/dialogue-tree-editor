@@ -1180,3 +1180,9 @@ export function separateValues(input) {
     : [];
   return result;
 }
+
+export function sanitizeValue(value) {
+  const hiddenDiv = document.createElement("div");
+  hiddenDiv.textContent = value;
+  return hiddenDiv.innerHTML;
+}
