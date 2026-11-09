@@ -1322,15 +1322,11 @@ html-to-image:
   - rename button
   - duplicate button
 
-- could each connection have a slightly different color?
-
 - branch values
   - move up and move down value disable if not possible?
   - show error color if repeated value/s? warning?
 
-- vertical input/outputs? arrows at curve ends?
-
-- generc / custom node?
+- generic / custom node?
 
 ----- BUGS ------
 
@@ -1355,6 +1351,9 @@ html-to-image:
   
 ----- MAYBE -----
 
+- vertical input/outputs? ref: https://github.com/jerosoler/Drawflow/issues/20
+- arrows at curve ends? (tried, didn't like result so far), could be option
+- could each connection have a slightly different color?
 - improve menu actions "center" and "center on closest node"
   - not really centering correctly, maybe not taking into account widths, I don't 
   remember what I did, need to check the code
