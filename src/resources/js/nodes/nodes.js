@@ -68,12 +68,8 @@ export function init(appState) {
   <button data-node-type="${Type.GO_TO_ANCHOR}" class="cyan-border-left">Go to Anchor</button>
   <hr>
   <button data-node-type="${Type.TREE_LABEL}" class="grey-border-left">Tree Label</button>
-  ${
-    isDev()
-      ? `<button data-node-type="${Type.CUSTOM_NODE}" class="grey-border-left">Custom Node</button>`
-      : ""
-  }
-  `;
+  <hr>
+  <button data-node-type="${Type.CUSTOM_NODE}" class="grey-border-left">Custom Node</button>`;
   const root = document.querySelector("#sidebar-node-buttons");
   root.innerHTML = html;
   const buttons = root.querySelectorAll("[data-node-type]");

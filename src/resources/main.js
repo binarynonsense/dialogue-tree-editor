@@ -1337,12 +1337,7 @@ html-to-image:
   - make test dialogues in unity 
 
 - custom node
-  - title: text and color, or even a no title area option?
-  - content ideas, undecided
-    - one textarea for showing any info?
-    - a visible label and the longer optional text is only in inspector?
-    - both?
-  - number of outputs
+  - on export only export label and content text? text_0 and _1
   - remove isDev condition when done
 
 

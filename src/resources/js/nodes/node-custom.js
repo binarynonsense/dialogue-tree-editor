@@ -41,7 +41,7 @@ export class NodeCustom extends Node {
         text_6: "",
       },
       1,
-      1,
+      0,
       position,
     );
   }
@@ -51,12 +51,17 @@ export class NodeCustom extends Node {
   ////////////////////////////////////////////////////////////////////////////
 
   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
-    this._nvAdjustNodeOutputs(
-      nodeElement,
-      nodeInfo,
-      nodeInfo.data["text_" + 6] ?? 1,
-    );
+    const numOuptutsData = nodeInfo.data["text_" + 6];
+    const numOutputsNumber = Number(numOuptutsData);
+    const numOutputs =
+      numOuptutsData === "" ||
+      numOuptutsData === null ||
+      Number.isNaN(numOutputsNumber)
+        ? 0
+        : numOutputsNumber;
+    this._nvAdjustNodeOutputs(nodeElement, nodeInfo, numOutputs);
     this._nvUpdateNodeHtmlTexts(nodeElement, nodeInfo);
+    this._editor.updateConnectionNodes(`node-${nodeInfo.id}`);
     return true;
   }
 
