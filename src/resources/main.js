@@ -1340,8 +1340,6 @@ html-to-image:
     - both?
   - number of outputs
 
-- sanitize 
-  - check for more unsanitized input/select/option/textarea value assigments
 
 ----- BUGS ------
 
@@ -1349,6 +1347,8 @@ html-to-image:
 
 ----------------
 
+- sanitize 
+  - check for more unsanitized input/select/option/textarea value assigments
 - saving changes
   - currently project bb changes are saved to file when bb changes are applied
   bad?
