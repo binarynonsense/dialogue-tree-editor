@@ -1330,10 +1330,7 @@ html-to-image:
 - use in game (started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
-  - make test dialogues in unity
-
-- sanitize 
-  - check for unsanitized input/select/option/textarea value assigments 
+  - make test dialogues in unity 
 
 - generic / custom node?
   - title: text and color, or even a no title area option?
@@ -1342,6 +1339,9 @@ html-to-image:
     - a visible label and the longer optional text is only in inspector?
     - both?
   - number of outputs
+
+- sanitize 
+  - check for more unsanitized input/select/option/textarea value assigments
 
 ----- BUGS ------
 
