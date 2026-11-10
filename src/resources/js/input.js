@@ -55,16 +55,19 @@ export function init(appState) {
     }
     ///
     else if (event.ctrlKey && eventKey === "d") {
+      if (isTyping) return;
       if (g_appState.selection?.selectedNodes?.size > 0) {
         event.preventDefault();
         NodeView.duplicateSelectedNodes();
       }
     } else if (event.ctrlKey && eventKey === "c") {
+      if (isTyping) return;
       if (g_appState.selection?.selectedNodes?.size > 0) {
         event.preventDefault();
         NodeView.copySelectedNodesToClipboard();
       }
     } else if (event.ctrlKey && eventKey === "v") {
+      if (isTyping) return;
       if (await NodeView.hasValidClipboardNodes()) {
         event.preventDefault();
         NodeView.pasteNodesFromClipboard();
