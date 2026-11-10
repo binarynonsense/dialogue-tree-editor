@@ -8,6 +8,7 @@
 import * as Inspector from "./inspector.js";
 import * as NodeView from "./node-view.js";
 import * as Modals from "./modals/modals.js";
+import { escapeHtml } from "./nodes/node.js";
 import * as Log from "./logger.js";
 
 //////////////////////////////////////////////////////////////////////////////
@@ -738,7 +739,7 @@ function renderVariablesTabContent() {
       <td colspan="${totalColumns}">
         <div class="bb-extrarow-container">
           <span class="bb-extrarow-label">Description</span>
-          <textarea class="bb-extrarow-textarea" placeholder="(Optional) Add the variable's description here..." data-index="${index}">${variable.description || ""}</textarea>
+          <textarea class="bb-extrarow-textarea" placeholder="(Optional) Add the variable's description here..." data-index="${index}">${escapeHtml(variable.description) || ""}</textarea>
         </div>
       </td>
     `;
@@ -1026,7 +1027,7 @@ function renderActionsTabContent() {
       <td colspan="${totalColumns}">
         <div class="bb-extrarow-container">
           <span class="bb-extrarow-label">Description</span>
-          <textarea class="bb-extrarow-textarea" placeholder="(Optional) Add the action's description here..." data-index="${index}">${action.description || ""}</textarea>
+          <textarea class="bb-extrarow-textarea" placeholder="(Optional) Add the action's description here..." data-index="${index}">${escapeHtml(action.description) || ""}</textarea>
         </div>
       </td>
     `;
