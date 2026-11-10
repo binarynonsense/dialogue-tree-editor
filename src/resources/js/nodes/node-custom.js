@@ -9,6 +9,11 @@ import { Node } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Log from "../logger.js";
 
+// TODO:
+// title settings: text, color and disabled?
+// num outputs setting
+// custom content options?
+
 export class NodeCustom extends Node {
   constructor(appState) {
     super(appState);
