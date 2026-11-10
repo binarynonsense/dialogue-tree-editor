@@ -10,18 +10,15 @@ import * as Modals from "./modals/modals.js";
 import * as Blackboard from "./blackboard.js";
 import * as Log from "./logger.js";
 
-export function open(initialText, onSave, onCancel = null) {
-  let editorElement = document.getElementById("text-editor-overlay");
-
-  if (!editorElement) {
-    editorElement = document.createElement("div");
-    editorElement.id = "text-editor-overlay";
-    document.body.appendChild(editorElement);
+export function open(savedText, onSave, onCancel = null) {
+  let container = document.getElementById("text-editor-overlay");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "text-editor-overlay";
+    document.body.appendChild(container);
   }
-
-  editorElement.className = "bb-overlay";
-
-  editorElement.innerHTML = `
+  container.className = "bb-overlay";
+  container.innerHTML = `
     <div id="text-editor-panel" class="bb-panel">
       <div class="bb-header">
         <h2><i class="fa-solid fa-pen-to-square"></i><span>Text Editor</span></h2>
@@ -56,25 +53,27 @@ export function open(initialText, onSave, onCancel = null) {
     </div>
   `;
 
-  const textarea = editorElement.querySelector("#te-textarea");
-  const saveBtn = editorElement.querySelector("#te-btn-save");
-  const cancelBtn = editorElement.querySelector("#te-btn-cancel");
-  const closeXBtn = editorElement.querySelector("#te-btn-close-x");
+  const textarea = container.querySelector("#te-textarea");
+  const saveBtn = container.querySelector("#te-btn-save");
+  const cancelBtn = container.querySelector("#te-btn-cancel");
+  const closeXBtn = container.querySelector("#te-btn-close-x");
+  //
+  const undoBtn = container.querySelector("#te-btn-undo");
+  const redoBtn = container.querySelector("#te-btn-redo");
+  const boldBtn = container.querySelector("#te-btn-bold");
+  const italicBtn = container.querySelector("#te-btn-italic");
+  const colorSelect = container.querySelector("#te-select-color");
+  const blackboardIdBtn = container.querySelector("#te-btn-bb-id");
 
-  const undoBtn = editorElement.querySelector("#te-btn-undo");
-  const redoBtn = editorElement.querySelector("#te-btn-redo");
-  const boldBtn = editorElement.querySelector("#te-btn-bold");
-  const italicBtn = editorElement.querySelector("#te-btn-italic");
-  const colorSelect = editorElement.querySelector("#te-select-color");
-  const blackboardIdBtn = editorElement.querySelector("#te-btn-bb-id");
-
-  textarea.value = initialText || "";
-  editorElement.style.display = "block";
+  textarea.value = savedText || "";
+  container.style.display = "block";
   textarea.focus();
+
+  ////////////////////////////////////////
 
   let historyStack = [textarea.value];
   let historyIndex = 0;
-  const MAX_HISTORY = 100;
+  const maxHistorySize = 100;
 
   function updateHistoryButtons() {
     undoBtn.disabled = historyIndex <= 0;
@@ -85,13 +84,11 @@ export function open(initialText, onSave, onCancel = null) {
     if (newValue === historyStack[historyIndex]) return;
     historyStack = historyStack.slice(0, historyIndex + 1);
     historyStack.push(newValue);
-
-    if (historyStack.length > MAX_HISTORY) {
+    if (historyStack.length > maxHistorySize) {
       historyStack.shift();
     } else {
       historyIndex++;
     }
-
     updateHistoryButtons();
   }
 
@@ -100,6 +97,7 @@ export function open(initialText, onSave, onCancel = null) {
       historyIndex--;
       textarea.value = historyStack[historyIndex];
       updateHistoryButtons();
+      checkValues();
     }
   }
 
@@ -108,16 +106,11 @@ export function open(initialText, onSave, onCancel = null) {
       historyIndex++;
       textarea.value = historyStack[historyIndex];
       updateHistoryButtons();
+      checkValues();
     }
   }
 
-  updateHistoryButtons();
-
-  textarea.addEventListener("input", () => {
-    pushState(textarea.value);
-  });
-
-  ////
+  ////////////////////////////////////////
 
   function insertBlock(openTag, closeTag, content) {
     const start = textarea.selectionStart;
@@ -131,6 +124,7 @@ export function open(initialText, onSave, onCancel = null) {
     textarea.selectionEnd = start + replacement.length;
     textarea.focus();
     pushState(textarea.value);
+    checkValues();
   }
 
   function insertText(content) {
@@ -142,9 +136,10 @@ export function open(initialText, onSave, onCancel = null) {
     textarea.selectionEnd = start + content.length;
     textarea.focus();
     pushState(textarea.value);
+    checkValues();
   }
 
-  ////
+  ////////////////////////////////////////
 
   undoBtn.addEventListener("click", executeUndo);
   redoBtn.addEventListener("click", executeRedo);
@@ -166,57 +161,60 @@ export function open(initialText, onSave, onCancel = null) {
     });
   });
 
+  saveBtn.addEventListener("click", () => {
+    if (hasChanges()) {
+      const textValue = textarea.value;
+      savedText = textValue;
+      // closeEditor();
+      if (onSave) onSave(textValue);
+      checkValues();
+    }
+  });
+
+  cancelBtn.addEventListener("click", handleCancel);
+  closeXBtn.addEventListener("click", handleCancel);
+
   ////////////
 
-  textarea.addEventListener("keydown", (e) => {
-    const isMod = e.ctrlKey || e.metaKey;
+  textarea.addEventListener("input", () => {
+    pushState(textarea.value);
+    checkValues();
+  });
 
-    if (e.key === "Tab") {
-      e.preventDefault();
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      textarea.value =
-        textarea.value.substring(0, start) +
-        "\t" +
-        textarea.value.substring(end);
-      textarea.selectionStart = textarea.selectionEnd = start + 1;
-      pushState(textarea.value);
+  textarea.addEventListener("keydown", (event) => {
+    const isCtrlDown = event.ctrlKey;
+    if (event.key === "Tab") {
+      event.preventDefault();
+      insertText("\t");
     }
-    if (isMod && e.key.toLowerCase() === "s") {
-      e.preventDefault();
+    if (isCtrlDown && event.key.toLowerCase() === "s") {
+      event.preventDefault();
       saveBtn.click();
     }
-    // if (isMod && e.key.toLowerCase() === "b") {
-    //   e.preventDefault();
-    //   wrapSelection("[b]", "[/b]");
-    // }
-    // if (isMod && e.key.toLowerCase() === "i") {
-    //   e.preventDefault();
-    //   wrapSelection("[i]", "[/i]");
-    // }
-    if (isMod && e.key.toLowerCase() === "z") {
-      e.preventDefault();
-      if (e.shiftKey) {
+    if (isCtrlDown && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      if (event.shiftKey) {
         executeRedo();
       } else {
         executeUndo();
       }
     }
-    if (isMod && e.key.toLowerCase() === "y") {
-      e.preventDefault();
+    if (isCtrlDown && event.key.toLowerCase() === "y") {
+      event.preventDefault();
       executeRedo();
     }
   });
 
+  ////////////////////////////////////////
+
   function closeEditor() {
-    editorElement.style.display = "none";
-    editorElement.innerHTML = "";
+    container.style.display = "none";
+    container.innerHTML = "";
     Menu.updateMenu();
   }
 
   async function handleCancel() {
-    const hasChanges = textarea.value !== (initialText || "");
-    if (hasChanges) {
+    if (hasChanges()) {
       const choice = await new Promise((resolve) => {
         Modals.showInfoModal(
           Modals.Level.BLACKBOARD,
@@ -231,20 +229,26 @@ export function open(initialText, onSave, onCancel = null) {
       if (choice === "No") {
         return;
       }
-      //////
     }
     closeEditor();
     if (onCancel) onCancel();
   }
 
-  saveBtn.addEventListener("click", () => {
-    const textValue = textarea.value;
-    closeEditor();
-    if (onSave) onSave(textValue);
-  });
+  function hasChanges() {
+    return textarea.value !== (savedText || "");
+  }
 
-  cancelBtn.addEventListener("click", handleCancel);
-  closeXBtn.addEventListener("click", handleCancel);
+  function checkValues() {
+    if (hasChanges()) {
+      saveBtn.disabled = false;
+    } else {
+      saveBtn.disabled = true;
+    }
+  }
 
+  ////////////////////////////////////////
+
+  updateHistoryButtons();
+  checkValues();
   Menu.updateMenu();
 }
