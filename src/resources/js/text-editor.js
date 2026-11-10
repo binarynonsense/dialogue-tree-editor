@@ -148,20 +148,20 @@ export function open(initialText, onSave, onCancel = null) {
 
   undoBtn.addEventListener("click", executeUndo);
   redoBtn.addEventListener("click", executeRedo);
-  boldBtn.addEventListener("click", () => insertBlock("<b>", "</b>"));
-  italicBtn.addEventListener("click", () => insertBlock("<i>", "</i>"));
+  boldBtn.addEventListener("click", () => insertBlock("[b]", "[/b]"));
+  italicBtn.addEventListener("click", () => insertBlock("[i]", "[/i]"));
 
   colorSelect.addEventListener("change", (e) => {
     const color = e.target.value;
     if (!color) return;
-    insertBlock(`<color=${color}>`, "</color>");
+    insertBlock(`[color=${color}]`, "[/color]");
     colorSelect.value = "";
   });
 
   blackboardIdBtn.addEventListener("click", () => {
     Blackboard.open(Blackboard.Mode.SELECT_ID_FOR_TEXT, undefined, (bbData) => {
       if (bbData && bbData.id) {
-        insertBlock("${", "}", bbData.id);
+        insertText(`[id=${bbData.id}]`);
       }
     });
   });

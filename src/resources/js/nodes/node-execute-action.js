@@ -78,7 +78,8 @@ export class NodeExecuteAction extends Node {
         // TODO: should allow multiple?
         if (param) {
           let hasWrongIds = false;
-          const regex = /\$\{([^}]+)\}/g;
+          // const regex = /\$\{([^}]+)\}/g;
+          const regex = /\[id=([a-zA-Z0-9_-]+)\]/g;
           const ids = [...param.matchAll(regex)].map((match) => match[1]);
           for (const id of ids) {
             const bbData = bb.find((entry) => entry.id === id);
@@ -158,8 +159,8 @@ export class NodeExecuteAction extends Node {
           (bbData) => {
             if (bbData && bbData.id) {
               const updatedData = { ...nodeInfo.data };
-              updatedData[dataKey] = "${" + bbData.id + "}";
-              input.value = "${" + bbData.id + "}";
+              updatedData[dataKey] = "[id=" + bbData.id + "]";
+              input.value = "[id=" + bbData.id + "]";
               this._insUpdateNodeInfo(nodeInfo, updatedData);
               checkValues();
             }
@@ -254,7 +255,8 @@ export class NodeExecuteAction extends Node {
           // TODO: should allow multiple?
           let hasWrongIds = false;
           if (param) {
-            const regex = /\$\{([^}]+)\}/g;
+            // const regex = /\$\{([^}]+)\}/g;
+            const regex = /\[id=([a-zA-Z0-9_-]+)\]/g;
             const ids = [...param.matchAll(regex)].map((match) => match[1]);
             for (const id of ids) {
               const bbData = bb.find((entry) => entry.id === id);

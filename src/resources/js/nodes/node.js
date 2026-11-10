@@ -125,7 +125,8 @@ export class Node {
         ) {
           let hasWrongIds = false;
           let bb = Blackboard.getAllowedInText();
-          const regex = /\$\{([^}]+)\}/g;
+          // const regex = /\$\{([^}]+)\}/g;
+          const regex = /\[id=([a-zA-Z0-9_-]+)\]/g;
           const ids = [...value.matchAll(regex)].map((match) => match[1]);
           for (const id of ids) {
             const bbData = bb.find((entry) => entry.id === id);
@@ -659,7 +660,8 @@ export class Node {
         if (checkIds) {
           let hasWrongIds = false;
           let bb = Blackboard.getAllowedInText();
-          const regex = /\$\{([^}]+)\}/g;
+          // const regex = /\$\{([^}]+)\}/g;
+          const regex = /\[id=([a-zA-Z0-9_-]+)\]/g;
           const ids = [...input.value.matchAll(regex)].map((match) => match[1]);
           for (const id of ids) {
             const bbData = bb.find((entry) => entry.id === id);
