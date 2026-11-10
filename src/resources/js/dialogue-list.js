@@ -160,10 +160,11 @@ function renderDialogueList() {
     row
       .querySelector(`#bb-btn-rename-${index}`)
       .addEventListener("click", async (event) => {
-        const data = await Workspace.getDataInDialogueFile(
-          g_appState.project.folderPath,
-          g_dialogueFiles[index],
-        );
+        const { data } =
+          (await Workspace.getDataInDialogueFile(
+            g_appState.project.folderPath,
+            g_dialogueFiles[index],
+          )) ?? {};
         const isCurrent =
           g_appState.project?.data?.activeDialogueId &&
           g_appState.project.data.activeDialogueId === g_dialogueFiles[index];
@@ -226,10 +227,11 @@ function renderDialogueList() {
     row
       .querySelector(`#bb-btn-duplicate-${index}`)
       .addEventListener("click", async (event) => {
-        const data = await Workspace.getDataInDialogueFile(
-          g_appState.project.folderPath,
-          g_dialogueFiles[index],
-        );
+        const { data } =
+          (await Workspace.getDataInDialogueFile(
+            g_appState.project.folderPath,
+            g_dialogueFiles[index],
+          )) ?? {};
         if (data) {
           // similar to main rename current
           await Modals.showDialogueNameModal(

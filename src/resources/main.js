@@ -874,10 +874,11 @@ async function exportProject() {
 
   async function exportDialogue(destFolderPath, dialogueId) {
     try {
-      const data = await Workspace.getDataInDialogueFile(
-        g_appState.project.folderPath,
-        dialogueId,
-      );
+      const { data } =
+        (await Workspace.getDataInDialogueFile(
+          g_appState.project.folderPath,
+          dialogueId,
+        )) ?? {};
       if (data && data.treeData) {
         const treeData = data.treeData;
         let localization = {};
@@ -1068,10 +1069,12 @@ async function showCreateDialogueModal(canCancel) {
 
 async function loadDialogue(dialogueId) {
   Log.debug("[Main] load dialogue: " + dialogueId);
-  const data = await Workspace.getDataInDialogueFile(
-    g_appState.project.folderPath,
-    dialogueId,
-  );
+  const { data, didModify } =
+    (await Workspace.getDataInDialogueFile(
+      g_appState.project.folderPath,
+      dialogueId,
+      true,
+    )) ?? {};
   if (!data) return false;
 
   if (await NodeView.loadDialogueTree(data.treeData)) {
@@ -1090,6 +1093,9 @@ async function loadDialogue(dialogueId) {
     } else {
       // TODO: add one?
       NodeView.centerViewOnNodes(false);
+    }
+    if (didModify) {
+      g_appState.setDialogueState(DialogueState.UNSAVED, false);
     }
     return true;
   }

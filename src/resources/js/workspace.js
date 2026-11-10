@@ -137,7 +137,11 @@ export async function getNewDialogueTreeData(templateId) {
 
 const g_dialogueDataVersion = NL_APPVERSION;
 
-export async function getDataInDialogueFile(projectPath, dialogueId) {
+export async function getDataInDialogueFile(
+  projectPath,
+  dialogueId,
+  sanitizeTree = false,
+) {
   if (!projectPath || !dialogueId) return null;
   try {
     const filePath = Path.join(
@@ -150,9 +154,17 @@ export async function getDataInDialogueFile(projectPath, dialogueId) {
       if (!data.blackboard || !data.blackboard.variables) {
         data.blackboard = {};
       }
-      // TODO: mark as unsaved if I fixed some entries? (like the blackboard)
-      // TODO: check all keys and add defaults if not found
-      return data;
+      let didModify = false;
+      // TODO: mark as didModify if I fix the blackboard?
+      // TODO: check all keys and add defaults if not found or wrong type?
+      // TODO: sanitize everything?
+      // sanitize tree
+      if (sanitizeTree) {
+        if (sanitizeTreeData(data.treeData)) {
+          didModify = true;
+        }
+      }
+      return { data, didModify };
     } else {
       Log.error("[Workspace] Invalid file content.");
     }
@@ -200,6 +212,43 @@ export async function deleteDialogueFile(projectPath, dialogueId) {
     Log.error("[Workspace] Remove failed:", error.message);
     return false;
   }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// SANITIZE //////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function sanitizeValue(value) {
+  if (!value) return "";
+  return DOMPurify.sanitize(value, {
+    ALLOWED_TAGS: ["b", "i", "strong", "em", "a", "p", "br", "span"],
+    // ALLOWED_ATTR: ["href", "target", "style"],
+    // VALIDATE_DOM_URIS: true,
+  });
+}
+
+function sanitizeTreeData(treeData) {
+  let didModify = false;
+  if (treeData && treeData.drawflow) {
+    const modules = treeData.drawflow;
+    for (const moduleName in modules) {
+      const nodes = modules[moduleName].data;
+      for (const nodeId in nodes) {
+        const nodeData = nodes[nodeId].data;
+        for (const key in nodeData) {
+          if (typeof nodeData[key] === "string") {
+            const sanitizedValue = sanitizeValue(nodeData[key]);
+            if (sanitizedValue !== nodeData[key]) {
+              didModify = true;
+              Log.test(`Sanitized ${nodeData[key]}`);
+            }
+            nodeData[key] = sanitizedValue;
+          }
+        }
+      }
+    }
+  }
+  return didModify;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -251,6 +300,7 @@ export async function getLicensesTexts() {
   await addLicense("DrawFlow", "drawflow.txt");
   await addLicense("Fontawesome", "fontawesome.txt");
   await addLicense("html-to-image", "html-to-image.txt");
+  await addLicense("DOMPurify", "dompurify.txt");
   await addLicense("Neutralino", "neutralino.txt");
 
   return licenses;
