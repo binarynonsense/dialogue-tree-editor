@@ -1338,8 +1338,6 @@ html-to-image:
 
 - custom node
   - on export only export label and content text? text_0 and _1
-  - remove isDev condition when done
-
 
 ----- BUGS ------
 
