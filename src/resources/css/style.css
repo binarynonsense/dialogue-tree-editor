@@ -365,6 +365,7 @@ input[type="checkbox"] {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--sb-thumb-hover);
+  cursor: auto;
 }
 
 /* ************************************************************************* */

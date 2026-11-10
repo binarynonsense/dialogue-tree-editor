@@ -117,6 +117,51 @@ export class Node {
         );
       } else if (nodeInfo.name === Type.CUSTOM_NODE) {
         textDiv.classList.toggle("display-none", !textDiv.textContent);
+        // need to do it only once, so when index 0 for example
+        if (index === "0") {
+          // title
+          const titleText = nodeInfoData["text_" + 2];
+          const titleElement =
+            textDiv.parentElement.parentElement.querySelector(".title");
+          titleElement.classList.toggle("display-none", !titleText);
+          titleElement.textContent = titleText ?? "";
+          const titleBgColor = nodeInfoData["text_" + 3];
+          function isValidColor(value) {
+            const s = new Option().style;
+            s.color = value;
+            return s.color !== "";
+          }
+          if (isValidColor(titleBgColor)) {
+            titleElement.style.backgroundColor = titleBgColor;
+          } else {
+            titleElement.style.backgroundColor = "";
+          }
+          // size
+          const nodeElement = titleElement.parentElement.parentElement;
+          const width = Number(nodeInfoData["text_" + 4]);
+          if (
+            !isNaN(width) &&
+            isFinite(width) &&
+            nodeInfoData["text_" + 4] !== null &&
+            nodeInfoData["text_" + 4] !== ""
+          ) {
+            nodeElement.style["width"] = `${width}px`;
+          } else {
+            nodeElement.style["width"] = ``;
+          }
+          //
+          const height = Number(nodeInfoData["text_" + 5]);
+          if (
+            !isNaN(height) &&
+            isFinite(height) &&
+            nodeInfoData["text_" + 5] !== null &&
+            nodeInfoData["text_" + 5] !== ""
+          ) {
+            nodeElement.style["height"] = `${height}px`;
+          } else {
+            nodeElement.style["height"] = ``;
+          }
+        }
       } else {
         const value = nodeInfoData["text_" + index];
         textDiv.classList.toggle("field-warning", !value);
@@ -579,26 +624,42 @@ export class Node {
 
   _insAddText(index, container, nodeElement, nodeInfo) {
     function getTexts() {
+      // TODO: probably better if these came as params
       switch (nodeInfo.name) {
         case Type.SHOW_TEXT:
-          return ["Dialogue Text", "Enter dialogue text here..."];
+          return [true, "Dialogue Text", "Enter dialogue text here..."];
         case Type.TREE_LABEL:
-          return ["Label Text", "Enter label text here..."];
+          return [true, "Label Text", "Enter label text here..."];
         case Type.CHOICE_TEXT:
-          return ["Choice Text", "Enter choice text here..."];
+          return [true, "Choice Text", "Enter choice text here..."];
         case Type.CUSTOM_NODE:
-          if (index === 0) return ["Label Text", "Enter label text here..."];
-          else return ["Custom Text", "Enter custom text here..."];
+          if (index === 0)
+            return [false, "Label Text", "Enter label text here..."];
+          else if (index === 1)
+            return [true, "Content Text", "Enter content text here..."];
+          else if (index === 2)
+            return [false, "Title Text", "Enter title text here..."];
+          else if (index === 3)
+            return [false, "Title Background Color", "Enter hex color here..."];
+          else if (index === 4)
+            return [false, "Width (px)", "Enter node width here..."];
+          else if (index === 5)
+            return [false, "Height (px)", "Enter node height here..."];
+          else if (index === 6)
+            return [false, "Num. Outputs", "Enter number of outputs here..."];
         default:
-          return ["", ""];
+          return [true, "", ""];
       }
     }
-    const [labelText, placeholderText] = getTexts();
+    const [useTextarea, labelText, placeholderText] = getTexts();
     ////
     let html = `
     <label class="inspector-label"
                 >${labelText}</label
               >
+    ${
+      useTextarea
+        ? `
     <textarea
       id="${"ins-text-area-" + index}"
       class="inspector-textarea"
@@ -608,7 +669,18 @@ export class Node {
       autocorrect="off"
       autocapitalize="off"
       spellcheck="false"
-    ></textarea>
+    ></textarea>`
+        : `
+    <input
+      type="text"
+      id="${"ins-text-area-" + index}"
+      class="inspector-input"
+    />
+    `
+    }
+     ${
+       useTextarea
+         ? `
     <button
       type="button"
       id="ins-btn-text-edit"
@@ -617,6 +689,9 @@ export class Node {
     >
       EDIT
     </button>
+    `
+         : ""
+     }
     `;
     if (nodeInfo.name === Type.TREE_LABEL) {
       html += `
@@ -637,7 +712,7 @@ export class Node {
 
     const nodeInfoData = nodeInfo.data || {};
     const input = container.querySelector("#ins-text-area-" + index);
-    const button = document.getElementById("ins-btn-text-edit");
+    const editButton = document.getElementById("ins-btn-text-edit");
 
     input.value = nodeInfoData["text_" + index] || "";
 
@@ -683,16 +758,18 @@ export class Node {
       }
     };
 
-    button.addEventListener("click", () => {
-      TextEditor.open(input.value, (result) => {
-        input.value = result;
-        updateInput(true);
-        const updatedData = { ...nodeInfo.data };
-        updatedData["text_" + index] = input.value;
-        //
-        this._insUpdateNodeInfo(nodeInfo, updatedData);
+    if (editButton) {
+      editButton.addEventListener("click", () => {
+        TextEditor.open(input.value, (result) => {
+          input.value = result;
+          updateInput(true);
+          const updatedData = { ...nodeInfo.data };
+          updatedData["text_" + index] = input.value;
+          //
+          this._insUpdateNodeInfo(nodeInfo, updatedData);
+        });
       });
-    });
+    }
 
     ////
 

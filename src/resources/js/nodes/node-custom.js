@@ -9,13 +9,6 @@ import { Node } from "./node.js";
 import { Type } from "./nodes.js";
 import * as Log from "../logger.js";
 
-// TODO:
-// title settings: text, color and disabled?
-// num outputs setting
-// width, height?
-// custom content options?
-// label + text div? don't show if empty?
-
 export class NodeCustom extends Node {
   constructor(appState) {
     super(appState);
@@ -24,9 +17,9 @@ export class NodeCustom extends Node {
 
   getHtml(nodeInfo) {
     const html = `
-  <div class="title grey-bg"></div>
+  <div class="title"></div>
   <div class="node-body custom-node">
-  <div class="field-text" data-index="0"></div>
+    <div class="field-text" data-index="0"></div>
     <div class="readonly-ellipsis-view field-text" data-index="1"></div>
   </div>`;
     return html;
@@ -35,7 +28,18 @@ export class NodeCustom extends Node {
   nvAddNewNode(position) {
     return this._nvAddNewNode(
       this._type,
-      { text_0: "Custom Text" },
+      // 0 = label, 1 = content, 2 = title,
+      // 3 = title color, 4/5 = width/height
+      // 6 = num outputs
+      {
+        text_0: "",
+        text_1: "",
+        text_2: "",
+        text_3: "",
+        text_4: "",
+        text_5: "",
+        text_6: "",
+      },
       1,
       1,
       position,
@@ -47,6 +51,11 @@ export class NodeCustom extends Node {
   ////////////////////////////////////////////////////////////////////////////
 
   _nvUpdateNodeHtmlAll(nodeElement, nodeInfo, bbMaps) {
+    this._nvAdjustNodeOutputs(
+      nodeElement,
+      nodeInfo,
+      nodeInfo.data["text_" + 6] ?? 1,
+    );
     this._nvUpdateNodeHtmlTexts(nodeElement, nodeInfo);
     return true;
   }
@@ -57,7 +66,12 @@ export class NodeCustom extends Node {
 
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
+    this._insAddText(2, container, nodeElement, nodeInfo);
+    this._insAddText(3, container, nodeElement, nodeInfo);
     this._insAddText(0, container, nodeElement, nodeInfo);
     this._insAddText(1, container, nodeElement, nodeInfo);
+    this._insAddText(4, container, nodeElement, nodeInfo);
+    this._insAddText(5, container, nodeElement, nodeInfo);
+    this._insAddText(6, container, nodeElement, nodeInfo);
   }
 }

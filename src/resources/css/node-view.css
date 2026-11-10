@@ -42,6 +42,7 @@ ref> other BG options:
   border: 2px solid #444;
   border-radius: 8px;
   width: 220px;
+  height: auto;
   min-height: 80px;
   padding: 0;
   color: #fff;
@@ -79,6 +80,8 @@ ref> other BG options:
     padding: 0;
     box-sizing: border-box;
     width: 100%;
+    height: 100%;
+    overflow: auto;
   }
 
   /*  */
@@ -107,6 +110,7 @@ ref> other BG options:
     flex-direction: column;
     gap: 8px;
     width: 100%;
+    font-size: 13px;
   }
 
   .node-body input,
@@ -199,25 +203,6 @@ ref> other BG options:
 
   /* ************************************************************************* */
 
-  .drawflow .connection .point {
-    fill: #bbb;
-  }
-  .drawflow .connection .point:hover {
-    fill: #eee;
-  }
-
-  .drawflow .connection .main-path {
-    stroke: #444;
-  }
-  .drawflow .connection .main-path:hover {
-    stroke: #666;
-  }
-  .drawflow .connection .main-path.selected {
-    stroke: var(--selected-color);
-  }
-
-  /* ************************************************************************* */
-
   &:has(.tree-label) {
     background: transparent;
     border: 0px;
@@ -271,6 +256,25 @@ ref> other BG options:
     word-break: break-word;
     white-space: pre-line;
   }
+}
+
+/* ************************************************************************* */
+
+.drawflow .connection .point {
+  fill: #bbb;
+}
+.drawflow .connection .point:hover {
+  fill: #eee;
+}
+
+.drawflow .connection .main-path {
+  stroke: #444;
+}
+.drawflow .connection .main-path:hover {
+  stroke: #666;
+}
+.drawflow .connection .main-path.selected {
+  stroke: var(--selected-color);
 }
 
 /* ************************************************************************* */
