@@ -218,15 +218,6 @@ export async function deleteDialogueFile(projectPath, dialogueId) {
 // SANITIZE //////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-function sanitizeValue(value) {
-  if (!value) return "";
-  return DOMPurify.sanitize(value, {
-    ALLOWED_TAGS: ["b", "i", "strong", "em", "a", "p", "br", "span"],
-    // ALLOWED_ATTR: ["href", "target", "style"],
-    // VALIDATE_DOM_URIS: true,
-  });
-}
-
 function sanitizeTreeData(treeData) {
   let didModify = false;
   if (treeData && treeData.drawflow) {
@@ -250,6 +241,28 @@ function sanitizeTreeData(treeData) {
   }
   return didModify;
 }
+
+function sanitizeValue(value) {
+  if (!value) return "";
+  // no html tags allowed at all
+  // my bbCode-style tags and "normal" text should be left untouched
+  const sanitized = DOMPurify.sanitize(value, {
+    ALLOWED_TAGS: [],
+  });
+  // restore some browser-safe symbols back to originals
+  return sanitized
+    .replace(/&gt;/g, ">")
+    .replace(/&lt;/g, "<")
+    .replace(/&amp;/g, "&");
+}
+// function sanitizeValue(value) {
+//   if (!value) return "";
+//   return DOMPurify.sanitize(value, {
+//     ALLOWED_TAGS: ["b", "i", "strong", "em", "a", "p", "br", "span"],
+//     // ALLOWED_ATTR: ["href", "target", "style"],
+//     // VALIDATE_DOM_URIS: true,
+//   });
+// }
 
 //////////////////////////////////////////////////////////////////////////////
 // HELPERS ///////////////////////////////////////////////////////////////////
