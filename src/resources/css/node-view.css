@@ -248,6 +248,7 @@ ref> other BG options:
 
   .custom-node {
     word-break: break-word;
+    white-space: pre-line;
   }
 
   /* ***************************** */
