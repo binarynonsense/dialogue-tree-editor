@@ -12,7 +12,9 @@ import * as Log from "../logger.js";
 // TODO:
 // title settings: text, color and disabled?
 // num outputs setting
+// width, height?
 // custom content options?
+// label + text div? don't show if empty?
 
 export class NodeCustom extends Node {
   constructor(appState) {
