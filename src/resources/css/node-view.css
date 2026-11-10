@@ -191,7 +191,26 @@ ref> other BG options:
     background: #eee !important;
   }
 
-  /* label */
+  /* ************************************************************************* */
+
+  .drawflow .connection .point {
+    fill: #bbb;
+  }
+  .drawflow .connection .point:hover {
+    fill: #eee;
+  }
+
+  .drawflow .connection .main-path {
+    stroke: #444;
+  }
+  .drawflow .connection .main-path:hover {
+    stroke: #666;
+  }
+  .drawflow .connection .main-path.selected {
+    stroke: var(--selected-color);
+  }
+
+  /* ************************************************************************* */
 
   &:has(.tree-label) {
     background: transparent;
@@ -225,6 +244,14 @@ ref> other BG options:
     border: 0px;
   }
 
+  /*  */
+
+  .custom-node {
+    word-break: break-word;
+  }
+
+  /* ***************************** */
+
   .drawflow_content_node {
     padding: 0;
     box-sizing: border-box;
@@ -243,23 +270,6 @@ ref> other BG options:
   .field-text[data-text-size="small"] {
     font-size: 15px;
   }
-}
-
-.drawflow .connection .point {
-  fill: #bbb;
-}
-.drawflow .connection .point:hover {
-  fill: #eee;
-}
-
-.drawflow .connection .main-path {
-  stroke: #444;
-}
-.drawflow .connection .main-path:hover {
-  stroke: #666;
-}
-.drawflow .connection .main-path.selected {
-  stroke: var(--selected-color);
 }
 
 /* ************************************************************************* */
@@ -361,3 +371,5 @@ body[data-panning="true"] .drawflow,
 body[data-panning="true"] .drawflow-wrapper {
   cursor: grabbing !important;
 }
+
+/* ************************************************************************* */

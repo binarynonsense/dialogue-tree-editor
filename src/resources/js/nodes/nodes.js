@@ -10,7 +10,9 @@ import { NodeChoiceText } from "./node-choice-text.js";
 import { NodeAnchor } from "./node-anchor.js";
 import { NodeGoToAnchor } from "./node-go-to-anchor.js";
 import { NodeTreeLabel } from "./node-tree-label.js";
+import { NodeCustom } from "./node-custom.js";
 
+import { isDev } from "../../main.js";
 import * as NodeView from "../node-view.js";
 import * as Log from "../logger.js";
 
@@ -29,6 +31,7 @@ export const Type = {
   GO_TO_ANCHOR: "go_to_anchor",
   //
   TREE_LABEL: "tree_label",
+  CUSTOM_NODE: "custom_node",
 };
 
 const g_nodes = new Map();
@@ -48,6 +51,7 @@ export function init(appState) {
   g_nodes.set(Type.ANCHOR, new NodeAnchor(g_appState));
   g_nodes.set(Type.GO_TO_ANCHOR, new NodeGoToAnchor(g_appState));
   g_nodes.set(Type.TREE_LABEL, new NodeTreeLabel(g_appState));
+  g_nodes.set(Type.CUSTOM_NODE, new NodeCustom(g_appState));
 
   // sidebar html
   const html = `
@@ -64,6 +68,11 @@ export function init(appState) {
   <button data-node-type="${Type.GO_TO_ANCHOR}" class="cyan-border-left">Go to Anchor</button>
   <hr>
   <button data-node-type="${Type.TREE_LABEL}" class="grey-border-left">Tree Label</button>
+  ${
+    isDev()
+      ? `<button data-node-type="${Type.CUSTOM_NODE}" class="grey-border-left">Custom Node</button>`
+      : ""
+  }
   `;
   const root = document.querySelector("#sidebar-node-buttons");
   root.innerHTML = html;

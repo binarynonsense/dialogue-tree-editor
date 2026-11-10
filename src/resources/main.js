@@ -356,7 +356,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function init() {
-  Log.init(hasCliFlag("dev"));
+  Log.init(isDev());
   Modals.init();
   initNeutralino();
   g_appState.globalConfig = await AppUtils.loadGlobalConfig();
@@ -473,6 +473,10 @@ function getCliArg(flagName) {
 
 function hasCliFlag(flagName) {
   return NL_ARGS.includes(`--${flagName}`);
+}
+
+export function isDev() {
+  return hasCliFlag("dev");
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -1332,13 +1336,14 @@ html-to-image:
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity 
 
-- generic / custom node?
+- custom node
   - title: text and color, or even a no title area option?
-  - content 
+  - content ideas, undecided
     - one textarea for showing any info?
     - a visible label and the longer optional text is only in inspector?
     - both?
   - number of outputs
+  - remove isDev condition when done
 
 
 ----- BUGS ------
