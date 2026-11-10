@@ -26,7 +26,8 @@ export class NodeCustom extends Node {
     const html = `
   <div class="title grey-bg"></div>
   <div class="node-body custom-node">
-    <div class="field-text" data-index="0"></div>
+  <div class="field-text" data-index="0"></div>
+    <div class="readonly-ellipsis-view field-text" data-index="1"></div>
   </div>`;
     return html;
   }
@@ -57,5 +58,6 @@ export class NodeCustom extends Node {
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
     this._insAddText(0, container, nodeElement, nodeInfo);
+    this._insAddText(1, container, nodeElement, nodeInfo);
   }
 }

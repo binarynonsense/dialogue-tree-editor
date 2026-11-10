@@ -75,6 +75,12 @@ ref> other BG options:
     border-radius: 12px;
   }
 
+  .drawflow_content_node {
+    padding: 0;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
   /*  */
 
   .title {
@@ -246,19 +252,6 @@ ref> other BG options:
 
   /*  */
 
-  .custom-node {
-    word-break: break-word;
-    white-space: pre-line;
-  }
-
-  /* ***************************** */
-
-  .drawflow_content_node {
-    padding: 0;
-    box-sizing: border-box;
-    width: 100%;
-  }
-
   .field-text[data-text-size="bigger"] {
     font-size: 40px;
   }
@@ -270,6 +263,13 @@ ref> other BG options:
   }
   .field-text[data-text-size="small"] {
     font-size: 15px;
+  }
+
+  /* ***************************** */
+
+  .custom-node {
+    word-break: break-word;
+    white-space: pre-line;
   }
 }
 

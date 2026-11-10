@@ -115,6 +115,8 @@ export class Node {
           "data-text-size",
           nodeInfoData["text_size_" + index] || "big",
         );
+      } else if (nodeInfo.name === Type.CUSTOM_NODE) {
+        textDiv.classList.toggle("display-none", !textDiv.textContent);
       } else {
         const value = nodeInfoData["text_" + index];
         textDiv.classList.toggle("field-warning", !value);
@@ -576,12 +578,23 @@ export class Node {
   // TEXT ////////////////////////////////////////////////////////////////////
 
   _insAddText(index, container, nodeElement, nodeInfo) {
-    const labelText =
-      nodeInfo.name === Type.SHOW_TEXT
-        ? "Dialogue Text"
-        : nodeInfo.name === Type.TREE_LABEL
-          ? "Label Text"
-          : "Choice Text";
+    function getTexts() {
+      switch (nodeInfo.name) {
+        case Type.SHOW_TEXT:
+          return ["Dialogue Text", "Enter dialogue text here..."];
+        case Type.TREE_LABEL:
+          return ["Label Text", "Enter label text here..."];
+        case Type.CHOICE_TEXT:
+          return ["Choice Text", "Enter choice text here..."];
+        case Type.CUSTOM_NODE:
+          if (index === 0) return ["Label Text", "Enter label text here..."];
+          else return ["Custom Text", "Enter custom text here..."];
+        default:
+          return ["", ""];
+      }
+    }
+    const [labelText, placeholderText] = getTexts();
+    ////
     let html = `
     <label class="inspector-label"
                 >${labelText}</label
@@ -590,13 +603,7 @@ export class Node {
       id="${"ins-text-area-" + index}"
       class="inspector-textarea"
       rows="10"
-      placeholder="${
-        nodeInfo.name === Type.SHOW_TEXT
-          ? "Enter dialogue text here..."
-          : nodeInfo.name === Type.TREE_LABEL
-            ? "Enter label text here..."
-            : "Enter choice text here..."
-      }"
+      placeholder="${placeholderText}"
       autocomplete="off"
       autocorrect="off"
       autocapitalize="off"
