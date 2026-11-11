@@ -648,7 +648,7 @@ async function onMenuEntryClicked(id) {
       g_appName,
       `
 Made by: Álvaro García
-www.binarynonsense.com
+<a href="https://www.binarynonsense.com">www.binarynonsense.com</a>
 
 Version: ${NL_APPVERSION}          
         `,
@@ -658,6 +658,13 @@ Version: ${NL_APPVERSION}
       },
       "OK",
     );
+    const modal = Modals.getActiveModal(Modals.Level.APP);
+    modal.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (link && link.href.startsWith("http")) {
+        Neutralino.os.open(link.href);
+      }
+    });
   }
   ///////////////////
   else if (id === "quitApp") {
@@ -1353,6 +1360,16 @@ function initNeutralino() {
   Neutralino.events.on("mainMenuItemClicked", async (event) => {
     onMenuEntryClicked(event.detail.id);
   });
+
+  const blockLinks = (event) => {
+    const link = event.target.closest("a");
+    if (link) {
+      event.preventDefault();
+    }
+  };
+  document.addEventListener("click", blockLinks, { capture: true });
+  // auxclick = all other clicks not left click
+  document.addEventListener("auxclick", blockLinks, { capture: true });
 }
 
 //////////////////////////////////////////////////////////////////////////////
