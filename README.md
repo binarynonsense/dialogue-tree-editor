@@ -27,7 +27,7 @@ I'll only be focusing on adding or improving the things I want or need it to do 
 - Create dialogue trees in a project using nodes and connections
 - Available nodes: Show Text, Branch (Condition), Branch (Value), Show Choices, Choice Condition, Choice Text, Set Variable, Execute Action, Anchor, Go To Anchor, Tree Label and Custom Node
 - Manage blackboards to define project and dialogue variables, actions, character names and anchor names you can reference by ID in the tree nodes
-- Export projects (blackboard and dialogues) to json files a game can use to recreate and navigate the dialogue trees and for localization
+- Export projects (project blackboard and dialogues) to json files a game can use to recreate and navigate the dialogue trees and for localization
 - Save a dialogue tree as an image file
 - ...
 
