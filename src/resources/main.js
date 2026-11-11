@@ -669,35 +669,47 @@ async function requestClose() {
     // blackboard open, check if needs saving
     await Blackboard.requestClose();
   }
-  //
-  if (g_appState.dialogue.state === DialogueState.UNSAVED) {
-    const choice = await new Promise((resolve) => {
-      Modals.showInfoModal(
-        // TODO: is this the right level?
-        Modals.Level.APP,
-        "Unsaved Changes",
-        "You have unsaved changes. Do you want to save before exiting?",
-        "Yes",
-        () => resolve("Yes"),
-        "No",
-        () => resolve("No"),
-        "Cancel",
-        () => resolve("Cancel"),
-      );
-    });
-    if (choice === "Yes") {
-      await saveCurrentDialogue();
-    } else if (choice === "Cancel") {
-      return; //don't close
-    }
-  }
-  //////////
+  const goOn = await checkUnsavedDialogue();
+  if (!goOn) return;
+  ////
   if (g_appState.project.folderPath && g_appState.project.data) {
     await g_appState.saveProjectData(true);
   }
   await g_appState.saveGlobalConfig();
   // TODO: clean up more here if needed
   Neutralino.app.exit();
+}
+
+async function checkUnsavedDialogue(canCancel = true) {
+  if (
+    g_appState.dialogue &&
+    g_appState.dialogue.id &&
+    g_appState.dialogue.state === DialogueState.UNSAVED
+  ) {
+    const choice = await new Promise((resolve) => {
+      const options = [
+        // TODO: is this the right level?
+        Modals.Level.APP,
+        "Unsaved Changes",
+        "You have unsaved changes. Do you want to save before continuing?",
+        "Yes",
+        () => resolve("Yes"),
+        "No",
+        () => resolve("No"),
+      ];
+      if (canCancel) {
+        options.push("Cancel");
+        options.push(() => resolve("Cancel"));
+      }
+      Modals.showInfoModal(...options);
+    });
+    if (choice === "Yes") {
+      await saveCurrentDialogue();
+    } else if (choice === "Cancel") {
+      return false;
+    }
+  }
+  return true;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -721,6 +733,8 @@ function showSelectProjectModal(startingFolder, canCancel) {
 
 async function openProject(folderPath, data) {
   Modals.closeActiveModal(Modals.Level.NODE_VIEW, "select-project-modal");
+  const goOn = await checkUnsavedDialogue();
+  if (!goOn) return;
   g_appState.setActiveProject(folderPath, data);
   NodeView.clearView();
   if (await loadDialogue(g_appState.project.data.activeDialogueId)) {
@@ -782,10 +796,14 @@ function selectDialogue() {
   DialogueList.open(
     g_appState,
     updateUI,
-    (result) => {
-      if (result) loadDialogue(result);
+    async (result) => {
+      if (result) {
+        const goOn = await checkUnsavedDialogue();
+        if (!goOn) return;
+        loadDialogue(result);
+      }
     },
-    (result) => {
+    async (result) => {
       showCreateDialogueModal(true);
     },
     deleteDialogue,
@@ -1055,6 +1073,8 @@ function addPathToRecentProjects(folderPath) {
 //////////////////////////////////////////////////////////////////////////////
 
 async function showCreateDialogueModal(canCancel) {
+  const goOn = await checkUnsavedDialogue();
+  if (!goOn) return;
   await Modals.showDialogueNameModal(
     g_appState.project.folderPath,
     undefined,
