@@ -132,6 +132,10 @@ function renderDialogueList() {
   }
 
   visibleDialogues.forEach(({ filename, index }) => {
+    const isCurrent =
+      g_appState.project?.data?.activeDialogueId &&
+      g_appState.project.data.activeDialogueId === filename;
+
     const row = document.createElement("tr");
 
     row.innerHTML = `
@@ -143,7 +147,7 @@ function renderDialogueList() {
         </div>
       </td>
       <td>
-        <button class="bb-btn-select-choice" data-index="${index}" title="Open"><i class="fa-solid fa-folder-open"></i></button>
+        <button class="bb-btn-select-choice" data-index="${index}" title="Open" ${isCurrent ? `disabled` : ""}><i class="fa-solid fa-folder-open"></i></button>
         <button id="bb-btn-rename-${index}" class="bb-btn-action" data-index="${index}" title="Rename"><i class="fa-solid fa-pen"></i></button>
         <button id="bb-btn-duplicate-${index}" class="bb-btn-action" data-index="${index}" title="Duplicate"><i class="fa-solid fa-clone"></i></button>
         <button class="bb-btn-delete" data-index="${index}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
@@ -165,9 +169,6 @@ function renderDialogueList() {
             g_appState.project.folderPath,
             g_dialogueFiles[index],
           )) ?? {};
-        const isCurrent =
-          g_appState.project?.data?.activeDialogueId &&
-          g_appState.project.data.activeDialogueId === g_dialogueFiles[index];
         if (data) {
           // similar to main rename current
           await Modals.showDialogueNameModal(
