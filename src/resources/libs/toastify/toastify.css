@@ -91,7 +91,8 @@
 }
 
 .toastify-right {
-  right: 15px;
+  /* right: 15px; */
+  right: calc(var(--sidebar-right-width) + 15px);
 }
 
 .toastify-left {
