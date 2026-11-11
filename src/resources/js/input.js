@@ -54,6 +54,12 @@ export function init(appState) {
       g_appState.redo();
     }
     ///
+    else if (event.ctrlKey && eventKey === "a") {
+      if (isTyping) return;
+      event.preventDefault();
+      return;
+    }
+    ///
     else if (event.ctrlKey && eventKey === "d") {
       if (isTyping) return;
       if (g_appState.selection?.selectedNodes?.size > 0) {
