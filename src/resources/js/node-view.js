@@ -12,6 +12,7 @@ import * as Blackboard from "./blackboard.js";
 import * as Modals from "./modals/modals.js";
 import * as Menu from "./menu.js";
 import * as Input from "./input.js";
+import { Zoom } from "./constants.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -25,9 +26,9 @@ export function init(appState, zoomValue) {
 
   const container = document.getElementById("drawflow-container");
   g_appState.editor = new Drawflow(container);
-  g_appState.editor.zoom_max = 1.6;
-  g_appState.editor.zoom_min = 0.4;
-  g_appState.editor.zoom_value = 0.1;
+  g_appState.editor.zoom_max = Zoom.MAX;
+  g_appState.editor.zoom_min = Zoom.MIN;
+  g_appState.editor.zoom_value = Zoom.DELTA;
   g_appState.editor.draggable_inputs = false;
   g_appState.editor.useuuid = true;
   g_appState.editor.reroute = true;

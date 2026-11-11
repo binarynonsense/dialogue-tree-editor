@@ -6,6 +6,7 @@
  */
 
 import * as Path from "./path-utils.js";
+import { Zoom } from "./constants.js";
 import * as Log from "./logger.js";
 
 function getConfigPath() {
@@ -50,7 +51,7 @@ export async function loadGlobalConfig() {
       const result = JSON.parse(text);
       // zoom
       if (!result.lastZoomValue || !Number.isFinite(result.lastZoomValue)) {
-        result.lastZoomValue = 0.7;
+        result.lastZoomValue = Zoom.DEFAULT;
       } else {
         // avoid underflows/overflows and limit to 1 decimal
         let safeZoom = Math.round(result.lastZoomValue * 100) / 100;
@@ -58,8 +59,8 @@ export async function loadGlobalConfig() {
         result.lastZoomValue = safeZoom;
         // clamp
         result.lastZoomValue = Math.max(
-          0.4,
-          Math.min(result.lastZoomValue, 1.6),
+          Zoom.MIN,
+          Math.min(result.lastZoomValue, Zoom.MAX),
         );
       }
       // lastExportPaths

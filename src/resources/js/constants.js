@@ -18,3 +18,11 @@ export const Extension = {
   EXPORTED_LOCALIZATION: "loc",
   EXPORTED_BLACKBOARD: "board",
 };
+
+export const Zoom = {
+  DEFAULT: 0.7,
+  MIN: 0.2,
+  MAX: 1.6,
+  //
+  DELTA: 0.1,
+};
