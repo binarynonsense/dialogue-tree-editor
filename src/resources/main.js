@@ -906,13 +906,12 @@ async function exportProject() {
         const simplifiedData = {};
         for (const nodeId in nodes) {
           const node = nodes[nodeId];
-          //
+          // CUSTOM NODE CODE
+          // TODO: should these be part of each node classes?
           if (node.name === Nodes.Type.TREE_LABEL) {
             // don't export
             continue;
-          }
-          // CUSTOM NODE CODE
-          if (node.name === Nodes.Type.BRANCH_VALUES) {
+          } else if (node.name === Nodes.Type.BRANCH_VALUES) {
             node.data.var_val_0 = getOrderedDataValues(node.data);
             Object.keys(node.data).forEach((key) => {
               if (key.startsWith("var_val_0_")) {
@@ -926,6 +925,17 @@ async function exportProject() {
                 delete node.data[key];
               }
             });
+          } else if (node.name === Nodes.Type.CUSTOM_NODE) {
+            // save only the label and text
+            for (const key of Object.keys(node.data)) {
+              if (
+                key.startsWith("text_") &&
+                key !== "text_0" &&
+                key !== "text_1"
+              ) {
+                delete node.data[key];
+              }
+            }
           }
           // localization second pass
           if (
@@ -1335,9 +1345,6 @@ html-to-image:
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity 
-
-- custom node
-  - on export only export label and content text? text_0 and _1
 
 ----- BUGS ------
 
