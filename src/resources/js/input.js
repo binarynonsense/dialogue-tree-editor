@@ -28,6 +28,11 @@ export function init(appState) {
 
   window.addEventListener("keydown", async (event) => {
     const eventKey = event.key.toLowerCase();
+    const active = document.activeElement;
+    const isTyping =
+      active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.isContentEditable;
     // global
     if (event.ctrlKey && eventKey === "s") {
       event.preventDefault();
@@ -37,14 +42,13 @@ export function init(appState) {
     if (eventKey === " ") {
       g_isSpaceDown = true;
       document.body.setAttribute("data-spacebar", "true");
+    } else if (event.ctrlKey && eventKey === "a") {
+      if (isTyping) return;
+      event.preventDefault();
+      return;
     }
     // node view only
     if (!NodeView.isActive()) return;
-    const active = document.activeElement;
-    const isTyping =
-      active.tagName === "INPUT" ||
-      active.tagName === "TEXTAREA" ||
-      active.isContentEditable;
     ///
     if (event.ctrlKey && eventKey === "z") {
       event.preventDefault();
@@ -52,12 +56,6 @@ export function init(appState) {
     } else if (event.ctrlKey && eventKey === "y") {
       event.preventDefault();
       g_appState.redo();
-    }
-    ///
-    else if (event.ctrlKey && eventKey === "a") {
-      if (isTyping) return;
-      event.preventDefault();
-      return;
     }
     ///
     else if (event.ctrlKey && eventKey === "d") {
