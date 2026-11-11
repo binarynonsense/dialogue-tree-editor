@@ -1342,6 +1342,12 @@ html-to-image:
 - https://github.com/bubkoo/html-to-image
 - https://www.jsdelivr.com/package/npm/html-to-image
 
+DOMPurify:
+- https://github.com/cure53/DOMPurify
+
+Toastify
+- https://github.com/apvarun/toastify-js
+
 */
 
 //////////////////////////////////////////////////////////////////////////////
