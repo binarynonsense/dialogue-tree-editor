@@ -8,6 +8,7 @@
 import * as AppUtils from "./js/app-utils.js";
 import * as Workspace from "./js/workspace.js";
 import * as Modals from "./js/modals/modals.js";
+import * as Toasts from "./js/toasts.js";
 import * as Path from "./js/path-utils.js";
 import * as Menu from "./js/menu.js";
 import * as ContextMenu from "./js/context-menu.js";
@@ -733,6 +734,15 @@ function showSelectProjectModal(startingFolder, canCancel) {
 
 async function openProject(folderPath, data) {
   Modals.closeActiveModal(Modals.Level.NODE_VIEW, "select-project-modal");
+  if (
+    g_appState.project.data &&
+    g_appState.project.folderPath &&
+    g_appState.project.folderPath === folderPath
+  ) {
+    // it's already open
+    Toasts.show("The project is already open.", 3000);
+    return;
+  }
   const goOn = await checkUnsavedDialogue();
   if (!goOn) return;
   g_appState.setActiveProject(folderPath, data);
