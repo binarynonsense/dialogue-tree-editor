@@ -1365,23 +1365,16 @@ html-to-image:
 
 - export dialogue
   -- add custom option to select form expanded list the dialogues to export
-- sanitize 
-  - check for more unsanitized input/select/option/textarea value assigments
 - saving changes
-  - currently project bb changes are saved to file when bb changes are applied
-  bad?
   - currently changing dialogue discards changes without asking
-- bottom bar
-  - use extra section?
-- inspector
-  - debug mode: show selected node ids...
-- export, don't allow if warnings or errors?
-- Nodes export function to clean up and customize data?
+- Node classes export functions to put all clean up and customization code?
 - robustness / error protection and recovery:
   - load dialogue:
     - if no nodes, add start
     - if no start node, add it
-  
+- sanitize 
+  - check for more unsanitized input/select/option/textarea value assigments
+
 ----- MAYBE -----
 
 - subtree node? just to open a sub diagram? having a step that is made of a subtree
@@ -1389,6 +1382,8 @@ html-to-image:
   when that reaches an end goes to the output of the subtree node
 - vertical input/outputs? ref: https://github.com/jerosoler/Drawflow/issues/20
 - arrows at curve ends? (tried, didn't like result so far), could be option
+- bottom bar
+  - use extra section?
 - could each connection have a slightly different color?
 - improve menu actions "center" and "center on closest node"
   - not really centering correctly, maybe not taking into account widths, I don't 
@@ -1400,8 +1395,5 @@ html-to-image:
 - workspace
   - on dialogue and project file load, check all keys and add defaults 
   if needed (auto-save those changes?)
-- notifications:
-  - use same lib as ACBR?
-  - notify export success?
 
 */
