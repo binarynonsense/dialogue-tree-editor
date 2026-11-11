@@ -7,6 +7,7 @@ A dialogue tree editor for game development.
 ## Contents:
 
 - [About](#about)
+- [Features](#features)
 - [Design Decisions](#design-decisions)
 - [Controls](#controls)
 - [Development](#development)
@@ -19,6 +20,16 @@ This is a tool I programmed and maintain for myself, to help me more easily crea
 I designed it with me as the target user but I'm releasing it as open source in case the tool itself or the source code is useful to others.
 
 I'll only be focusing on adding or improving the things I want or need it to do and making it work on my computers, so no promises about adding feature suggestions or bug fixes. I may not have the time to work on them or they may not align with my design or workflow (see below for more info about some of my design decisions). If I think something fits my goals and have time to implement it I may try but, as I say, my focus is making the tool I need within whatever time I can dedicate to it.
+
+## Features
+
+- Create projects to organize dialogues trees
+- Create dialogue trees in a project using nodes and connections
+- Available nodes: Show Text, Branch (Condition), Branch (Value), Show Choices, Choice Condition, Choice Text, Set Variable, Execute Action, Anchor, Go To Anchor, Tree Label and Custom Node
+- Manage blackboards to define project and dialogue variables, actions, character names and anchor names you can reference by ID in the tree nodes
+- Export projects (project and dialogues) to json files a game can use to recreate and navigate the dialogue trees and for localization
+- Save a dialogue tree as an image file
+- ...
 
 ## Design Decisions
 
