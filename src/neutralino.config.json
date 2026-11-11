@@ -19,6 +19,18 @@
     "enabled": false
   },
 
+  "nativeAllowList": [
+    "app.*",
+    "window.*",
+    "filesystem.*",
+    "clipboard.*",
+    "os.open",
+    "os.showOpenDialog",
+    "os.showSaveDialog",
+    "os.showFolderDialog",
+    "os.showMessageBox"
+  ],
+
   "modes": {
     "window": {
       "title": "ADTE - Dialogue Tree Editor",
