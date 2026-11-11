@@ -625,36 +625,19 @@ export class Node {
 
   // TEXT ////////////////////////////////////////////////////////////////////
 
-  _insAddText(index, container, nodeElement, nodeInfo) {
-    function getTexts() {
-      // TODO: probably better if these came as params
-      switch (nodeInfo.name) {
-        case Type.SHOW_TEXT:
-          return [true, "Dialogue Text", "Enter dialogue text here..."];
-        case Type.TREE_LABEL:
-          return [true, "Label Text", "Enter label text here..."];
-        case Type.CHOICE_TEXT:
-          return [true, "Choice Text", "Enter choice text here..."];
-        case Type.CUSTOM_NODE:
-          if (index === 0)
-            return [false, "Label Text", "Enter label text here..."];
-          else if (index === 1)
-            return [true, "Content Text", "Enter content text here..."];
-          else if (index === 2)
-            return [false, "Title Text", "Enter title text here..."];
-          else if (index === 3)
-            return [false, "Title Background Color", "Enter hex color here..."];
-          else if (index === 4)
-            return [false, "Width (px)", "Enter node width here..."];
-          else if (index === 5)
-            return [false, "Height (px)", "Enter node height here..."];
-          else if (index === 6)
-            return [false, "Num. Outputs", "Enter number of outputs here..."];
-        default:
-          return [true, "", ""];
-      }
-    }
-    const [useTextarea, labelText, placeholderText] = getTexts();
+  _insAddText(
+    index,
+    container,
+    nodeElement,
+    nodeInfo,
+    options = { useTextarea: true, labelText: "", placeholderText: "" },
+  ) {
+    const { useTextarea, labelText, placeholderText } = {
+      useTextarea: true,
+      labelText: "",
+      placeholderText: "",
+      ...options,
+    };
     ////
     let html = `
     <label class="inspector-label"
@@ -678,6 +661,7 @@ export class Node {
       type="text"
       id="${"ins-text-area-" + index}"
       class="inspector-input"
+      placeholder="${placeholderText}"
     />
     `
     }

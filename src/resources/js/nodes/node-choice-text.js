@@ -70,6 +70,9 @@ export class NodeChoiceText extends Node {
 
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
-    this._insAddText(0, container, nodeElement, nodeInfo);
+    this._insAddText(0, container, nodeElement, nodeInfo, {
+      labelText: "Choice Text",
+      placeholderText: "Enter choice text here...",
+    });
   }
 }

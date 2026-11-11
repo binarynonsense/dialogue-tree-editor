@@ -28,17 +28,14 @@ export class NodeCustom extends Node {
   nvAddNewNode(position) {
     return this._nvAddNewNode(
       this._type,
-      // 0 = label, 1 = content, 2 = title,
-      // 3 = title color, 4/5 = width/height
-      // 6 = num outputs
       {
-        text_0: "",
-        text_1: "",
-        text_2: "",
-        text_3: "",
-        text_4: "",
-        text_5: "",
-        text_6: "",
+        text_0: "", // label
+        text_1: "", // content
+        text_2: "", // title
+        text_3: "", // title bg color
+        text_4: "", // width
+        text_5: "", // height
+        text_6: "", // num. outputs
       },
       1,
       0,
@@ -71,12 +68,37 @@ export class NodeCustom extends Node {
 
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
-    this._insAddText(2, container, nodeElement, nodeInfo);
-    this._insAddText(3, container, nodeElement, nodeInfo);
-    this._insAddText(0, container, nodeElement, nodeInfo);
-    this._insAddText(1, container, nodeElement, nodeInfo);
-    this._insAddText(4, container, nodeElement, nodeInfo);
-    this._insAddText(5, container, nodeElement, nodeInfo);
-    this._insAddText(6, container, nodeElement, nodeInfo);
+    this._insAddText(2, container, nodeElement, nodeInfo, {
+      useTextarea: false,
+      labelText: "Title Text",
+    });
+    this._insAddText(3, container, nodeElement, nodeInfo, {
+      useTextarea: false,
+      labelText: "Title Background Color",
+      placeholderText: "Example: #3a5c78",
+    });
+    this._insAddText(0, container, nodeElement, nodeInfo, {
+      useTextarea: false,
+      labelText: "Label Text",
+    });
+    this._insAddText(1, container, nodeElement, nodeInfo, {
+      labelText: "Content Text",
+      placeholderText: "Enter content text here...",
+    });
+    this._insAddText(4, container, nodeElement, nodeInfo, {
+      useTextarea: false,
+      labelText: "Width (px)",
+      placeholderText: "Example: 200",
+    });
+    this._insAddText(5, container, nodeElement, nodeInfo, {
+      useTextarea: false,
+      labelText: "Height (px)",
+      placeholderText: "Example: 150",
+    });
+    this._insAddText(6, container, nodeElement, nodeInfo, {
+      useTextarea: false,
+      labelText: "Num. Outputs",
+      placeholderText: "Example: 0",
+    });
   }
 }

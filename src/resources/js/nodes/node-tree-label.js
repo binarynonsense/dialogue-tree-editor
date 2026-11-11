@@ -48,6 +48,9 @@ export class NodeTreeLabel extends Node {
 
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
-    this._insAddText(0, container, nodeElement, nodeInfo);
+    this._insAddText(0, container, nodeElement, nodeInfo, {
+      labelText: "Label Text",
+      placeholderText: "Enter label text here...",
+    });
   }
 }

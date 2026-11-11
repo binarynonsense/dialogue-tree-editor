@@ -50,7 +50,10 @@ export class NodeShowText extends Node {
 
   _insAddAll(container, nodeElement, nodeInfo) {
     container.innerHTML = "";
-    this._insAddText(0, container, nodeElement, nodeInfo);
+    this._insAddText(0, container, nodeElement, nodeInfo, {
+      labelText: "Dialogue Text",
+      placeholderText: "Enter dialogue text here...",
+    });
     this._insAddBlackboardId(0, container, nodeElement, nodeInfo);
   }
 }
