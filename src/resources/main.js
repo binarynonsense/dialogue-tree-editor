@@ -1441,8 +1441,6 @@ Toastify
 
 ----------------
 
-- export dialogue
-  -- add custom option to select form expanded list the dialogues to export
 - Node classes export functions to put all clean up and customization code?
 - robustness / error protection and recovery:
   - load dialogue:
