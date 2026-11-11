@@ -74,6 +74,7 @@
   padding: 0px 5px 5px 5px;
 }
 .toast-close:hover {
+  background: transparent;
   color: var(--toast-button-normal-bg-hover-color);
   filter: brightness(1.2);
   transform: scale(1.1);
