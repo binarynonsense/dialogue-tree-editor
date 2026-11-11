@@ -1164,7 +1164,8 @@ async function loadDialogue(dialogueId) {
     )) ?? {};
   if (!data) return false;
 
-  if (await NodeView.loadDialogueTree(data.treeData)) {
+  const prevState = g_appState.getDialogueState();
+  if (await NodeView.loadDialogueTree(data.treeData, true)) {
     g_appState.setDialogueState(DialogueState.SAVED);
     await g_appState.setActiveDialogue(dialogueId, data);
     NodeView.updateAllNodesHtml(false);
@@ -1178,15 +1179,28 @@ async function loadDialogue(dialogueId) {
       NodeView.selectNodeElement(startNode);
       NodeView.centerViewOnSelectedNode();
     } else {
-      // TODO: add one?
+      Toasts.show("The dialogue didn't have a Start node, adding it.", 3000);
       NodeView.centerViewOnNodes(false);
+      Nodes.addNewNodeInNodeView(Nodes.Type.START);
+      g_appState.setDialogueState(DialogueState.UNSAVED, false);
     }
     if (didModify) {
+      Toasts.show("The dialogue tree was modified to fix some errors.", 3000);
       g_appState.setDialogueState(DialogueState.UNSAVED, false);
     }
     return true;
+  } else {
+    Log.warning(`Failed loading the tree for ${dialogueId}.`);
+    g_appState.setDialogueState(prevState, false);
+    updateUI();
+    Modals.showInfoModal(
+      Modals.Level.APP,
+      "Error",
+      `Couldn't load the dialogue file for ${dialogueId}.`,
+      "OK",
+    );
+    return false;
   }
-  return false;
 }
 
 export async function saveCurrentDialogue() {
@@ -1442,10 +1456,6 @@ Toastify
 ----------------
 
 - Node classes export functions to put all clean up and customization code?
-- robustness / error protection and recovery:
-  - load dialogue:
-    - if no nodes, add start
-    - if no start node, add it
 - sanitize 
   - check for more unsanitized input/select/option/textarea value assigments
 

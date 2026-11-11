@@ -830,8 +830,12 @@ export function onMouseUp(event) {
 // LOAD / SAVE DATA //////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-export async function loadDialogueTree(treeData) {
+export async function loadDialogueTree(treeData, doErrorRecovery) {
   try {
+    const prevTreeData =
+      doErrorRecovery && g_appState.dialogue.id
+        ? g_appState.editor.export()
+        : undefined;
     clearView();
     g_appState.setDialogueState(DialogueState.IMPORTING);
     ////////////////
@@ -850,11 +854,21 @@ export async function loadDialogueTree(treeData) {
         //   node.data.new_var = false;
         // }
       } else {
-        console.warn(`Unknown node type found in file: ${node.name}`);
+        Log.warning(`Unknown node type found in file: ${node.name}`);
       }
     }
     ///////////////////
-    g_appState.editor.import(treeData);
+    try {
+      g_appState.editor.import(treeData);
+    } catch (error) {
+      Log.error(`[NodeView] Failed to load dialogue tree: ` + error);
+      clearView();
+      if (prevTreeData) {
+        Log.debug("Trying to recover and reload previous tree");
+        g_appState.editor.import(prevTreeData);
+      }
+      return false;
+    }
     Log.debug("[NodeView] Dialogue file loaded successfully.");
     return true;
   } catch (error) {
