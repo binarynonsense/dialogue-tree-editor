@@ -435,10 +435,15 @@ async function init() {
     selectDialogue();
   });
 
-  const noDialogueButton = document.querySelector(
+  const noDialogueButtons = document.querySelectorAll(
     "#no-dialogue-open-overlay button",
   );
-  noDialogueButton.addEventListener("click", () => {
+  const noDialogueCreateButton = noDialogueButtons[0];
+  noDialogueCreateButton.addEventListener("click", () => {
+    showCreateDialogueModal(true);
+  });
+  const noDialogueSelectButton = noDialogueButtons[1];
+  noDialogueSelectButton.addEventListener("click", () => {
     selectDialogue();
   });
 

@@ -344,6 +344,19 @@ input[type="checkbox"] {
   display: flex;
   justify-content: center;
   align-items: center;
+
+  #no-dialogue-open-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background-color: #252525;
+    border: 1px solid #444;
+    padding: 50px;
+
+    button {
+      width: 300px;
+    }
+  }
 }
 
 /* ************************************************************************* */
