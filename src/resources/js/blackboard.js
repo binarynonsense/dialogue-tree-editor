@@ -510,7 +510,7 @@ function renderVariablesTabContent() {
             <option value="text" ${variable.type === "text" ? "selected" : ""}>Text</option>
             <option value="number" ${variable.type === "number" ? "selected" : ""}>Number</option>
             <option value="bool" ${variable.type === "bool" ? "selected" : ""}>Bool (True/False)</option>
-            <option value="choice" ${variable.type === "choice" ? "selected" : ""}>Choice (Enum)</option>
+            <option value="choice" ${variable.type === "choice" ? "selected" : ""}>Choice</option>
           </select>
           <button class="bb-extrarow-toggle-btn ${variable.type !== "choice" ? "display-none" : ""}" id="bb-toggle-choice-options-${index}" title="Toggle Choice Options"><i class="fa-solid fa-bars"></i></button>
         </div>
