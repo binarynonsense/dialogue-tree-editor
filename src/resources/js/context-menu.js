@@ -51,9 +51,6 @@ export async function create(inputEvent) {
   } else {
     // const isInsideCanvas = clickedElement.closest(".parent-drawflow");
     // if (isInsideCanvas) {
-    //   Log.test("empty canvas");
-    // } else {
-    //   Log.test("external element");
     // }
   }
 

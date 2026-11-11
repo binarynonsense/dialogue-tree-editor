@@ -231,7 +231,7 @@ function sanitizeTreeData(treeData) {
             const sanitizedValue = sanitizeValue(nodeData[key]);
             if (sanitizedValue !== nodeData[key]) {
               didModify = true;
-              Log.test(`Sanitized ${nodeData[key]}`);
+              Log.debug(`Sanitized ${nodeData[key]}`);
             }
             nodeData[key] = sanitizedValue;
           }

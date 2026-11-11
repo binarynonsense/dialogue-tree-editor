@@ -369,9 +369,6 @@ export class Node {
     const nodeId = nodeInfo.id;
     let currentCount = outputsContainer.children.length;
     if (currentCount !== desiredCount) {
-      Log.test(nodeElement);
-      Log.test(currentCount);
-      Log.test(desiredCount);
       // add outputs
       while (currentCount < desiredCount) {
         currentCount++;
