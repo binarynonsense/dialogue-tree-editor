@@ -317,6 +317,7 @@ export async function getLicensesTexts() {
   await addLicense("Fontawesome", "fontawesome.txt");
   await addLicense("html-to-image", "html-to-image.txt");
   await addLicense("DOMPurify", "dompurify.txt");
+  await addLicense("Toastify", "toastify.txt");
   await addLicense("Neutralino", "neutralino.txt");
 
   return licenses;

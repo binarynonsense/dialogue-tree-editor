@@ -13,6 +13,7 @@ import * as Modals from "./modals/modals.js";
 import * as Menu from "./menu.js";
 import * as Input from "./input.js";
 import { Zoom } from "./constants.js";
+import * as Toasts from "./toasts.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -1690,7 +1691,9 @@ export async function saveDialogueAsImage() {
     const arrayBuffer = await blob.arrayBuffer();
     const bytes = new Uint8Array(arrayBuffer);
     await Neutralino.filesystem.writeBinaryFile(savePath, bytes);
-
+    Toasts.show("Dialogue tree saved to image file.", 3000, () => {
+      Neutralino.os.open(savePath);
+    });
     Log.debug("Dialogue tree saved to image file.");
   } catch (error) {
     Log.error(error);
