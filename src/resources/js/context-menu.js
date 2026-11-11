@@ -335,6 +335,12 @@ const g_basicMenu = [
         shortcut: "Delete",
         customData: "needsDialogue canDelete",
       },
+      {
+        id: "editSelectAll",
+        label: "Select All Node/s",
+        shortcut: "Ctrl+A",
+        customData: "needsDialogue",
+      },
     ],
   },
   { type: "separator" },

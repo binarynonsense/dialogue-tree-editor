@@ -589,6 +589,8 @@ async function onMenuEntryClicked(id) {
     NodeView.pasteNodesFromClipboard(ContextMenu.getCoords());
   } else if (id === "editDelete") {
     NodeView.onDeleteKeyDown();
+  } else if (id === "editSelectAll") {
+    NodeView.selectAllNodes();
   }
   //   else if (id.startsWith("addNodeFromCtx_")) {
   //   const nodeType = id.substring("addNodeFromCtx_".length);

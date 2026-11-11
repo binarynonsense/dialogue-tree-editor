@@ -94,7 +94,7 @@ export function addNewNodeInNodeView(nodeType, position) {
     Log.warn(`No add node function for: "${nodeType}"`);
   } else {
     const nodeEl = document.getElementById(`node-${nodeId}`);
-    NodeView.selectNodeElement(nodeEl, true);
+    NodeView.selectNodeElement(nodeEl, true, true);
   }
 }
 

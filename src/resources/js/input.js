@@ -45,7 +45,6 @@ export function init(appState) {
     } else if (event.ctrlKey && eventKey === "a") {
       if (isTyping) return;
       event.preventDefault();
-      return;
     }
     // node view only
     if (!NodeView.isActive()) return;
@@ -56,6 +55,11 @@ export function init(appState) {
     } else if (event.ctrlKey && eventKey === "y") {
       event.preventDefault();
       g_appState.redo();
+    }
+    ///
+    else if (event.ctrlKey && eventKey === "a") {
+      // handled also avobe for global
+      NodeView.selectAllNodes();
     }
     ///
     else if (event.ctrlKey && eventKey === "d") {

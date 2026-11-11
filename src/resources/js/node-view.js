@@ -696,8 +696,7 @@ export function onMouseMove(event) {
 
     const editor = g_appState.editor;
     const zoom = editor.zoom;
-    const moduleName = editor.module;
-    const nodes = editor.drawflow.drawflow[moduleName].data;
+    const nodes = editor.drawflow.drawflow[editor.module].data;
 
     const deltaX = (event.clientX - g_appState.selection.dragStartX) / zoom;
     const deltaY = (event.clientY - g_appState.selection.dragStartY) / zoom;
@@ -787,8 +786,7 @@ export function onMouseUp(event) {
   const editor = g_appState.editor;
   if (!editor || !editor.drawflow) return;
 
-  const moduleName = editor.module;
-  const nodes = editor.drawflow.drawflow[moduleName].data;
+  const nodes = editor.drawflow.drawflow[editor.module].data;
 
   // selection
   if (g_appState.selection.isSelecting) {
@@ -1016,7 +1014,11 @@ function isNodeElementSelected(nodeElement) {
   return nodeElement.classList.contains("selected");
 }
 
-export function selectNodeElement(nodeElement, deselectCurrent) {
+export function selectNodeElement(
+  nodeElement,
+  updateMenu = true,
+  deselectCurrent = false,
+) {
   if (deselectCurrent) {
     canvasBackgroundClicked();
   }
@@ -1025,7 +1027,7 @@ export function selectNodeElement(nodeElement, deselectCurrent) {
   const nodeInfo = g_appState.editor.getNodeFromId(id);
   g_appState.selection.selectedNodes.set(id, nodeElement);
   Inspector.nodeElementSelected(nodeElement, nodeInfo);
-  Menu.updateMenu();
+  if (updateMenu) Menu.updateMenu();
 }
 
 function unselectNodeElement(nodeElement) {
@@ -1070,9 +1072,7 @@ function resetSelectionState() {
   // remove selected class from all
   const editor = g_appState.editor;
   if (editor && editor.drawflow) {
-    const moduleName = editor.module;
-    const nodes = editor.drawflow.drawflow[moduleName]?.data || {};
-
+    const nodes = editor.drawflow.drawflow[editor.module]?.data || {};
     Object.keys(nodes).forEach((nodeId) => {
       const nodeElement = document.getElementById(`node-${nodeId}`);
       if (nodeElement) {
@@ -1080,6 +1080,21 @@ function resetSelectionState() {
       }
     });
   }
+}
+
+export function selectAllNodes() {
+  const editor = g_appState.editor;
+  if (!editor || !editor.drawflow) return;
+  const nodes = editor.drawflow.drawflow[editor.module]?.data || {};
+  const nodeIds = Object.keys(nodes);
+  if (nodeIds.length === 0) return;
+  nodeIds.forEach((nodeId) => {
+    const nodeElement = document.getElementById(`node-${nodeId}`);
+    if (nodeElement) {
+      selectNodeElement(nodeElement);
+    }
+  });
+  Menu.updateMenu();
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -1090,8 +1105,7 @@ export function centerViewOnNodes(useClosestNode = true) {
   const editor = g_appState.editor;
   if (!editor || !editor.drawflow) return;
 
-  const moduleName = editor.module;
-  const nodes = editor.drawflow.drawflow[moduleName].data;
+  const nodes = editor.drawflow.drawflow[editor.module].data;
   const nodeIds = Object.keys(nodes);
   if (nodeIds.length === 0) return;
 
