@@ -1618,7 +1618,7 @@ export async function saveDialogueAsImage() {
     const savePath = await Neutralino.os.showSaveDialog(
       "Save Dialogue Tree to Image",
       {
-        defaultPath: "dialogue_tree.png",
+        defaultPath: `${g_appState.project?.data?.activeDialogueId ?? "dialogue"}.png`,
         filters: [{ name: "PNG Image", extensions: ["png"] }],
       },
     );
@@ -1628,18 +1628,20 @@ export async function saveDialogueAsImage() {
     // drawflow gives the svg containing the connections no dimensions but
     // the library needs them
     const connectionsSvg = container.querySelector("svg.connection");
-    originalSvgStyles.push({
-      element: connectionsSvg,
-      width: connectionsSvg.getAttribute("width"),
-      height: connectionsSvg.getAttribute("height"),
-      cssWidth: connectionsSvg.style.width,
-      cssHeight: connectionsSvg.style.height,
-    });
-    // span the full tree arena
-    connectionsSvg.setAttribute("width", totalWidth);
-    connectionsSvg.setAttribute("height", totalHeight);
-    connectionsSvg.style.width = `${totalWidth}px`;
-    connectionsSvg.style.height = `${totalHeight}px`;
+    if (connectionsSvg) {
+      originalSvgStyles.push({
+        element: connectionsSvg,
+        width: connectionsSvg.getAttribute("width"),
+        height: connectionsSvg.getAttribute("height"),
+        cssWidth: connectionsSvg.style.width,
+        cssHeight: connectionsSvg.style.height,
+      });
+      // span the full tree arena
+      connectionsSvg.setAttribute("width", totalWidth);
+      connectionsSvg.setAttribute("height", totalHeight);
+      connectionsSvg.style.width = `${totalWidth}px`;
+      connectionsSvg.style.height = `${totalHeight}px`;
+    }
 
     // remove black fills on the paths to avoid weird results I had
     const paths = container.querySelectorAll("path");
@@ -1696,6 +1698,7 @@ export async function saveDialogueAsImage() {
     });
     Log.debug("Dialogue tree saved to image file.");
   } catch (error) {
+    Toasts.show("Couldn't save the image, an error occurred.", 3000);
     Log.error(error);
   } finally {
     // revert all back to the original state
