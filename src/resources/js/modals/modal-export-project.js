@@ -11,6 +11,7 @@ import { openModal, closeModal, Level } from "./modals.js";
 
 export async function showExportProjectModal(
   startingPath,
+  dialogueList,
   onClick,
   canCancel = true,
 ) {
@@ -18,6 +19,8 @@ export async function showExportProjectModal(
   const modal = document.createElement("div");
   modal.className = "modal-overlay";
   modal.id = "export-project-modal";
+
+  Log.test(dialogueList);
 
   const window = document.createElement("div");
   window.className = "modal-container";
@@ -44,7 +47,9 @@ export async function showExportProjectModal(
                 <option value="none">None</option>
                 <option value="all" selected>All</option>
                 <option value="current">Only current one</option>
+                <option value="selected">Choose them</option>
             </select>
+            <div id="export-dialogues-list"></div>
         </div>
 
         <div class="modal-actions">
@@ -62,6 +67,11 @@ export async function showExportProjectModal(
   const cancelBtn = window.querySelector("#btn-cancel");
   const blackboardCheckbox = window.querySelector("#export-blackboard");
   const dialoguesSelect = window.querySelector("#export-dialogues");
+
+  const dialoguesListDiv = document.querySelector("#export-dialogues-list");
+  dialoguesListDiv.appendChild(buildDialoguesList(dialogueList));
+
+  ////
 
   let selectedPath = "";
 
@@ -81,11 +91,21 @@ export async function showExportProjectModal(
     }
   });
 
+  dialoguesSelect.addEventListener("change", async () => {
+    checkValues();
+  });
+
   exportBtn.addEventListener("click", () => {
     const result = {
       folderPath: selectedPath,
       exportBlackboard: blackboardCheckbox.checked,
       exportDialogues: dialoguesSelect.value,
+      exportSelectedNames: Array.from(
+        dialoguesListDiv.querySelectorAll(
+          ".modal-dialogues-list-checkbox:checked",
+        ),
+        (checkbox) => dialogueList[Number(checkbox.dataset.index)],
+      ),
     };
     closeModal(modal, level);
     onClick(result);
@@ -109,5 +129,41 @@ export async function showExportProjectModal(
     }
   }
 
+  function checkValues() {
+    dialoguesListDiv.classList.toggle(
+      "display-none",
+      dialoguesSelect.value !== "selected",
+    );
+  }
+
+  checkValues();
   openModal(modal, level);
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// HELPERS ///////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function buildDialoguesList(dialoguesList) {
+  const listWrapper = document.createElement("div");
+  listWrapper.className = "modal-dialogues-list";
+
+  dialoguesList.forEach((name, index) => {
+    const row = document.createElement("div");
+    row.className = "modal-dialogues-list-row";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "modal-dialogues-list-checkbox";
+    checkbox.dataset.index = index;
+
+    const text = document.createElement("span");
+    text.className = "modal-dialogues-list-name";
+    text.textContent = name;
+
+    row.append(checkbox, text);
+    listWrapper.appendChild(row);
+  });
+
+  return listWrapper;
 }

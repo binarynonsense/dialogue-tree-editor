@@ -858,69 +858,94 @@ async function exportProject() {
   //////
   const lastUsedExportPath =
     g_appState.globalConfig.lastExportPaths.get(projectPath);
-  Modals.showExportProjectModal(lastUsedExportPath, async (result) => {
-    // update last used path
-    const lastExportPaths = g_appState.globalConfig.lastExportPaths;
-    if (lastExportPaths.has(projectPath)) {
-      lastExportPaths.delete(projectPath);
-    }
-    lastExportPaths.set(projectPath, result.folderPath);
-    if (lastExportPaths.size > 50) {
-      const oldestKey = lastExportPaths.keys().next().value;
-      lastExportPaths.delete(oldestKey);
-    }
-    // export project
-    if (result.exportBlackboard && g_appState.project.data.blackboard) {
-      const outData = {
-        type: "project",
-        createdAt: new Date().toISOString(),
-        version: 1,
-        data: g_appState.project.data.blackboard,
-      };
-      const filePath = Path.join(
-        result.folderPath,
-        "project." + Extension.EXPORTED_BLACKBOARD,
-      );
-      const json = JSON.stringify(outData, null, 2);
-      await Neutralino.filesystem.writeFile(filePath, json);
-      Log.debug(`[Main] Project exported to "${filePath}".`);
-    }
-    // export all dialogues or current
-    let dialogueList;
-    if (result.exportDialogues === "all") {
-      dialogueList = g_appState.project.dialoguesList;
-    } else if (result.exportDialogues === "current") {
-      if (g_appState.dialogue.id) {
-        dialogueList = [g_appState.dialogue.id];
+  Modals.showExportProjectModal(
+    lastUsedExportPath,
+    g_appState.project.dialoguesList,
+    async (result) => {
+      // update last used path
+      const lastExportPaths = g_appState.globalConfig.lastExportPaths;
+      if (lastExportPaths.has(projectPath)) {
+        lastExportPaths.delete(projectPath);
       }
-    }
-    let failed = 0;
-    for (const dialogueId of dialogueList) {
-      if (!(await exportDialogue(result.folderPath, dialogueId))) {
-        failed++;
+      lastExportPaths.set(projectPath, result.folderPath);
+      if (lastExportPaths.size > 50) {
+        const oldestKey = lastExportPaths.keys().next().value;
+        lastExportPaths.delete(oldestKey);
       }
-    }
-    if (failed > 0) {
-      Modals.showInfoModal(
-        Modals.Level.APP,
-        `Failure`,
-        `${failed} files couldn't be exported to ${result.folderPath}.`,
-        "OK",
-      );
-    } else {
-      // TODO: show open folder button?
-      Modals.showInfoModal(
-        Modals.Level.APP,
-        `Success`,
-        `Files correctly exported to ${result.folderPath}.`,
-        "Open Folder",
-        () => {
-          Neutralino.os.open(result.folderPath);
-        },
-        "OK",
-      );
-    }
-  });
+      // export project
+      let didExportProject = false;
+      if (result.exportBlackboard && g_appState.project.data.blackboard) {
+        const outData = {
+          type: "project",
+          createdAt: new Date().toISOString(),
+          version: 1,
+          data: g_appState.project.data.blackboard,
+        };
+        const filePath = Path.join(
+          result.folderPath,
+          "project." + Extension.EXPORTED_BLACKBOARD,
+        );
+        const json = JSON.stringify(outData, null, 2);
+        await Neutralino.filesystem.writeFile(filePath, json);
+        didExportProject = true;
+        Log.debug(`[Main] Project exported to "${filePath}".`);
+      }
+      // export all dialogues or current
+      let dialogueList;
+      if (result.exportDialogues === "all") {
+        dialogueList = g_appState.project.dialoguesList;
+      } else if (result.exportDialogues === "current") {
+        if (g_appState.dialogue.id) {
+          dialogueList = [g_appState.dialogue.id];
+        }
+      } else if (result.exportDialogues === "selected") {
+        dialogueList = result.exportSelectedNames;
+      }
+      if (dialogueList.length <= 0) {
+        if (didExportProject) {
+          Modals.showInfoModal(
+            Modals.Level.APP,
+            `Warning`,
+            `Project blackboard correctly exported to <i>${result.folderPath}</i> but the list of dialogues to export was empty.`,
+            "OK",
+          );
+        } else {
+          Modals.showInfoModal(
+            Modals.Level.APP,
+            `Error`,
+            `The list of dialogues to export was empty.`,
+            "OK",
+          );
+        }
+        return;
+      }
+      let failed = 0;
+      for (const dialogueId of dialogueList) {
+        if (!(await exportDialogue(result.folderPath, dialogueId))) {
+          failed++;
+        }
+      }
+      if (failed > 0) {
+        Modals.showInfoModal(
+          Modals.Level.APP,
+          `Failure`,
+          `${failed} files couldn't be exported to <i>${result.folderPath}</i>.`,
+          "OK",
+        );
+      } else {
+        Modals.showInfoModal(
+          Modals.Level.APP,
+          `Success`,
+          `Files correctly exported to <i>${result.folderPath}</i>.`,
+          "Open Folder",
+          () => {
+            Neutralino.os.open(result.folderPath);
+          },
+          "OK",
+        );
+      }
+    },
+  );
 
   async function exportDialogue(destFolderPath, dialogueId) {
     try {

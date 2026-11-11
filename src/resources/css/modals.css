@@ -176,3 +176,25 @@
   background-color: #444;
   margin: 20px 0;
 }
+
+/* export modal */
+
+.modal-dialogues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+  font-size: 14px;
+  user-select: none;
+}
+
+.modal-dialogues-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-dialogues-list-checkbox {
+  cursor: pointer;
+}
