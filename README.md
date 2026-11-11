@@ -53,6 +53,7 @@ The editor is the source of truth for dialogues in the game, it has no knowledge
 - Mouse wheel click and drag or Left click + Spacebar and drag pans the canvas.
 - Mouse wheel scroll changes the zoom.
 - Supr deletes the selected node/s.
+- ...
 
 ## Development
 
