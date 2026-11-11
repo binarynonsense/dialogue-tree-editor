@@ -1352,6 +1352,8 @@ html-to-image:
 
 ----------------
 
+- export dialogue
+  -- add custom option to select form expanded list the dialogues to export
 - sanitize 
   - check for more unsanitized input/select/option/textarea value assigments
 - saving changes

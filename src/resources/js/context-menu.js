@@ -245,6 +245,10 @@ const g_basicMenu = [
         id: `addNodeFromCtx_${Type.TREE_LABEL}`,
         label: "Tree Label",
       },
+      {
+        id: `addNodeFromCtx_${Type.CUSTOM_NODE}`,
+        label: "Custom Node",
+      },
     ],
     customData: "needsProject needsDialogue",
   },
