@@ -873,11 +873,15 @@ async function exportProject() {
         "OK",
       );
     } else {
-      // TODO: show notification/toast instead?
+      // TODO: show open folder button?
       Modals.showInfoModal(
         Modals.Level.APP,
         `Success`,
         `Files correctly exported to ${result.folderPath}.`,
+        "Open Folder",
+        () => {
+          Neutralino.os.open(result.folderPath);
+        },
         "OK",
       );
     }
