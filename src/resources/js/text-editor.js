@@ -10,15 +10,12 @@ import * as Modals from "./modals/modals.js";
 import * as Blackboard from "./blackboard.js";
 import * as Log from "./logger.js";
 
+let g_container;
+
 export function open(savedText, onSave, onCancel = null) {
-  let container = document.getElementById("text-editor-overlay");
-  if (!container) {
-    container = document.createElement("div");
-    container.id = "text-editor-overlay";
-    document.body.appendChild(container);
-  }
-  container.className = "bb-overlay";
-  container.innerHTML = `
+  g_container = document.getElementById("text-editor-overlay");
+  g_container.className = "bb-overlay";
+  g_container.innerHTML = `
     <div id="text-editor-panel" class="bb-panel">
       <div class="bb-header">
         <h2><i class="fa-solid fa-pen-to-square"></i><span>Text Editor</span></h2>
@@ -53,20 +50,20 @@ export function open(savedText, onSave, onCancel = null) {
     </div>
   `;
 
-  const textarea = container.querySelector("#te-textarea");
-  const saveBtn = container.querySelector("#te-btn-save");
-  const cancelBtn = container.querySelector("#te-btn-cancel");
-  const closeXBtn = container.querySelector("#te-btn-close-x");
+  const textarea = g_container.querySelector("#te-textarea");
+  const saveBtn = g_container.querySelector("#te-btn-save");
+  const cancelBtn = g_container.querySelector("#te-btn-cancel");
+  const closeXBtn = g_container.querySelector("#te-btn-close-x");
   //
-  const undoBtn = container.querySelector("#te-btn-undo");
-  const redoBtn = container.querySelector("#te-btn-redo");
-  const boldBtn = container.querySelector("#te-btn-bold");
-  const italicBtn = container.querySelector("#te-btn-italic");
-  const colorSelect = container.querySelector("#te-select-color");
-  const blackboardIdBtn = container.querySelector("#te-btn-bb-id");
+  const undoBtn = g_container.querySelector("#te-btn-undo");
+  const redoBtn = g_container.querySelector("#te-btn-redo");
+  const boldBtn = g_container.querySelector("#te-btn-bold");
+  const italicBtn = g_container.querySelector("#te-btn-italic");
+  const colorSelect = g_container.querySelector("#te-select-color");
+  const blackboardIdBtn = g_container.querySelector("#te-btn-bb-id");
 
   textarea.value = savedText || "";
-  container.style.display = "block";
+  g_container.style.display = "block";
   textarea.focus();
 
   ////////////////////////////////////////
@@ -208,8 +205,8 @@ export function open(savedText, onSave, onCancel = null) {
   ////////////////////////////////////////
 
   function closeEditor() {
-    container.style.display = "none";
-    container.innerHTML = "";
+    g_container.style.display = "none";
+    g_container.innerHTML = "";
     Menu.updateMenu();
   }
 
