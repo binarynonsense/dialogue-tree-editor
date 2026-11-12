@@ -119,7 +119,8 @@ async function checkTags(tagsText) {
     } else if (tag === "noToolButBlackboard") {
       if (
         document.querySelector("#dialogue-list-panel") ||
-        document.querySelector("#text-editor-panel")
+        document.querySelector("#text-editor-panel") ||
+        document.querySelector("#preferences-panel")
       ) {
         disable = true;
         break;
@@ -128,7 +129,8 @@ async function checkTags(tagsText) {
       if (
         document.querySelector("#dialogue-list-panel") ||
         document.querySelector("#text-editor-panel") ||
-        document.querySelector("#blackboard-panel")
+        document.querySelector("#blackboard-panel") ||
+        document.querySelector("#preferences-panel")
       ) {
         disable = true;
         break;

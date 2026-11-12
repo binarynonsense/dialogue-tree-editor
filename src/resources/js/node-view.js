@@ -77,7 +77,8 @@ export function isActive() {
     document.querySelector(".modal-overlay") ||
     document.querySelector("#blackboard-panel") ||
     document.querySelector("#text-editor-panel") ||
-    document.querySelector("#dialogue-list-panel")
+    document.querySelector("#dialogue-list-panel") ||
+    document.querySelector("#preferences-panel")
   ) {
     return false;
   }

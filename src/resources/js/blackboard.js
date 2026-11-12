@@ -154,7 +154,7 @@ let g_appState = null;
 let g_updateUI = null;
 let g_hasUnsavedChanges = false;
 let g_selectCallback = null;
-let g_containerElement;
+let g_container;
 
 export function init(appState, updateUI) {
   g_appState = appState;
@@ -162,7 +162,7 @@ export function init(appState, updateUI) {
 }
 
 export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
-  g_containerElement = document.getElementById("blackboard-overlay");
+  g_container = document.getElementById("blackboard-overlay");
 
   g_selectCallback = selectCallback;
 
@@ -213,7 +213,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
     )
       g_currentTab = Tab.PROJECT_VARIABLES;
   }
-  g_containerElement.innerHTML = `
+  g_container.innerHTML = `
     <div id="blackboard-panel" class="bb-panel">
       <div class="bb-header">
         <h2><i class="fa-solid fa-chalkboard"></i><span>${g_selectCallback ? "Blackboard :: Select ID" : "Blackboard"}</span></h2>
@@ -302,7 +302,7 @@ export function open(mode = Mode.SHOW_ALL, tab = null, selectCallback = null) {
 
   switchTab(g_currentTab); // calls renderBlackboardList
   updateApplyButtonState();
-  g_containerElement.style.display = "block";
+  g_container.style.display = "block";
   g_updateUI();
 }
 
@@ -336,8 +336,8 @@ export async function requestClose() {
 }
 
 function close() {
-  g_containerElement.style.display = "none";
-  g_containerElement.innerHTML = "";
+  g_container.style.display = "none";
+  g_container.innerHTML = "";
 
   g_tempProjectActions = [];
   g_tempDialogueActions = [];

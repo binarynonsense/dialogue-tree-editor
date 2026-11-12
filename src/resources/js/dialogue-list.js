@@ -25,7 +25,7 @@ let g_dialogueFiles = [];
 let g_onOpenDialogue = null;
 let g_onCreateDialogue = null;
 let g_onDeleteDialogue = null;
-let g_dialogueListElement;
+let g_container;
 
 export function open(
   appState,
@@ -34,7 +34,7 @@ export function open(
   onCreateDialogue,
   onDeleteDialogue,
 ) {
-  g_dialogueListElement = document.getElementById("dialogue-list-overlay");
+  g_container = document.getElementById("dialogue-list-overlay");
 
   g_appState = appState;
   g_updateUI = updateUI;
@@ -44,7 +44,7 @@ export function open(
   g_onDeleteDialogue = onDeleteDialogue;
   g_filterText = "";
 
-  g_dialogueListElement.innerHTML = `
+  g_container.innerHTML = `
     <div id="dialogue-list-panel" class="bb-panel">
       <div class="bb-header">
         <h2><i class="fa-solid fa-comments"></i><span>Dialogue Files</span></h2>
@@ -95,13 +95,13 @@ export function open(
   });
 
   renderDialogueList();
-  g_dialogueListElement.style.display = "block";
+  g_container.style.display = "block";
   g_updateUI();
 }
 
 export function close() {
-  g_dialogueListElement.style.display = "none";
-  g_dialogueListElement.innerHTML = "";
+  g_container.style.display = "none";
+  g_container.innerHTML = "";
 
   g_appState = null;
   g_dialogueFiles = [];
