@@ -18,7 +18,6 @@ import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
 import * as Nodes from "./js/nodes/nodes.js";
-import { getOrderedDataParams, getOrderedDataValues } from "./js/nodes/node.js";
 import { DialogueState, Extension } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
@@ -976,65 +975,36 @@ async function exportProject() {
         // extract nodes data
         const simplifiedData = {};
         for (const nodeId in nodes) {
-          const node = nodes[nodeId];
-          // CUSTOM NODE CODE
-          // TODO: should these be part of each node classes?
-          if (node.name === Nodes.Type.TREE_LABEL) {
-            // don't export
-            continue;
-          } else if (node.name === Nodes.Type.BRANCH_VALUES) {
-            node.data.var_val_0 = getOrderedDataValues(node.data);
-            Object.keys(node.data).forEach((key) => {
-              if (key.startsWith("var_val_0_")) {
-                delete node.data[key];
-              }
-            });
-          } else if (node.name === Nodes.Type.EXECUTE_ACTION) {
-            node.data.action_params_0 = getOrderedDataParams(node.data);
-            Object.keys(node.data).forEach((key) => {
-              if (key.startsWith("action_param_0_")) {
-                delete node.data[key];
-              }
-            });
-          } else if (node.name === Nodes.Type.CUSTOM_NODE) {
-            // save only the label and text
-            for (const key of Object.keys(node.data)) {
-              if (
-                key.startsWith("text_") &&
-                key !== "text_0" &&
-                key !== "text_1"
-              ) {
-                delete node.data[key];
-              }
-            }
-          }
+          const nodeInfo = nodes[nodeId];
+          // customize node data if needed or skip if told to
+          if (!Nodes.customizeInfoForExport(nodeInfo)) continue;
           // localization second pass
           if (
-            (node.name === Nodes.Type.SHOW_TEXT ||
-              node.name === Nodes.Type.CHOICE_TEXT) &&
-            node.data.text_0 &&
-            node.data.localization_key
+            (nodeInfo.name === Nodes.Type.SHOW_TEXT ||
+              nodeInfo.name === Nodes.Type.CHOICE_TEXT) &&
+            nodeInfo.data.text_0 &&
+            nodeInfo.data.localization_key
           ) {
-            node.data.text_0 = node.data.localization_key;
-            delete node.data.localization_key;
+            nodeInfo.data.text_0 = nodeInfo.data.localization_key;
+            delete nodeInfo.data.localization_key;
           }
           // get and sort outputs
-          const outputKeys = Object.keys(node.outputs).sort((a, b) => {
+          const outputKeys = Object.keys(nodeInfo.outputs).sort((a, b) => {
             const numA = parseInt(a.replace("output_", "")) || 0;
             const numB = parseInt(b.replace("output_", "")) || 0;
             return numA - numB;
           });
           // add to array
           const outputs = outputKeys.map((key) => {
-            const connections = node.outputs[key].connections;
+            const connections = nodeInfo.outputs[key].connections;
             return connections && connections.length > 0
               ? connections[0].node
               : null;
           });
           // cleaned structure
           simplifiedData[nodeId] = {
-            type: node.name,
-            vars: { ...node.data },
+            type: nodeInfo.name,
+            vars: { ...nodeInfo.data },
             outputs,
           };
         }
@@ -1455,7 +1425,6 @@ Toastify
 
 ----------------
 
-- Node classes export functions to put all clean up and customization code?
 - sanitize 
   - check for more unsanitized input/select/option/textarea value assigments
 

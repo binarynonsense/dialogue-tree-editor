@@ -43,6 +43,16 @@ export class NodeCustom extends Node {
     );
   }
 
+  customizeInfoForExport(nodeInfo) {
+    // save only the label and text
+    for (const key of Object.keys(nodeInfo.data)) {
+      if (key.startsWith("text_") && key !== "text_0" && key !== "text_1") {
+        delete nodeInfo.data[key];
+      }
+    }
+    return true;
+  }
+
   ////////////////////////////////////////////////////////////////////////////
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////

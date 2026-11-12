@@ -91,7 +91,7 @@ export function getHtml(nodeType, nodeInfo) {
 export function addNewNodeInNodeView(nodeType, position) {
   const nodeId = g_nodes.get(nodeType)?.nvAddNewNode(position);
   if (!nodeId) {
-    Log.warn(`No add node function for: "${nodeType}"`);
+    Log.warning(`No add node function for: "${nodeType}"`);
   } else {
     const nodeEl = document.getElementById(`node-${nodeId}`);
     NodeView.selectNodeElement(nodeEl, true, true);
@@ -99,15 +99,15 @@ export function addNewNodeInNodeView(nodeType, position) {
 }
 
 export function updateNodeHtmlInNodeView(nodeElement, nodeInfo, bbMaps) {
-  if (
-    !g_nodes.get(nodeInfo.name)?.nvUpdateNodeHtml(nodeElement, nodeInfo, bbMaps)
-  ) {
-    console.warn(`No update node function for: "${nodeInfo.name}"`);
-  }
+  g_nodes.get(nodeInfo.name)?.nvUpdateNodeHtml(nodeElement, nodeInfo, bbMaps);
 }
 
 export function showInInspector(badge, container, nodeElement, nodeInfo) {
   g_nodes
     .get(nodeInfo.name)
     ?.showInInspector(badge, container, nodeElement, nodeInfo);
+}
+
+export function customizeInfoForExport(nodeInfo) {
+  return g_nodes.get(nodeInfo.name)?.customizeInfoForExport(nodeInfo);
 }

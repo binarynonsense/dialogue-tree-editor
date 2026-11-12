@@ -44,6 +44,16 @@ export class NodeBranchValues extends Node {
     return nodeId;
   }
 
+  customizeInfoForExport(nodeInfo) {
+    nodeInfo.data.var_val_0 = getOrderedDataValues(nodeInfo.data);
+    Object.keys(nodeInfo.data).forEach((key) => {
+      if (key.startsWith("var_val_0_")) {
+        delete nodeInfo.data[key];
+      }
+    });
+    return true;
+  }
+
   ////////////////////////////////////////////////////////////////////////////
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////

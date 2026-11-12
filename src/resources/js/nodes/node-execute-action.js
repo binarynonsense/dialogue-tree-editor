@@ -30,6 +30,16 @@ export class NodeExecuteAction extends Node {
     return this._nvAddNewNode(this._type, { action_id_0: "" }, 1, 1, position);
   }
 
+  customizeInfoForExport(nodeInfo) {
+    nodeInfo.data.action_params_0 = getOrderedDataParams(nodeInfo.data);
+    Object.keys(nodeInfo.data).forEach((key) => {
+      if (key.startsWith("action_param_0_")) {
+        delete nodeInfo.data[key];
+      }
+    });
+    return true;
+  }
+
   ////////////////////////////////////////////////////////////////////////////
   // NODE VIEW HELPERS ///////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
