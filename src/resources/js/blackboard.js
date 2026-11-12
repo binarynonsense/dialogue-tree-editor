@@ -313,7 +313,7 @@ export async function requestClose() {
     const messageText = `You have unapplied changes in the blackboard: ${listBreakdown}. Save changes before leaving?`;
     const choice = await new Promise((resolve) => {
       Modals.showInfoModal(
-        Modals.Level.BLACKBOARD,
+        Modals.Level.TOOLS,
         "Unapplied Changes",
         messageText,
         "Yes",
@@ -541,7 +541,7 @@ function renderVariablesTabContent() {
             const listBreakdown = targets.join(" and ");
             const msg = `You have unapplied changes in the blackboard: ${listBreakdown}. Apply changes before selecting this variable?`;
             Modals.showInfoModal(
-              Modals.Level.BLACKBOARD,
+              Modals.Level.TOOLS,
               "Unapplied Changes",
               msg,
               "Yes",
@@ -571,7 +571,7 @@ function renderVariablesTabContent() {
                   close();
                 } else {
                   Modals.showInfoModal(
-                    Modals.Level.BLACKBOARD,
+                    Modals.Level.TOOLS,
                     `Alert`,
                     `"Cannot select a newly created variable without applying changes first."`,
                     "OK",
@@ -602,14 +602,14 @@ function renderVariablesTabContent() {
         const nodes = NodeView.getNodesUsingId(variableId);
         if (g_appState.dialogue.id) {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${variableId}" (doesn't include action parameters or text contents):\n\n${nodes.length}`,
             "OK",
           );
         } else {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `There is no dialogue currently opened.`,
             "OK",
@@ -647,7 +647,7 @@ function renderVariablesTabContent() {
       );
       if (duplicate) {
         Modals.showInfoModal(
-          Modals.Level.BLACKBOARD,
+          Modals.Level.TOOLS,
           `Alert`,
           `Variable ID '${newFullId}' already exists.`,
           "OK",
@@ -716,7 +716,7 @@ function renderVariablesTabContent() {
       const idx = parseInt(e.target.dataset.index);
       const removedVariable = variables[idx];
       Modals.showInfoModal(
-        Modals.Level.BLACKBOARD,
+        Modals.Level.TOOLS,
         "Confirm",
         `Delete '${removedVariable.id}'?`,
         "Yes",
@@ -838,7 +838,7 @@ function renderVariablesTabContent() {
       .querySelector(".bb-btn-add-option")
       .addEventListener("click", async (e) => {
         Modals.showEditText(
-          Modals.Level.BLACKBOARD,
+          Modals.Level.TOOLS,
           "Choose Option Name",
           "Name",
           "",
@@ -1050,7 +1050,7 @@ function renderActionsTabContent() {
             const listBreakdown = targets.join(" and ");
             const msg = `You have unapplied changes in the blackboard: ${listBreakdown}. Apply changes before selecting this variable?`;
             Modals.showInfoModal(
-              Modals.Level.BLACKBOARD,
+              Modals.Level.TOOLS,
               "Unapplied Changes",
               msg,
               "Yes",
@@ -1080,7 +1080,7 @@ function renderActionsTabContent() {
                   close();
                 } else {
                   Modals.showInfoModal(
-                    Modals.Level.BLACKBOARD,
+                    Modals.Level.TOOLS,
                     `Alert`,
                     `"Cannot select a newly created action without applying changes first."`,
                     "OK",
@@ -1111,14 +1111,14 @@ function renderActionsTabContent() {
         const nodes = NodeView.getNodesUsingId(actionId);
         if (g_appState.dialogue.id) {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${actionId}":\n\n${nodes.length}`,
             "OK",
           );
         } else {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `There is no dialogue currently opened.`,
             "OK",
@@ -1169,7 +1169,7 @@ function renderActionsTabContent() {
       const duplicate = actions.some((v, i) => v.id === newFullId && i !== idx);
       if (duplicate) {
         Modals.showInfoModal(
-          Modals.Level.BLACKBOARD,
+          Modals.Level.TOOLS,
           `Alert`,
           `Action ID '${newFullId}' already exists.`,
           "OK",
@@ -1190,7 +1190,7 @@ function renderActionsTabContent() {
       const idx = parseInt(e.target.dataset.index);
       const removedAction = actions[idx];
       Modals.showInfoModal(
-        Modals.Level.BLACKBOARD,
+        Modals.Level.TOOLS,
         "Confirm",
         `Delete '${removedAction.id}'?`,
         "Yes",
@@ -1270,7 +1270,7 @@ function renderAnchorsTabContent() {
             const listBreakdown = targets.join(" and ");
             const msg = `You have unapplied changes in the blackboard: ${listBreakdown}. Apply changes before selecting this anchor?`;
             Modals.showInfoModal(
-              Modals.Level.BLACKBOARD,
+              Modals.Level.TOOLS,
               "Unapplied Changes",
               msg,
               "Yes",
@@ -1294,7 +1294,7 @@ function renderAnchorsTabContent() {
                   close();
                 } else {
                   Modals.showInfoModal(
-                    Modals.Level.BLACKBOARD,
+                    Modals.Level.TOOLS,
                     `Alert`,
                     `"Cannot select a newly created anchor without applying changes first."`,
                     "OK",
@@ -1322,14 +1322,14 @@ function renderAnchorsTabContent() {
         const nodes = NodeView.getNodesUsingId(anchorId);
         if (g_appState.dialogue.id) {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${anchorId}":\n\n${nodes.length}`,
             "OK",
           );
         } else {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `There is no dialogue currently opened.`,
             "OK",
@@ -1365,7 +1365,7 @@ function renderAnchorsTabContent() {
       const duplicate = anchors.some((v, i) => v.id === newFullId && i !== idx);
       if (duplicate) {
         Modals.showInfoModal(
-          Modals.Level.BLACKBOARD,
+          Modals.Level.TOOLS,
           `Alert`,
           `Anchor ID '${newFullId}' already exists.`,
           "OK",
@@ -1386,7 +1386,7 @@ function renderAnchorsTabContent() {
       const idx = parseInt(e.target.dataset.index);
       const removedAnchor = anchors[idx];
       Modals.showInfoModal(
-        Modals.Level.BLACKBOARD,
+        Modals.Level.TOOLS,
         "Confirm",
         `Delete '${removedAnchor.id}'?`,
         "Yes",
@@ -1465,7 +1465,7 @@ function renderCharactersTabContent() {
             const listBreakdown = targets.join(" and ");
             const msg = `You have unapplied changes in the blackboard: ${listBreakdown}. Apply changes before selecting this character?`;
             Modals.showInfoModal(
-              Modals.Level.BLACKBOARD,
+              Modals.Level.TOOLS,
               "Unapplied Changes",
               msg,
               "Yes",
@@ -1489,7 +1489,7 @@ function renderCharactersTabContent() {
                   close();
                 } else {
                   Modals.showInfoModal(
-                    Modals.Level.BLACKBOARD,
+                    Modals.Level.TOOLS,
                     `Alert`,
                     `"Cannot select a newly created anchor without applying changes first."`,
                     "OK",
@@ -1517,14 +1517,14 @@ function renderCharactersTabContent() {
         const nodes = NodeView.getNodesUsingId(characterId);
         if (g_appState.dialogue.id) {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `Number of nodes in dialogue "${g_appState?.dialogue?.data?.name}" using "${characterId}" (doesn't include action parameters or text contents):\n\n${nodes.length}`,
             "OK",
           );
         } else {
           Modals.showInfoModal(
-            Modals.Level.BLACKBOARD,
+            Modals.Level.TOOLS,
             `Search Nodes`,
             `There is no dialogue currently opened.`,
             "OK",
@@ -1560,7 +1560,7 @@ function renderCharactersTabContent() {
       const duplicate = chars.some((v, i) => v.id === newFullId && i !== idx);
       if (duplicate) {
         Modals.showInfoModal(
-          Modals.Level.BLACKBOARD,
+          Modals.Level.TOOLS,
           `Alert`,
           `Character ID '${newFullId}' already exists.`,
           "OK",
@@ -1581,7 +1581,7 @@ function renderCharactersTabContent() {
       const idx = parseInt(e.target.dataset.index);
       const removedAnchor = chars[idx];
       Modals.showInfoModal(
-        Modals.Level.BLACKBOARD,
+        Modals.Level.TOOLS,
         "Confirm",
         `Delete '${removedAnchor.id}'?`,
         "Yes",
@@ -1751,7 +1751,7 @@ export function askIfSaveChanges() {
   const listBreakdown = targets.join(" and ");
   const messageText = `Are you sure you want to apply the changes to: ${listBreakdown}?`;
   Modals.showInfoModal(
-    Modals.Level.BLACKBOARD,
+    Modals.Level.TOOLS,
     "Confirm Apply Changes",
     messageText,
     "Yes",

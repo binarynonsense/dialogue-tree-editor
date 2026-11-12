@@ -24,7 +24,7 @@ export * from "./modal-menu.js";
 
 export const Level = {
   APP: "app",
-  BLACKBOARD: "blackboard",
+  TOOLS: "tools",
   NODE_VIEW: "node_view",
 };
 
@@ -87,7 +87,7 @@ export function getLevelZIndex(level) {
     case Level.APP:
       return 510;
 
-    case Level.BLACKBOARD:
+    case Level.TOOLS:
       return 505;
 
     case Level.NODE_VIEW:

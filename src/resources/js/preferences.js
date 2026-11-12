@@ -8,6 +8,8 @@
 // NOTE: uses blackboard.css
 
 import * as Menu from "./menu.js";
+import * as Modals from "./modals/modals.js";
+import * as AppUtils from "./app-utils.js";
 
 import * as Log from "./logger.js";
 
@@ -33,15 +35,41 @@ export function open(appState, updateUI) {
       </div>
       
       <div class="preferences-content">
+        <table class="bb-table">
+          <thead>
+            <tr id="preferences-table-header"></tr>
+          </thead>
+          <tbody id="preferences-options-list"></tbody>
+        </table>
+      </div>
+
+      <div class="te-footer">
+        <button class="bb-btn bb-btn-apply" id="te-btn-save">Apply Changes</button>
+        <button class="bb-btn" id="te-btn-cancel">Cancel</button>
       </div>
     </div>
   `;
 
+  const saveBtn = g_container.querySelector("#te-btn-save");
+  const cancelBtn = g_container.querySelector("#te-btn-cancel");
   const closeXBtn = g_container.querySelector("#te-btn-close-x");
 
-  closeXBtn.addEventListener("click", closeEditor);
+  saveBtn.addEventListener("click", () => {
+    if (hasChanges()) {
+      const textValue = textarea.value;
+      savedText = textValue;
+      // closeEditor();
+      if (onSave) onSave(textValue);
+      checkValues();
+    }
+  });
+
+  cancelBtn.addEventListener("click", handleCancel);
+  closeXBtn.addEventListener("click", handleCancel);
 
   g_container.style.display = "block";
+
+  ////////////////////////////////////////
 
   function closeEditor() {
     g_container.style.display = "none";
@@ -49,7 +77,93 @@ export function open(appState, updateUI) {
     Menu.updateMenu();
   }
 
+  async function handleCancel() {
+    if (hasChanges()) {
+      const choice = await new Promise((resolve) => {
+        Modals.showInfoModal(
+          Modals.Level.TOOLS,
+          "Unsaved Changes",
+          "There are unsaved changes, are you sure you want to exit the preferences?",
+          "Yes",
+          () => resolve("Yes"),
+          "No",
+          () => resolve("No"),
+        );
+      });
+      if (choice === "No") {
+        return;
+      }
+    }
+    closeEditor();
+    if (onCancel) onCancel();
+  }
+
+  function hasChanges() {
+    return false;
+  }
+
+  function checkValues() {
+    if (hasChanges()) {
+      saveBtn.disabled = false;
+    } else {
+      saveBtn.disabled = true;
+    }
+  }
+
   ////////////////////////////////////////
 
+  // g_appState.globalConfig
+  // g_appState.saveGlobalConfig()
+
+  renderTableContent();
+
+  ////////////////////////////////////////
+
+  checkValues();
   Menu.updateMenu();
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// PREFERENCES ///////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function renderTableContent() {
+  const tableHeader = document.getElementById("preferences-table-header");
+  const tbody = document.getElementById("preferences-options-list");
+  if (!tbody || !tableHeader) return;
+
+  tableHeader.innerHTML = `
+    <th><div class="bb-table-id">Option</div></th>
+    <th>Value</th>
+  `;
+
+  tbody.innerHTML = "";
+  ///
+  let row = document.createElement("tr");
+  row.innerHTML = `
+      <td>
+        Default tree orientation
+      </td>
+      <td>
+        <select id="preferences-orientation-select">
+          <option value="horizontal">Horizontal</option>
+          <option value="vertical">Vertical</option>
+        </select>
+      </td>
+    `;
+  tbody.appendChild(row);
+  ///
+  row = document.createElement("tr");
+  row.innerHTML = `
+      <td>
+        On dialogue load, center on
+      </td>
+      <td>
+        <select id="preferences-center-on-select">
+          <option value="horizontal">Start node</option>
+          <option value="vertical">Midpoint of nodes</option>
+        </select>
+      </td>
+    `;
+  tbody.appendChild(row);
 }

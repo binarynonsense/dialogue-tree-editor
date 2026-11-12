@@ -214,7 +214,7 @@ export function open(savedText, onSave, onCancel = null) {
     if (hasChanges()) {
       const choice = await new Promise((resolve) => {
         Modals.showInfoModal(
-          Modals.Level.BLACKBOARD,
+          Modals.Level.TOOLS,
           "Unsaved Changes",
           "There are unsaved changes, are you sure you want to exit the editor?",
           "Yes",
