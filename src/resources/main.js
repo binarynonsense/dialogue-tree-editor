@@ -17,6 +17,7 @@ import * as NodeView from "./js/node-view.js";
 import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
+import * as Preferences from "./js/preferences.js";
 import * as Nodes from "./js/nodes/nodes.js";
 import { DialogueState, Extension, Orientation } from "./js/constants.js";
 import * as Log from "./js/logger.js";
@@ -418,13 +419,18 @@ async function init() {
     toggleBottombar();
   });
 
+  const preferencesButton = document.querySelector("#btn-preferences");
+  preferencesButton.addEventListener("click", () => {
+    Preferences.open(g_appState, updateUI);
+  });
+
   const exportButton = document.querySelector("#btn-export-project");
   exportButton.addEventListener("click", () => {
     exportProject();
   });
 
-  const balckboardButton = document.querySelector("#btn-blackboard");
-  balckboardButton.addEventListener("click", () => {
+  const blackboardButton = document.querySelector("#btn-blackboard");
+  blackboardButton.addEventListener("click", () => {
     Blackboard.open();
   });
 
@@ -674,6 +680,10 @@ Version: ${NL_APPVERSION}
         Neutralino.os.open(link.href);
       }
     });
+  }
+  ///////////////////
+  else if (id === "preferences") {
+    Preferences.open(g_appState, updateUI);
   }
   ///////////////////
   else if (id === "quitApp") {

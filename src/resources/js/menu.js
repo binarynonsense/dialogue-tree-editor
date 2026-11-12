@@ -271,6 +271,12 @@ const g_baseMenu = [
         customData: "needsProject noModal noTool",
       },
       { text: "-" }, // separator line
+      {
+        id: "preferences",
+        text: "Preferences",
+        customData: "noModal noTool",
+      },
+      { text: "-" }, // separator line
       { id: "quitApp", text: "Quit" },
     ],
     customData: "noModalButStartSelectProject noTool",
