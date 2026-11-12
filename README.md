@@ -40,7 +40,7 @@ The editor is the source of truth for dialogues in the game, it has no knowledge
 
 - Exporting a project will generate a series of files: a project blackboard file "project.board" and ".dialogue" and ".loc" files for each dialogue. It's the game's task to implement the code needed to interpret them to be able to navigate a dialogue, do the corresponding node logic, manage the blackboards (project's and dialogues' ones)...
 - Variable IDs, Action IDs... are created and used in the editor (for a whole project or a particular dialogue) and it's the game's task to implement the needed bridge code for them to work (I've added some example bridge code from my Unity game to the examples folder).
-- Text lines are written in full in the editor in the nodes that require them, in the reference language (English, for example), and will be exported to the dialogue .loc files containing an ID and the corresponding full text for every text input in the dialogue's nodes. That can then be used to create localization files (in the exported data, a node will point to an ID and that ID can be used to retrieve the localized text).
+- Text lines are written in full in the editor in the nodes that require them, in the reference language (English, for example), and will be exported to the dialogue ".loc" files containing an ID and the corresponding full text for every text input in the dialogue's nodes. That can then be used to create localization files (in the exported data, a node will point to an ID and that ID can be used to retrieve the localized text).
 
 ## Controls
 
