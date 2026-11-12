@@ -1423,11 +1423,6 @@ Toastify
 
 - 
 
-----------------
-
-- sanitize 
-  - check for more unsanitized input/select/option/textarea value assigments
-
 ----- MAYBE -----
 
 - subtree node? just to open a sub diagram? having a step that is made of a subtree
