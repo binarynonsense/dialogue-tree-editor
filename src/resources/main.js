@@ -1428,18 +1428,16 @@ Toastify
 - subtree node? just to open a sub diagram? having a step that is made of a subtree
   to make big trees more compact? when reached it enters the subtrees start node and
   when that reaches an end goes to the output of the subtree node
+  - limit to depth 1? save them as part of the .dia data or independent .dia? probably better as part of the .dia as they should share dialogue blackboard?
 - vertical input/outputs? ref: https://github.com/jerosoler/Drawflow/issues/20
 - arrows at curve ends? (tried, didn't like result so far), could be option
 - bottom bar
   - use extra section?
 - could each connection have a slightly different color?
-- improve menu actions "center" and "center on closest node"
-  - not really centering correctly, maybe not taking into account widths, I don't 
-  remember what I did, need to check the code
+- improve view "center" and "center on closest node"
+  - not really centering correctly, did I use node width/heights?
 - Execute Action / BB Actions: add fixed num params and types???
-- logger
-  - log to terminal some times too?
-- make all node classes static?
+- log important events to terminal too?
 - workspace
   - on dialogue and project file load, check all keys and add defaults 
   if needed (auto-save those changes?)
