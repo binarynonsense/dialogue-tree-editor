@@ -451,6 +451,11 @@ async function init() {
     selectDialogue();
   });
 
+  const createDialogueButton = document.querySelector("#btn-create-dialogue");
+  createDialogueButton.addEventListener("click", () => {
+    showCreateDialogueModal(true);
+  });
+
   const noDialogueButtons = document.querySelectorAll(
     "#no-dialogue-open-overlay button",
   );
