@@ -1122,6 +1122,7 @@ async function showCreateDialogueModal(canCancel) {
         let data = {};
         data.name = result.name;
         data.id = result.fileName;
+        data.orientation = g_appState.globalConfig.defaultOrientation;
         const templateData = await Workspace.getNewDialogueTreeData(
           result.template,
         );
@@ -1167,16 +1168,19 @@ async function loadDialogue(dialogueId) {
     document
       .querySelector("#sidebar-bottom-buttons")
       .classList.remove("display-none");
-    // TODO: make start center view an option in the preferences?
-    const startNode = NodeView.getStartNodeElement();
-    if (startNode) {
+    let startNode = NodeView.getStartNodeElement();
+    if (!startNode) {
+      Log.warning("The dialogue didn't have a Start node, adding it.");
+      Toasts.show("The dialogue didn't have a Start node, adding it.", 3000);
+      Nodes.addNewNodeInNodeView(Nodes.Type.START);
+      g_appState.setDialogueState(DialogueState.UNSAVED, false);
+    }
+    if (g_appState.globalConfig.onDialogueLoadCenterOn === "start") {
+      startNode = NodeView.getStartNodeElement();
       NodeView.selectNodeElement(startNode);
       NodeView.centerViewOnSelectedNode();
     } else {
-      Toasts.show("The dialogue didn't have a Start node, adding it.", 3000);
       NodeView.centerViewOnNodes(false);
-      Nodes.addNewNodeInNodeView(Nodes.Type.START);
-      g_appState.setDialogueState(DialogueState.UNSAVED, false);
     }
     if (didModify) {
       Toasts.show("The dialogue tree was modified to fix some errors.", 3000);

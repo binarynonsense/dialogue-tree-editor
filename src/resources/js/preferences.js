@@ -20,6 +20,7 @@ import * as Log from "./logger.js";
 let g_appState = null;
 let g_updateUI = null;
 let g_container;
+let g_tempConfig;
 
 export function open(appState, updateUI) {
   g_appState = appState;
@@ -56,18 +57,29 @@ export function open(appState, updateUI) {
 
   saveBtn.addEventListener("click", () => {
     if (hasChanges()) {
-      const textValue = textarea.value;
-      savedText = textValue;
-      // closeEditor();
-      if (onSave) onSave(textValue);
-      checkValues();
+      if (
+        g_tempConfig.defaultOrientation !==
+        g_appState.globalConfig.defaultOrientation
+      ) {
+        // nothing to do
+      }
     }
+    if (
+      g_tempConfig.onDialogueLoadCenterOn !==
+      g_appState.globalConfig.onDialogueLoadCenterOn
+    ) {
+      // nothing to do
+    }
+    g_appState.globalConfig = { ...g_tempConfig };
+    checkValues();
   });
 
   cancelBtn.addEventListener("click", handleCancel);
   closeXBtn.addEventListener("click", handleCancel);
 
   g_container.style.display = "block";
+
+  g_tempConfig = { ...g_appState.globalConfig };
 
   ////////////////////////////////////////
 
@@ -95,11 +107,12 @@ export function open(appState, updateUI) {
       }
     }
     closeEditor();
-    if (onCancel) onCancel();
   }
 
   function hasChanges() {
-    return false;
+    return (
+      JSON.stringify(g_tempConfig) !== JSON.stringify(g_appState.globalConfig)
+    );
   }
 
   function checkValues() {
@@ -121,26 +134,23 @@ export function open(appState, updateUI) {
 
   checkValues();
   Menu.updateMenu();
-}
 
-//////////////////////////////////////////////////////////////////////////////
-// PREFERENCES ///////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////////////
+  // PREFERENCES ///////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////////////
 
-function renderTableContent() {
-  const tableHeader = document.getElementById("preferences-table-header");
-  const tbody = document.getElementById("preferences-options-list");
-  if (!tbody || !tableHeader) return;
-
-  tableHeader.innerHTML = `
+  function renderTableContent() {
+    const tableHeader = document.getElementById("preferences-table-header");
+    const tbody = document.getElementById("preferences-options-list");
+    if (!tbody || !tableHeader) return;
+    tableHeader.innerHTML = `
     <th><div class="bb-table-id">Option</div></th>
     <th>Value</th>
   `;
-
-  tbody.innerHTML = "";
-  ///
-  let row = document.createElement("tr");
-  row.innerHTML = `
+    tbody.innerHTML = "";
+    //////////////
+    let row = document.createElement("tr");
+    row.innerHTML = `
       <td>
         Default tree orientation
       </td>
@@ -151,19 +161,35 @@ function renderTableContent() {
         </select>
       </td>
     `;
-  tbody.appendChild(row);
-  ///
-  row = document.createElement("tr");
-  row.innerHTML = `
+    tbody.appendChild(row);
+    const orientationSelect = row.querySelector(
+      "#preferences-orientation-select",
+    );
+    orientationSelect.value = g_appState.globalConfig.defaultOrientation;
+    orientationSelect.addEventListener("change", (event) => {
+      g_tempConfig.defaultOrientation = event.target.value;
+      checkValues();
+    });
+    //////////////
+    row = document.createElement("tr");
+    row.innerHTML = `
       <td>
         On dialogue load, center on
       </td>
       <td>
         <select id="preferences-center-on-select">
-          <option value="horizontal">Start node</option>
-          <option value="vertical">Midpoint of nodes</option>
+          <option value="start">Start node</option>
+          <option value="midpoint">Midpoint of nodes</option>
         </select>
       </td>
     `;
-  tbody.appendChild(row);
+    tbody.appendChild(row);
+    const centerOnSelect = row.querySelector("#preferences-center-on-select");
+    centerOnSelect.value = g_appState.globalConfig.onDialogueLoadCenterOn;
+    centerOnSelect.addEventListener("change", (event) => {
+      g_tempConfig.onDialogueLoadCenterOn = event.target.value;
+      checkValues();
+    });
+    //////////////
+  }
 }

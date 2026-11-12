@@ -6,7 +6,7 @@
  */
 
 import * as Path from "./path-utils.js";
-import { Zoom } from "./constants.js";
+import { Zoom, Orientation } from "./constants.js";
 import * as Log from "./logger.js";
 
 function getConfigPath() {
@@ -43,6 +43,7 @@ export async function saveGlobalConfig(configData) {
 
 export async function loadGlobalConfig() {
   try {
+    // TODO: do in a better way, starting with a default state
     const configPath = getConfigPath();
     if (await Path.exists(configPath)) {
       //////
@@ -108,7 +109,21 @@ export async function loadGlobalConfig() {
       if (!result.panelStates || !typeof result.lastExportPaths === "object") {
         result.panelStates = {};
       }
-      //////
+      // preferences////////////////
+      if (
+        result.defaultOrientation != Orientation.HORIZONTAL &&
+        result.defaultOrientation != Orientation.VERTICAL
+      ) {
+        result.defaultOrientation = Orientation.HORIZONTAL;
+      }
+      //
+      if (
+        result.onDialogueLoadCenterOn !== "start" &&
+        result.onDialogueLoadCenterOn !== "midpoint"
+      ) {
+        result.onDialogueLoadCenterOn = "start";
+      }
+      ///////////////////////////////
       result.version = NL_APPVERSION;
       return result;
     }
@@ -122,5 +137,8 @@ export async function loadGlobalConfig() {
     lastZoomValue: 0.7,
     lastExportPaths: new Map(),
     recentProjectPaths: [],
+    //
+    defaultOrientation: Orientation.HORIZONTAL,
+    onDialogueLoadCenterOn: "start",
   };
 }
