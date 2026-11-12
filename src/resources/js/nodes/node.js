@@ -672,7 +672,7 @@ export class Node {
          ? `
     <button
       type="button"
-      id="ins-btn-text-edit"
+      id="${"ins-text-edit-" + index}"
       class="inspector-btn"
       style="width: 100%; height: 38px"
     >
@@ -701,7 +701,7 @@ export class Node {
 
     const nodeInfoData = nodeInfo.data || {};
     const input = container.querySelector("#ins-text-area-" + index);
-    const editButton = document.getElementById("ins-btn-text-edit");
+    const editButton = document.getElementById("ins-text-edit-" + index);
 
     input.value = nodeInfoData["text_" + index] || "";
 
