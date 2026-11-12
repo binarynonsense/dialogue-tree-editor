@@ -69,7 +69,6 @@ export class Node {
 
   customizeInfoForExport(nodeInfo) {
     // true = go on, false = stop don't export this node
-    Log.test(nodeInfo.name);
     return true;
   }
 

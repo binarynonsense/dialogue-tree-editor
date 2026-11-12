@@ -20,8 +20,6 @@ export async function showExportProjectModal(
   modal.className = "modal-overlay";
   modal.id = "export-project-modal";
 
-  Log.test(dialogueList);
-
   const window = document.createElement("div");
   window.className = "modal-container";
   window.innerHTML = `
