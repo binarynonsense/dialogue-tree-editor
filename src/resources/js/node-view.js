@@ -12,7 +12,7 @@ import * as Blackboard from "./blackboard.js";
 import * as Modals from "./modals/modals.js";
 import * as Menu from "./menu.js";
 import * as Input from "./input.js";
-import { Zoom } from "./constants.js";
+import { Zoom, Orientation } from "./constants.js";
 import * as Toasts from "./toasts.js";
 import * as Log from "./logger.js";
 
@@ -33,6 +33,8 @@ export function init(appState, zoomValue) {
   g_appState.editor.draggable_inputs = false;
   g_appState.editor.useuuid = true;
   g_appState.editor.reroute = true;
+  createCurvatureHorizontal = g_appState.editor.createCurvature;
+  setOrientation(Orientation.HORIZONTAL);
   g_appState.editor.start();
   setZoomValue(zoomValue);
 
@@ -438,6 +440,15 @@ function initEvents() {
     },
     { capture: true },
   );
+
+  /////
+
+  const orientationSelect = document.querySelector(
+    "#sidebar-orientation-select",
+  );
+  orientationSelect.addEventListener("change", () => {
+    setOrientation(orientationSelect.value);
+  });
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1586,6 +1597,173 @@ export function calculateCanvasOffsets(
   const posXOffset = (targetX - precanvasRect.left) / editor.zoom - anchorX;
   const posYOffset = (targetY - precanvasRect.top) / editor.zoom - anchorY;
   return { posXOffset, posYOffset };
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// ORIENTATION ///////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+let createCurvatureHorizontal;
+let g_currentOrientation = Orientation.HORIZONTAL;
+
+export function setOrientation(orientation) {
+  g_currentOrientation =
+    orientation === Orientation.VERTICAL
+      ? Orientation.VERTICAL
+      : Orientation.HORIZONTAL;
+  if (g_currentOrientation === Orientation.VERTICAL) {
+    g_appState.editor.createCurvature = createCurvatureVertical;
+  } else {
+    g_appState.editor.createCurvature = createCurvatureHorizontal;
+  }
+  const container = document.getElementById("drawflow-container");
+  container.classList.toggle(
+    "vertical",
+    g_currentOrientation === Orientation.VERTICAL,
+  );
+  const nodes =
+    g_appState.editor.drawflow.drawflow[g_appState.editor.module].data;
+  Object.keys(nodes).forEach((id) => {
+    g_appState.editor.updateConnectionNodes(`node-${id}`);
+  });
+  document.querySelector("#sidebar-orientation-select").value =
+    g_currentOrientation;
+  ////
+  if (g_appState.dialogue.data) {
+    if (g_appState.dialogue.data.orientation !== g_currentOrientation) {
+      g_appState.setDialogueState(DialogueState.UNSAVED, false);
+    }
+    g_appState.dialogue.data.orientation = g_currentOrientation;
+  }
+}
+
+export function toggleOrientation() {
+  if (g_currentOrientation === Orientation.VERTICAL)
+    setOrientation(Orientation.HORIZONTAL);
+  else setOrientation(Orientation.VERTICAL);
+}
+
+function createCurvatureVertical(
+  start_pos_x,
+  start_pos_y,
+  end_pos_x,
+  end_pos_y,
+  curvature_value,
+  type,
+) {
+  // ref: https://github.com/jerosoler/Drawflow/issues/20
+  // ref: https://github.com/jerosoler/Drawflow/blob/ef8a88cdfbf2010cc0b641b94278be6db413938b/src/drawflow.js#L610
+
+  var line_x = start_pos_x;
+  var line_y = start_pos_y;
+  var x = end_pos_x;
+  var y = end_pos_y;
+  var curvature = curvature_value;
+  //type openclose open close other
+  switch (type) {
+    case "open":
+      if (start_pos_y >= end_pos_y) {
+        var hy1 = line_y + Math.abs(y - line_y) * curvature;
+        var hy2 = y - Math.abs(y - line_y) * (curvature * -1);
+      } else {
+        var hy1 = line_y + Math.abs(y - line_y) * curvature;
+        var hy2 = y - Math.abs(y - line_y) * curvature;
+      }
+      return (
+        " M " +
+        line_x +
+        " " +
+        line_y +
+        " C " +
+        line_x +
+        " " +
+        hy1 +
+        " " +
+        x +
+        " " +
+        hy2 +
+        " " +
+        x +
+        "  " +
+        y
+      );
+
+    case "close":
+      if (start_pos_y >= end_pos_y) {
+        var hy1 = line_y + Math.abs(y - line_y) * (curvature * -1);
+        var hy2 = y - Math.abs(y - line_y) * curvature;
+      } else {
+        var hy1 = line_y + Math.abs(y - line_y) * curvature;
+        var hy2 = y - Math.abs(y - line_y) * curvature;
+      }
+      return (
+        " M " +
+        line_x +
+        " " +
+        line_y +
+        " C " +
+        line_x +
+        " " +
+        hy1 +
+        " " +
+        x +
+        " " +
+        hy2 +
+        " " +
+        x +
+        "  " +
+        y
+      );
+
+    case "other":
+      if (start_pos_y >= end_pos_y) {
+        var hy1 = line_y + Math.abs(y - line_y) * (curvature * -1);
+        var hy2 = y - Math.abs(y - line_y) * (curvature * -1);
+      } else {
+        var hy1 = line_y + Math.abs(y - line_y) * curvature;
+        var hy2 = y - Math.abs(y - line_y) * curvature;
+      }
+      return (
+        " M " +
+        line_x +
+        " " +
+        line_y +
+        " C " +
+        line_x +
+        " " +
+        hy1 +
+        " " +
+        x +
+        " " +
+        hy2 +
+        " " +
+        x +
+        "  " +
+        y
+      );
+
+    default:
+      var hy1 = line_y + Math.abs(y - line_y) * curvature;
+      var hy2 = y - Math.abs(y - line_y) * curvature;
+      return (
+        " M " +
+        line_x +
+        " " +
+        line_y +
+        " C " +
+        line_x +
+        " " +
+        hy1 +
+        " " +
+        x +
+        " " +
+        hy2 +
+        " " +
+        x +
+        "  " +
+        y
+      );
+  }
 }
 
 //////////////////////////////////////////////////////////////////////////////

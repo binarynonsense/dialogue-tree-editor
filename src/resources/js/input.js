@@ -81,6 +81,11 @@ export function init(appState) {
         NodeView.pasteNodesFromClipboard();
       }
     }
+    // else if (event.ctrlKey && eventKey === "o") {
+    //   if (isTyping) return;
+    //   event.preventDefault();
+    //   NodeView.toggleOrientation();
+    // }
     ///
     else if (eventKey === "delete" || eventKey === "backspace") {
       if (isTyping) return;

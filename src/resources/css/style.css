@@ -168,6 +168,9 @@ textarea:focus::placeholder {
   transform: scale(1.1);
   cursor: pointer;
 }
+#bottombar-left i:active {
+  transform: scale(0.9);
+}
 #bottombar-left i.disabled {
   opacity: 0.2;
   pointer-events: none;

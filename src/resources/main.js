@@ -18,7 +18,7 @@ import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
 import * as Nodes from "./js/nodes/nodes.js";
-import { DialogueState, Extension } from "./js/constants.js";
+import { DialogueState, Extension, Orientation } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
 const g_appName = "ADTE - Dialogue Tree Editor";
@@ -145,6 +145,9 @@ const g_appState = {
       this.setDialogueState(DialogueState.INVALID); // calls updateUI();
       document
         .querySelector("#sidebar-node-buttons")
+        .classList.add("display-none");
+      document
+        .querySelector("#sidebar-bottom-buttons")
         .classList.add("display-none");
     } else {
       updateUI();
@@ -428,6 +431,13 @@ async function init() {
   const saveDialogueButton = document.querySelector("#btn-save-dialogue");
   saveDialogueButton.addEventListener("click", () => {
     saveCurrentDialogue();
+  });
+
+  const toggleOrientationButton = document.querySelector(
+    "#btn-tree-orientation",
+  );
+  toggleOrientationButton.addEventListener("click", () => {
+    NodeView.toggleOrientation();
   });
 
   const selectDialogueButton = document.querySelector("#btn-load-dialogue");
@@ -1138,12 +1148,16 @@ async function loadDialogue(dialogueId) {
   if (await NodeView.loadDialogueTree(data.treeData, true)) {
     g_appState.setDialogueState(DialogueState.SAVED);
     await g_appState.setActiveDialogue(dialogueId, data);
+    NodeView.setOrientation(data.orientation);
     NodeView.updateAllNodesHtml(false);
     Inspector.reset();
     document
       .querySelector("#sidebar-node-buttons")
       .classList.remove("display-none");
-    // TODO: make start center view an option?
+    document
+      .querySelector("#sidebar-bottom-buttons")
+      .classList.remove("display-none");
+    // TODO: make start center view an option in the preferences?
     const startNode = NodeView.getStartNodeElement();
     if (startNode) {
       NodeView.selectNodeElement(startNode);
@@ -1419,6 +1433,8 @@ Toastify
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity 
 
+- preferences "tool"
+
 ----- BUGS ------
 
 - 
@@ -1431,9 +1447,6 @@ Toastify
   - limit to depth 1? save them as part of the .dia data or independent .dia?
     probably better as part of the .dia as they should share dialogue blackboard?
   - what about num. of outputs? only one? if not how are they mapped? (could add too much complexity so probably limit to 1 input - 1 output; or add a subtreeOutput to map to a number, if not present default to output 1?)
-- vertical input/outputs? 
- - ref: https://github.com/jerosoler/Drawflow/issues/20
- - ref: https://github.com/jerosoler/Drawflow/blob/ef8a88cdfbf2010cc0b641b94278be6db413938b/src/drawflow.js#L610
 - arrows at curve ends? (tried, didn't like result so far), could be option
 - bottom bar use extra section?
 - blackboard actions (execute action): add fixed num params and types???

@@ -41,6 +41,13 @@
     </div>
     <div id="sidebar-left" class="sidebar display-none">
       <div id="sidebar-node-buttons" class="sidebar-section display-none"></div>
+      <div id="sidebar-bottom-buttons" class="sidebar-section">
+        <label class="inspector-label">TREE ORIENTATION</label>
+        <select id="sidebar-orientation-select">
+          <option value="horizontal">Horizontal</option>
+          <option value="vertical">Vertical</option>
+        </select>
+      </div>
     </div>
     <!-- ------------------------------------------------------------------- -->
     <div id="sidebar-right" class="sidebar display-none">
@@ -84,6 +91,11 @@
           title="Save Current Dialogue"
           class="fa-solid fa-floppy-disk"
           disabled
+        ></i>
+        <i
+          id="btn-tree-orientation"
+          class="fa-solid fa-rotate"
+          title="Toggle Tree Orientation"
         ></i>
         <input disabled id="bottombar-dialogue-input" />
         <span class="bottombar-left-text" id="dialogue-name"></span>

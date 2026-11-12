@@ -26,3 +26,8 @@ export const Zoom = {
   //
   DELTA: 0.1,
 };
+
+export const Orientation = {
+  HORIZONTAL: "horizontal",
+  VERTICAL: "vertical",
+};

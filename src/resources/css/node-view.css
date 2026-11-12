@@ -404,6 +404,47 @@ ref> other BG options:
 
 /* ************************************************************************* */
 
+#drawflow-container.vertical {
+  .drawflow .drawflow-node {
+    display: block;
+    height: auto;
+  }
+
+  .drawflow .drawflow-node {
+    .node-body {
+      min-height: 80px;
+    }
+  }
+
+  .drawflow .drawflow-node .inputs,
+  .drawflow .drawflow-node .outputs {
+    display: flex;
+    width: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+    height: 0;
+    padding: 0;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .drawflow .drawflow-node .input {
+    top: -9px;
+    left: 0px !important;
+  }
+
+  .drawflow .drawflow-node .output {
+    top: auto;
+    bottom: -14px;
+    right: 0px;
+  }
+}
+
+/* ************************************************************************* */
+
 body[data-spacebar="true"] .parent-drawflow,
 body[data-spacebar="true"] .drawflow,
 body[data-spacebar="true"] .drawflow-wrapper {
