@@ -15,11 +15,11 @@ A dialogue tree editor for game development.
 
 ## About
 
-This is a tool I programmed and maintain for myself, to help me more easily create and organize dialogues for my game development projects.
+This is a tool I programmed and maintain for myself, to help me more easily create and organize dialogues for my game development projects. I designed it with me as the target user but I'm releasing it as open source in case the tool itself or the source code is useful to others.
 
-I designed it with me as the target user but I'm releasing it as open source in case the tool itself or the source code is useful to others.
+I'll mostly be focusing on adding or improving the things I want or need it to do and making it work on my computers, so no promises about adding feature suggestions or bug fixes. I may not have the time to work on them or they may not align with my design or workflow (see below for more info about some of my design decisions). If I think something fits my goals and have time to implement it I may try but, as I say, my main focus is making the tool I need within whatever time I can dedicate to it.
 
-I'll only be focusing on adding or improving the things I want or need it to do and making it work on my computers, so no promises about adding feature suggestions or bug fixes. I may not have the time to work on them or they may not align with my design or workflow (see below for more info about some of my design decisions). If I think something fits my goals and have time to implement it I may try but, as I say, my focus is making the tool I need within whatever time I can dedicate to it.
+That said, I think/hope it could be helpful to other people if they happen to have similar needs, so I'm trying to make it as polished, versatile and easy to use as I can within the parameters I set for it.
 
 ## Features
 
@@ -38,8 +38,8 @@ The editor should be simple to use and, at the very least, be able to handle sma
 
 The editor is the source of truth for dialogues in the game, it has no knowledge of the game's code or data and exports the necessary data for the game to adapt to it. The dialogues are built in the editor independently of anything else:
 
-- Exporting a project will generate a series of files: a project blackboard file "project.board" and a ".dialogue" file and a ".loc" per dialogue. It's the game's task to implement the code needed to interpret them to be able to navigate a dialogue, do the corresponding node logic, manage the blackboards (project's and dialogues' ones)...
-- Variable Ids and Action Ids are created and used in the editor (for a whole project or a particular dialogue) and it's the game's task to implement the needed bridge code for them to work (I've added some example bridge code from my Unity game to the examples folder).
+- Exporting a project will generate a series of files: a project blackboard file "project.board" and ".dialogue" and ".loc" files for each dialogue. It's the game's task to implement the code needed to interpret them to be able to navigate a dialogue, do the corresponding node logic, manage the blackboards (project's and dialogues' ones)...
+- Variable IDs, Action IDs... are created and used in the editor (for a whole project or a particular dialogue) and it's the game's task to implement the needed bridge code for them to work (I've added some example bridge code from my Unity game to the examples folder).
 - Text lines are written in full in the editor in the nodes that require them, in the reference language (English, for example), and will be exported to the dialogue .loc files containing an ID and the corresponding full text for every text input in the dialogue's nodes. That can then be used to create localization files (in the exported data, a node will point to an ID and that ID can be used to retrieve the localized text).
 
 ## Controls
