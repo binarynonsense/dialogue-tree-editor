@@ -1434,8 +1434,6 @@ Toastify
 - bottom bar
   - use extra section?
 - could each connection have a slightly different color?
-- improve view "center" and "center on closest node"
-  - not really centering correctly, did I use node width/heights?
 - Execute Action / BB Actions: add fixed num params and types???
 - log important events to terminal too?
 - workspace

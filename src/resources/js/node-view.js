@@ -1124,16 +1124,19 @@ export function centerViewOnNodes(useClosestNode = true) {
   const nodeIds = Object.keys(nodes);
   if (nodeIds.length === 0) return;
 
-  let minX = Infinity,
-    maxX = -Infinity;
-  let minY = Infinity,
-    maxY = -Infinity;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
   nodeIds.forEach((nodeId) => {
     const node = nodes[nodeId];
+    const nodeElement = document.getElementById(`node-${nodeId}`);
+    const width = nodeElement.offsetWidth || 0;
+    const height = nodeElement.offsetHeight || 0;
     if (node.pos_x < minX) minX = node.pos_x;
-    if (node.pos_x > maxX) maxX = node.pos_x;
     if (node.pos_y < minY) minY = node.pos_y;
-    if (node.pos_y > maxY) maxY = node.pos_y;
+    if (node.pos_x + width > maxX) maxX = node.pos_x + width;
+    if (node.pos_y + height > maxY) maxY = node.pos_y + height;
   });
   const groupCenterX = (minX + maxX) / 2;
   const groupCenterY = (minY + maxY) / 2;
