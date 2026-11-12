@@ -260,15 +260,21 @@ ref> other BG options:
 
 /* ************************************************************************* */
 
-.drawflow .connection .point {
-  fill: #bbb;
-}
-.drawflow .connection .point:hover {
-  fill: #eee;
+.drawflow .connection {
+  pointer-events: none;
 }
 
 .drawflow .connection .main-path {
+  pointer-events: stroke;
+  cursor: pointer;
   stroke: #444;
+  stroke-width: 6px;
+  filter: drop-shadow(0 0 1.5px #141414);
+}
+
+.drawflow .connection .main-path:hover,
+.drawflow .connection.selected .main-path {
+  stroke-width: 7px;
 }
 .drawflow .connection .main-path:hover {
   stroke: #666;
@@ -276,6 +282,39 @@ ref> other BG options:
 .drawflow .connection .main-path.selected {
   stroke: var(--selected-color);
 }
+
+.drawflow .connection .point {
+  fill: #bbb;
+}
+.drawflow .connection .point:hover {
+  fill: #eee;
+}
+
+/* random color experiments */
+
+/* .drawflow .connection .main-path {
+  stroke: red;
+  stroke-width: 4px;
+}
+
+@supports (stroke: hsl(from red random(0deg, 360deg) 100% 50%)) {
+  .drawflow .connection .main-path {
+    stroke: hsl(
+      from red random(0deg, 360deg) 100% 50% 
+    );
+  }
+} */
+
+/* .drawflow .connection .main-path {
+  --connection-base: #444;
+  stroke: var(--connection-base);
+}
+
+@supports (stroke: hsl(from #444 h s calc(l + random(-5, 5)))) {
+  .drawflow .connection .main-path {
+    stroke: hsl(from var(--connection-base) h s calc(l + random(-7, 11)));
+  }
+} */
 
 /* ************************************************************************* */
 
