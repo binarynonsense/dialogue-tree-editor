@@ -116,13 +116,20 @@ async function checkTags(tagsText) {
         disable = true;
         break;
       }
-    } else if (tag === "noTextEditor") {
-      if (document.querySelector("#text-editor-panel")) {
+    } else if (tag === "noToolButBlackboard") {
+      if (
+        document.querySelector("#dialogue-list-panel") ||
+        document.querySelector("#text-editor-panel")
+      ) {
         disable = true;
         break;
       }
-    } else if (tag === "noDialogueList") {
-      if (document.querySelector("#dialogue-list-panel")) {
+    } else if (tag === "noTool") {
+      if (
+        document.querySelector("#dialogue-list-panel") ||
+        document.querySelector("#text-editor-panel") ||
+        document.querySelector("#blackboard-panel")
+      ) {
         disable = true;
         break;
       }
@@ -221,8 +228,7 @@ const g_baseMenu = [
           { text: "-" }, // separator line
           { id: "export", text: "Export...", customData: "needsProject" },
         ],
-        customData:
-          "noModalButStartSelectProject noBlackboard noTextEditor noDialogueList",
+        customData: "noModalButStartSelectProject noTool",
       },
       {
         id: "dialogueMenu",
@@ -260,14 +266,12 @@ const g_baseMenu = [
             customData: "needsDialogue",
           },
         ],
-        customData:
-          "needsProject noModal noBlackboard noTextEditor noDialogueList",
+        customData: "needsProject noModal noTool",
       },
       { text: "-" }, // separator line
       { id: "quitApp", text: "Quit" },
     ],
-    customData:
-      "noModalButStartSelectProject noBlackboard noTextEditor noDialogueList",
+    customData: "noModalButStartSelectProject noTool",
   },
   {
     id: "editMenu",
@@ -317,7 +321,7 @@ const g_baseMenu = [
         customData: "needsDialogue",
       },
     ],
-    customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
+    customData: "needsProject noModal noTool",
   },
   {
     id: "viewMenu",
@@ -365,7 +369,7 @@ const g_baseMenu = [
         customData: "needsDialogue",
       },
     ],
-    customData: "needsProject noModal noBlackboard noTextEditor noDialogueList",
+    customData: "needsProject noModal noTool",
   },
   {
     id: "blackboardMenu",
@@ -378,7 +382,7 @@ const g_baseMenu = [
         customData: "needsBlackboard",
       },
     ],
-    customData: "needsProject noModal noTextEditor noDialogueList",
+    customData: "needsProject noModal noToolButBlackboard",
   },
   {
     id: "helpMenu",
