@@ -186,6 +186,7 @@ ref> other BG options:
   .input,
   .output {
     background: #bbb !important;
+    border-color: #222;
     height: 15px !important;
     width: 15px !important;
   }
@@ -194,6 +195,12 @@ ref> other BG options:
   }
   .output[title="{other}"] {
     background: #777 !important;
+  }
+
+  .input:not(.connected),
+  .output:not(.connected) {
+    background: #333 !important;
+    border-color: #bbb;
   }
 
   .input:hover,

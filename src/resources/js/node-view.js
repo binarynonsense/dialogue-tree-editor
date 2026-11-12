@@ -40,6 +40,7 @@ export function init(appState, zoomValue) {
 
   initCustomSelectionHandling();
   initEvents();
+  initMutationObservers();
 
   document.getElementById("drawflow-container").addEventListener(
     "wheel",
@@ -836,6 +837,59 @@ export function onMouseUp(event) {
 
   g_appState.selection.isDraggingNodes = false;
   g_appState.selection.draggedNodeId = null;
+}
+
+//////////////////////////////////////////////////////////////////////////////
+// OBSERVERS /////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
+
+function initMutationObservers() {
+  const container = document.querySelector(".drawflow");
+  const checkConnectionSvg = (svg) => {
+    if (!svg || svg.nodeName !== "svg" || !svg.classList.contains("connection"))
+      return;
+    const updatePortClass = (nodePrefix, portPrefix, portSelector) => {
+      const nodeClass = [...svg.classList].find((className) =>
+        className.startsWith(nodePrefix),
+      );
+      const portClass = [...svg.classList].find((className) =>
+        className.startsWith(portPrefix),
+      );
+      if (!nodeClass || !portClass) return;
+      const port = container.querySelector(
+        `#${nodeClass.replace(nodePrefix, "")} ${portSelector}.${portClass}`,
+      );
+      if (port) {
+        port.classList.toggle(
+          "connected",
+          Boolean(
+            container.querySelector(`svg.connection.${nodeClass}.${portClass}`),
+          ),
+        );
+      }
+    };
+    updatePortClass("node_out_", "output_", ".output");
+    updatePortClass("node_in_", "input_", ".input");
+  };
+
+  new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.type === "attributes") {
+        checkConnectionSvg(mutation.target);
+      } else {
+        mutation.addedNodes.forEach(checkConnectionSvg);
+        mutation.removedNodes.forEach(checkConnectionSvg);
+      }
+    });
+  }).observe(container, {
+    // the node info is added to the class list of the connection svg when
+    // the connection is set after drag, not on the svg creation, so I need to
+    // also observe attribute changes of the class attribute
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"],
+  });
 }
 
 //////////////////////////////////////////////////////////////////////////////
