@@ -427,11 +427,11 @@ ref> other BG options:
     height: auto;
   }
 
-  .drawflow .drawflow-node {
+  /* .drawflow .drawflow-node {
     .node-body {
       min-height: 80px;
     }
-  }
+  } */
 
   .drawflow .drawflow-node .inputs,
   .drawflow .drawflow-node .outputs {
@@ -451,6 +451,7 @@ ref> other BG options:
   }
 
   .drawflow .drawflow-node .outputs {
+    bottom: 0;
     /* floating ports mode */
     right: auto;
   }
