@@ -6,7 +6,7 @@
  */
 
 import * as Path from "./path-utils.js";
-import { Zoom, Orientation } from "./constants.js";
+import { Zoom, Orientation, LineType } from "./constants.js";
 import * as Log from "./logger.js";
 
 function getConfigPath() {
@@ -127,6 +127,15 @@ export async function loadGlobalConfig() {
       if (typeof result.addConnectionArrows !== "boolean") {
         result.addConnectionArrows = true;
       }
+      //
+      if (
+        result.connectionLineType != LineType.BEZIER &&
+        result.connectionLineType != LineType.HYBRID &&
+        result.connectionLineType != LineType.STEPPED &&
+        result.connectionLineType != LineType.STRAIGHT
+      ) {
+        result.connectionLineType = LineType.BEZIER;
+      }
       ///////////////////////////////
       result.version = NL_APPVERSION;
       return result;
@@ -145,5 +154,6 @@ export async function loadGlobalConfig() {
     defaultOrientation: Orientation.HORIZONTAL,
     onDialogueLoadCenterOn: "start",
     addConnectionArrows: true,
+    connectionLineType: LineType.BEZIER,
   };
 }

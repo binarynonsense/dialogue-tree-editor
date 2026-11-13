@@ -12,7 +12,7 @@ import * as Blackboard from "./blackboard.js";
 import * as Modals from "./modals/modals.js";
 import * as Menu from "./menu.js";
 import * as Input from "./input.js";
-import { Zoom, Orientation } from "./constants.js";
+import { Zoom, Orientation, LineType } from "./constants.js";
 import * as Toasts from "./toasts.js";
 import * as Log from "./logger.js";
 
@@ -1697,6 +1697,189 @@ export function toggleOrientation() {
   else setOrientation(Orientation.VERTICAL);
 }
 
+// function createCurvature(
+//   startPosX,
+//   startPosY,
+//   endPosX,
+//   endPosY,
+//   curvatureValue,
+//   type,
+// ) {
+//   /*
+//     - ref: https://github.com
+//     - ref: https://github.com
+//     - M x y: moves to x, y without drawing.
+//     - C cx1 cy1, cx2 cy2, endX endY: draws a cubic bezier curve from the current point.
+//       to endX, endY using the handles cx1, cy1 and cx2, cy2.
+//     - L x y: draws a line from the current position to x, y.
+//     - Z: closes the path, drawing a straight line back to the last M point.
+//     */
+//   let orientation = g_currentOrientation || Orientation.HORIZONTAL;
+//   let addArrows = g_appState.globalConfig.addConnectionArrows || false;
+//   //
+//   const lineX = startPosX;
+//   const lineY = startPosY;
+//   const x = endPosX;
+//   const y = endPosY;
+//   const curvature = curvatureValue;
+//   const isFinalSegment = type !== "open" && type !== "other";
+//   const shouldDrawArrow = addArrows && isFinalSegment;
+//   //
+//   const { arrow: arrowPath, lineOffset } = shouldDrawArrow
+//     ? createArrow({ x, y, orientation })
+//     : { arrow: "", lineOffset: 0 };
+//   //
+//   if (orientation === Orientation.VERTICAL) {
+//     const targetY = y - lineOffset;
+//     const arrow = arrowPath;
+//     let startHandleY, endHandleY;
+//     const isReversed = startPosY >= endPosY;
+//     // type:
+//     // openclose = port to port
+//     // open = port to reroute
+//     // close = reroute to port
+//     // other = reroute to reroute
+//     switch (type) {
+//       case "open":
+//         startHandleY = lineY + Math.abs(targetY - lineY) * curvature;
+//         endHandleY =
+//           targetY -
+//           Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+//         break;
+//       case "close":
+//         startHandleY =
+//           lineY +
+//           Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+//         endHandleY = targetY - Math.abs(targetY - lineY) * curvature;
+//         break;
+//       case "other":
+//         startHandleY =
+//           lineY +
+//           Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+//         endHandleY =
+//           targetY -
+//           Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+//         break;
+//       default:
+//         // startHandleY = lineY + Math.abs(targetY - lineY) * curvature;
+//         // endHandleY = targetY - Math.abs(targetY - lineY) * curvature;
+//         const crossOffset = Math.abs(x - lineX);
+//         const maxPull = shouldDrawArrow ? 80 : 60;
+//         const minPull = Math.min(crossOffset * 0.5, maxPull);
+//         const deltaY = Math.max(Math.abs(targetY - lineY) * curvature, minPull);
+//         startHandleY = lineY + deltaY;
+//         endHandleY = targetY - deltaY;
+//         break;
+//     }
+//     return (
+//       " M " +
+//       lineX +
+//       " " +
+//       lineY +
+//       " C " +
+//       lineX +
+//       " " +
+//       startHandleY +
+//       " " +
+//       x +
+//       " " +
+//       endHandleY +
+//       " " +
+//       x +
+//       " " +
+//       targetY +
+//       arrow
+//     );
+//   } else {
+//     const targetX = x - lineOffset;
+//     const arrow = arrowPath;
+//     let startHandleX, endHandleX;
+//     const isReversed = startPosX >= endPosX;
+//     switch (type) {
+//       case "open":
+//         startHandleX = lineX + Math.abs(targetX - lineX) * curvature;
+//         endHandleX =
+//           targetX -
+//           Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+//         break;
+//       case "close":
+//         startHandleX =
+//           lineX +
+//           Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+//         endHandleX = targetX - Math.abs(targetX - lineX) * curvature;
+//         break;
+//       case "other":
+//         startHandleX =
+//           lineX +
+//           Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+//         endHandleX =
+//           targetX -
+//           Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+//         break;
+//       default:
+//         // startHandleX = lineX + Math.abs(targetX - lineX) * curvature;
+//         // endHandleX = targetX - Math.abs(targetX - lineX) * curvature;
+//         const crossOffset = Math.abs(y - lineY);
+//         const maxPull = shouldDrawArrow ? 80 : 60;
+//         const minPull = Math.min(crossOffset * 0.5, maxPull);
+//         const deltaX = Math.max(Math.abs(targetX - lineX) * curvature, minPull);
+//         startHandleX = lineX + deltaX;
+//         endHandleX = targetX - deltaX;
+//         break;
+//     }
+//     return (
+//       " M " +
+//       lineX +
+//       " " +
+//       lineY +
+//       " C " +
+//       startHandleX +
+//       " " +
+//       lineY +
+//       " " +
+//       endHandleX +
+//       " " +
+//       y +
+//       " " +
+//       targetX +
+//       " " +
+//       y +
+//       arrow
+//     );
+//   }
+// }
+
+function createArrow({
+  x,
+  y,
+  orientation = Orientation.HORIZONTAL,
+  portOffset = 13,
+  length = 9,
+  width = 10,
+  notchDepth = 0,
+}) {
+  const halfWidth = width / 2;
+  const baseOffset = portOffset + length;
+  const lineOffset = baseOffset - notchDepth;
+  if (orientation === Orientation.VERTICAL) {
+    const tipY = y - portOffset;
+    const baseY = y - baseOffset;
+    const notchPoint = notchDepth > 0 ? ` L ${x} ${y - lineOffset}` : "";
+    return {
+      arrow: ` M ${x} ${tipY} L ${x - halfWidth} ${baseY}${notchPoint} L ${x + halfWidth} ${baseY} Z`,
+      lineOffset,
+    };
+  } else {
+    const tipX = x - portOffset;
+    const baseX = x - baseOffset;
+    const notchPoint = notchDepth > 0 ? ` L ${x - lineOffset} ${y}` : "";
+    return {
+      arrow: ` M ${tipX} ${y} L ${baseX} ${y - halfWidth}${notchPoint} L ${baseX} ${y + halfWidth} Z`,
+      lineOffset,
+    };
+  }
+}
+
 function createCurvature(
   startPosX,
   startPosY,
@@ -1716,6 +1899,18 @@ function createCurvature(
     */
   let orientation = g_currentOrientation || Orientation.HORIZONTAL;
   let addArrows = g_appState.globalConfig.addConnectionArrows || false;
+  let lineType = g_appState.globalConfig.connectionLineType || LineType.HYBRID;
+  // port-aligned segment before the arrow for straight lines with arrows
+  const segmentLengthBeforeArrow = 10;
+  // min forward distance between ports to switch to a wraparound
+  const wrapAroundThreshold = 20;
+  // min straight distance out of a port in a wraparound
+  const wrapAroundMinLength = 20;
+  // to make bezier curves look better
+  const maxPullWithArrow = 80;
+  const maxPullWithoutArrow = 60;
+  // for bezier curves
+  const crossPullFactor = 0.5;
   //
   const lineX = startPosX;
   const lineY = startPosY;
@@ -1732,6 +1927,29 @@ function createCurvature(
   if (orientation === Orientation.VERTICAL) {
     const targetY = y - lineOffset;
     const arrow = arrowPath;
+    const straightPath =
+      shouldDrawArrow && targetY >= lineY + segmentLengthBeforeArrow
+        ? ` M ${lineX} ${lineY} L ${x} ${targetY - segmentLengthBeforeArrow} L ${x} ${targetY}${arrow}`
+        : ` M ${lineX} ${lineY} L ${x} ${targetY}${arrow}`;
+    //
+    if (lineType === LineType.STRAIGHT) {
+      return straightPath;
+    }
+    if (lineType === LineType.STEPPED || lineType === LineType.HYBRID) {
+      if (targetY >= lineY + wrapAroundThreshold) {
+        if (lineType === LineType.HYBRID) {
+          return straightPath;
+        }
+        const centerY = (targetY - lineY) / 2 + lineY;
+        return ` M ${lineX} ${lineY} L ${lineX} ${centerY} L ${x} ${centerY} L ${x} ${targetY}${arrow}`;
+      } else {
+        const outY = lineY + wrapAroundMinLength;
+        const inY = targetY - wrapAroundMinLength;
+        const centerX = (x - lineX) / 2 + lineX;
+        return ` M ${lineX} ${lineY} L ${lineX} ${outY} L ${centerX} ${outY} L ${centerX} ${inY} L ${x} ${inY} L ${x} ${targetY}${arrow}`;
+      }
+    }
+    //
     let startHandleY, endHandleY;
     const isReversed = startPosY >= endPosY;
     // type:
@@ -1764,8 +1982,10 @@ function createCurvature(
         // startHandleY = lineY + Math.abs(targetY - lineY) * curvature;
         // endHandleY = targetY - Math.abs(targetY - lineY) * curvature;
         const crossOffset = Math.abs(x - lineX);
-        const maxPull = shouldDrawArrow ? 80 : 60;
-        const minPull = Math.min(crossOffset * 0.5, maxPull);
+        const maxPull = shouldDrawArrow
+          ? maxPullWithArrow
+          : maxPullWithoutArrow;
+        const minPull = Math.min(crossOffset * crossPullFactor, maxPull);
         const deltaY = Math.max(Math.abs(targetY - lineY) * curvature, minPull);
         startHandleY = lineY + deltaY;
         endHandleY = targetY - deltaY;
@@ -1793,6 +2013,29 @@ function createCurvature(
   } else {
     const targetX = x - lineOffset;
     const arrow = arrowPath;
+    const straightPath =
+      shouldDrawArrow && targetX >= lineX + segmentLengthBeforeArrow
+        ? ` M ${lineX} ${lineY} L ${targetX - segmentLengthBeforeArrow} ${y} L ${targetX} ${y}${arrow}`
+        : ` M ${lineX} ${lineY} L ${targetX} ${y}${arrow}`;
+    //
+    if (lineType === LineType.STRAIGHT) {
+      return straightPath;
+    }
+    if (lineType === LineType.STEPPED || lineType === LineType.HYBRID) {
+      if (targetX >= lineX + wrapAroundThreshold) {
+        if (lineType === LineType.HYBRID) {
+          return straightPath;
+        }
+        const centerX = (targetX - lineX) / 2 + lineX;
+        return ` M ${lineX} ${lineY} L ${centerX} ${lineY} L ${centerX} ${y} L ${targetX} ${y}${arrow}`;
+      } else {
+        const outX = lineX + wrapAroundMinLength;
+        const inX = targetX - wrapAroundMinLength;
+        const centerY = (y - lineY) / 2 + lineY;
+        return ` M ${lineX} ${lineY} L ${outX} ${lineY} L ${outX} ${centerY} L ${inX} ${centerY} L ${inX} ${y} L ${targetX} ${y}${arrow}`;
+      }
+    }
+    //
     let startHandleX, endHandleX;
     const isReversed = startPosX >= endPosX;
     switch (type) {
@@ -1820,8 +2063,10 @@ function createCurvature(
         // startHandleX = lineX + Math.abs(targetX - lineX) * curvature;
         // endHandleX = targetX - Math.abs(targetX - lineX) * curvature;
         const crossOffset = Math.abs(y - lineY);
-        const maxPull = shouldDrawArrow ? 80 : 60;
-        const minPull = Math.min(crossOffset * 0.5, maxPull);
+        const maxPull = shouldDrawArrow
+          ? maxPullWithArrow
+          : maxPullWithoutArrow;
+        const minPull = Math.min(crossOffset * crossPullFactor, maxPull);
         const deltaX = Math.max(Math.abs(targetX - lineX) * curvature, minPull);
         startHandleX = lineX + deltaX;
         endHandleX = targetX - deltaX;
@@ -1846,37 +2091,6 @@ function createCurvature(
       y +
       arrow
     );
-  }
-}
-
-function createArrow({
-  x,
-  y,
-  orientation = Orientation.HORIZONTAL,
-  portOffset = 13,
-  length = 9,
-  width = 10,
-  notchDepth = 0,
-}) {
-  const halfWidth = width / 2;
-  const baseOffset = portOffset + length;
-  const lineOffset = baseOffset - notchDepth;
-  if (orientation === Orientation.VERTICAL) {
-    const tipY = y - portOffset;
-    const baseY = y - baseOffset;
-    const notchPoint = notchDepth > 0 ? ` L ${x} ${y - lineOffset}` : "";
-    return {
-      arrow: ` M ${x} ${tipY} L ${x - halfWidth} ${baseY}${notchPoint} L ${x + halfWidth} ${baseY} Z`,
-      lineOffset,
-    };
-  } else {
-    const tipX = x - portOffset;
-    const baseX = x - baseOffset;
-    const notchPoint = notchDepth > 0 ? ` L ${x - lineOffset} ${y}` : "";
-    return {
-      arrow: ` M ${tipX} ${y} L ${baseX} ${y - halfWidth}${notchPoint} L ${baseX} ${y + halfWidth} Z`,
-      lineOffset,
-    };
   }
 }
 

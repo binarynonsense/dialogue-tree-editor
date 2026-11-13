@@ -31,3 +31,10 @@ export const Orientation = {
   HORIZONTAL: "horizontal",
   VERTICAL: "vertical",
 };
+
+export const LineType = {
+  BEZIER: "bezier",
+  STEPPED: "stepped",
+  STRAIGHT: "straight",
+  HYBRID: "hybrid",
+};

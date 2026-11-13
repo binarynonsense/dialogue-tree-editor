@@ -64,6 +64,12 @@ export function open(appState, updateUI) {
       ) {
         updateOrientation = true;
       }
+      if (
+        g_tempConfig.connectionLineType !==
+        g_appState.globalConfig.connectionLineType
+      ) {
+        updateOrientation = true;
+      }
     }
     g_appState.globalConfig = { ...g_tempConfig };
     if (updateOrientation) {
@@ -200,6 +206,28 @@ export function open(appState, updateUI) {
     addArrowsSelect.value = g_appState.globalConfig.addConnectionArrows;
     addArrowsSelect.addEventListener("change", (event) => {
       g_tempConfig.addConnectionArrows = event.target.value === "true";
+      checkValues();
+    });
+    //////////////
+    row = document.createElement("tr");
+    row.innerHTML = `
+      <td>
+        Show connection arrows
+      </td>
+      <td>
+        <select id="preferences-line-type-select">
+          <option value="bezier">Curved (Bezier)</option>
+          <option value="stepped">Stepped (90°)</option>
+          <option value="straight">Straight</option>
+          <option value="hybrid">Smart Straight</option>
+        </select>
+      </td>
+    `;
+    tbody.appendChild(row);
+    const lineTypeSelect = row.querySelector("#preferences-line-type-select");
+    lineTypeSelect.value = g_appState.globalConfig.connectionLineType;
+    lineTypeSelect.addEventListener("change", (event) => {
+      g_tempConfig.connectionLineType = event.target.value;
       checkValues();
     });
     //////////////
