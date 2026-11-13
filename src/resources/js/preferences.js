@@ -212,7 +212,7 @@ export function open(appState, updateUI) {
     row = document.createElement("tr");
     row.innerHTML = `
       <td>
-        Show connection arrows
+        Connection style
       </td>
       <td>
         <select id="preferences-line-type-select">
