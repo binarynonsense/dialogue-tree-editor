@@ -1542,7 +1542,6 @@ Toastify
 ----- MAYBE -----
 
 - duplicate project menu entry?
-- recent dialogues entry (store in project data?)
 - subtree node? just to open a sub diagram? having a step that is made of a subtree
   to make big trees more compact? when reached it enters the subtrees start node and
   when that reaches an end goes to the output of the subtree node
