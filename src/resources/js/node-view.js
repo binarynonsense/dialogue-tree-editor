@@ -1760,8 +1760,15 @@ function createCurvature(
           Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
         break;
       default:
-        startHandleY = lineY + Math.abs(targetY - lineY) * curvature;
-        endHandleY = targetY - Math.abs(targetY - lineY) * curvature;
+        // startHandleY = lineY + Math.abs(targetY - lineY) * curvature;
+        // endHandleY = targetY - Math.abs(targetY - lineY) * curvature;
+        const crossOffset = Math.abs(x - lineX);
+        const maxPull = shouldDrawArrow ? 80 : 60;
+        const minPull = Math.min(crossOffset * 0.5, maxPull);
+        const deltaY = Math.max(Math.abs(targetY - lineY) * curvature, minPull);
+        startHandleY = lineY + deltaY;
+        endHandleY = targetY - deltaY;
+        break;
     }
     return (
       " M " +
@@ -1809,8 +1816,15 @@ function createCurvature(
           Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
         break;
       default:
-        startHandleX = lineX + Math.abs(targetX - lineX) * curvature;
-        endHandleX = targetX - Math.abs(targetX - lineX) * curvature;
+        // startHandleX = lineX + Math.abs(targetX - lineX) * curvature;
+        // endHandleX = targetX - Math.abs(targetX - lineX) * curvature;
+        const crossOffset = Math.abs(y - lineY);
+        const maxPull = shouldDrawArrow ? 80 : 60;
+        const minPull = Math.min(crossOffset * 0.5, maxPull);
+        const deltaX = Math.max(Math.abs(targetX - lineX) * curvature, minPull);
+        startHandleX = lineX + deltaX;
+        endHandleX = targetX - deltaX;
+        break;
     }
     return (
       " M " +
