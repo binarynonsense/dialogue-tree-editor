@@ -1458,6 +1458,7 @@ Toastify
 
 ----- MAYBE -----
 
+- save as... menu entry?
 - subtree node? just to open a sub diagram? having a step that is made of a subtree
   to make big trees more compact? when reached it enters the subtrees start node and
   when that reaches an end goes to the output of the subtree node
