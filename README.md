@@ -29,6 +29,7 @@ That said, I think/hope it could be helpful to other people if they happen to ha
 - Other nodes: Tree Label (to add purely visual labels to the tree to help organize it) and Custom Node (could be used to make other type of trees or add new ones to dialogues)
 - Manage blackboards to define project and dialogue variables, actions, character names and anchor names you can reference by ID in the tree nodes
 - Export projects (project blackboard and dialogues) to json files a game can use to recreate and navigate the dialogue trees and for localization
+- Customizable connection line styles (Bezier, 90° stepped, straight, and smart straight) with optional directional arrows
 - Save a dialogue tree as an image file
 - ...
 
