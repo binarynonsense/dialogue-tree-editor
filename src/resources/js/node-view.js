@@ -33,7 +33,7 @@ export function init(appState, zoomValue) {
   g_appState.editor.draggable_inputs = false;
   g_appState.editor.useuuid = true;
   g_appState.editor.reroute = true;
-  createCurvatureHorizontal = g_appState.editor.createCurvature;
+  g_appState.editor.createCurvature = createCurvature;
   setOrientation(Orientation.HORIZONTAL);
   g_appState.editor.start();
   setZoomValue(zoomValue);
@@ -1658,19 +1658,17 @@ export function calculateCanvasOffsets(
 // ORIENTATION ///////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-let createCurvatureHorizontal;
 let g_currentOrientation = Orientation.HORIZONTAL;
+
+export function getCurrentOrientation() {
+  return g_currentOrientation;
+}
 
 export function setOrientation(orientation) {
   g_currentOrientation =
     orientation === Orientation.VERTICAL
       ? Orientation.VERTICAL
       : Orientation.HORIZONTAL;
-  if (g_currentOrientation === Orientation.VERTICAL) {
-    g_appState.editor.createCurvature = createCurvatureVertical;
-  } else {
-    g_appState.editor.createCurvature = createCurvatureHorizontal;
-  }
   const container = document.getElementById("drawflow-container");
   container.classList.toggle(
     "vertical",
@@ -1698,126 +1696,172 @@ export function toggleOrientation() {
   else setOrientation(Orientation.VERTICAL);
 }
 
-function createCurvatureVertical(
-  start_pos_x,
-  start_pos_y,
-  end_pos_x,
-  end_pos_y,
-  curvature_value,
+function createCurvature(
+  startPosX,
+  startPosY,
+  endPosX,
+  endPosY,
+  curvatureValue,
   type,
 ) {
-  // ref: https://github.com/jerosoler/Drawflow/issues/20
-  // ref: https://github.com/jerosoler/Drawflow/blob/ef8a88cdfbf2010cc0b641b94278be6db413938b/src/drawflow.js#L610
+  /*
+    - ref: https://github.com
+    - ref: https://github.com
+    - M x y: moves to x, y without drawing.
+    - C cx1 cy1, cx2 cy2, endX endY: draws a cubic bezier curve from the current point.
+      to endX, endY using the handles cx1, cy1 and cx2, cy2.
+    - L x y: draws a line from the current position to x, y.
+    - Z: closes the path, drawing a straight line back to the last M point.
+    */
+  let orientation = g_currentOrientation || Orientation.HORIZONTAL;
+  let addArrows = g_appState.globalConfig.addConnectionArrows || false;
+  //
+  const lineX = startPosX;
+  const lineY = startPosY;
+  const x = endPosX;
+  const y = endPosY;
+  const curvature = curvatureValue;
+  const isFinalSegment = type !== "open" && type !== "other";
+  const shouldDrawArrow = addArrows && isFinalSegment;
+  //
+  const { arrow: arrowPath, lineOffset } = shouldDrawArrow
+    ? createArrow({ x, y, orientation })
+    : { arrow: "", lineOffset: 0 };
+  //
+  if (orientation === Orientation.VERTICAL) {
+    const targetY = y - lineOffset;
+    const arrow = arrowPath;
+    let startHandleY, endHandleY;
+    const isReversed = startPosY >= endPosY;
+    // type:
+    // openclose = port to port
+    // open = port to reroute
+    // close = reroute to port
+    // other = reroute to reroute
+    switch (type) {
+      case "open":
+        startHandleY = lineY + Math.abs(targetY - lineY) * curvature;
+        endHandleY =
+          targetY -
+          Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+        break;
+      case "close":
+        startHandleY =
+          lineY +
+          Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+        endHandleY = targetY - Math.abs(targetY - lineY) * curvature;
+        break;
+      case "other":
+        startHandleY =
+          lineY +
+          Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+        endHandleY =
+          targetY -
+          Math.abs(targetY - lineY) * (isReversed ? -curvature : curvature);
+        break;
+      default:
+        startHandleY = lineY + Math.abs(targetY - lineY) * curvature;
+        endHandleY = targetY - Math.abs(targetY - lineY) * curvature;
+    }
+    return (
+      " M " +
+      lineX +
+      " " +
+      lineY +
+      " C " +
+      lineX +
+      " " +
+      startHandleY +
+      " " +
+      x +
+      " " +
+      endHandleY +
+      " " +
+      x +
+      " " +
+      targetY +
+      arrow
+    );
+  } else {
+    const targetX = x - lineOffset;
+    const arrow = arrowPath;
+    let startHandleX, endHandleX;
+    const isReversed = startPosX >= endPosX;
+    switch (type) {
+      case "open":
+        startHandleX = lineX + Math.abs(targetX - lineX) * curvature;
+        endHandleX =
+          targetX -
+          Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+        break;
+      case "close":
+        startHandleX =
+          lineX +
+          Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+        endHandleX = targetX - Math.abs(targetX - lineX) * curvature;
+        break;
+      case "other":
+        startHandleX =
+          lineX +
+          Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+        endHandleX =
+          targetX -
+          Math.abs(targetX - lineX) * (isReversed ? -curvature : curvature);
+        break;
+      default:
+        startHandleX = lineX + Math.abs(targetX - lineX) * curvature;
+        endHandleX = targetX - Math.abs(targetX - lineX) * curvature;
+    }
+    return (
+      " M " +
+      lineX +
+      " " +
+      lineY +
+      " C " +
+      startHandleX +
+      " " +
+      lineY +
+      " " +
+      endHandleX +
+      " " +
+      y +
+      " " +
+      targetX +
+      " " +
+      y +
+      arrow
+    );
+  }
+}
 
-  var line_x = start_pos_x;
-  var line_y = start_pos_y;
-  var x = end_pos_x;
-  var y = end_pos_y;
-  var curvature = curvature_value;
-  //type openclose open close other
-  switch (type) {
-    case "open":
-      if (start_pos_y >= end_pos_y) {
-        var hy1 = line_y + Math.abs(y - line_y) * curvature;
-        var hy2 = y - Math.abs(y - line_y) * (curvature * -1);
-      } else {
-        var hy1 = line_y + Math.abs(y - line_y) * curvature;
-        var hy2 = y - Math.abs(y - line_y) * curvature;
-      }
-      return (
-        " M " +
-        line_x +
-        " " +
-        line_y +
-        " C " +
-        line_x +
-        " " +
-        hy1 +
-        " " +
-        x +
-        " " +
-        hy2 +
-        " " +
-        x +
-        "  " +
-        y
-      );
-
-    case "close":
-      if (start_pos_y >= end_pos_y) {
-        var hy1 = line_y + Math.abs(y - line_y) * (curvature * -1);
-        var hy2 = y - Math.abs(y - line_y) * curvature;
-      } else {
-        var hy1 = line_y + Math.abs(y - line_y) * curvature;
-        var hy2 = y - Math.abs(y - line_y) * curvature;
-      }
-      return (
-        " M " +
-        line_x +
-        " " +
-        line_y +
-        " C " +
-        line_x +
-        " " +
-        hy1 +
-        " " +
-        x +
-        " " +
-        hy2 +
-        " " +
-        x +
-        "  " +
-        y
-      );
-
-    case "other":
-      if (start_pos_y >= end_pos_y) {
-        var hy1 = line_y + Math.abs(y - line_y) * (curvature * -1);
-        var hy2 = y - Math.abs(y - line_y) * (curvature * -1);
-      } else {
-        var hy1 = line_y + Math.abs(y - line_y) * curvature;
-        var hy2 = y - Math.abs(y - line_y) * curvature;
-      }
-      return (
-        " M " +
-        line_x +
-        " " +
-        line_y +
-        " C " +
-        line_x +
-        " " +
-        hy1 +
-        " " +
-        x +
-        " " +
-        hy2 +
-        " " +
-        x +
-        "  " +
-        y
-      );
-
-    default:
-      var hy1 = line_y + Math.abs(y - line_y) * curvature;
-      var hy2 = y - Math.abs(y - line_y) * curvature;
-      return (
-        " M " +
-        line_x +
-        " " +
-        line_y +
-        " C " +
-        line_x +
-        " " +
-        hy1 +
-        " " +
-        x +
-        " " +
-        hy2 +
-        " " +
-        x +
-        "  " +
-        y
-      );
+function createArrow({
+  x,
+  y,
+  orientation = Orientation.HORIZONTAL,
+  portOffset = 13,
+  length = 9,
+  width = 10,
+  notchDepth = 0,
+}) {
+  const halfWidth = width / 2;
+  const baseOffset = portOffset + length;
+  const lineOffset = baseOffset - notchDepth;
+  if (orientation === Orientation.VERTICAL) {
+    const tipY = y - portOffset;
+    const baseY = y - baseOffset;
+    const notchPoint = notchDepth > 0 ? ` L ${x} ${y - lineOffset}` : "";
+    return {
+      arrow: ` M ${x} ${tipY} L ${x - halfWidth} ${baseY}${notchPoint} L ${x + halfWidth} ${baseY} Z`,
+      lineOffset,
+    };
+  } else {
+    const tipX = x - portOffset;
+    const baseX = x - baseOffset;
+    const notchPoint = notchDepth > 0 ? ` L ${x - lineOffset} ${y}` : "";
+    return {
+      arrow: ` M ${tipX} ${y} L ${baseX} ${y - halfWidth}${notchPoint} L ${baseX} ${y + halfWidth} Z`,
+      lineOffset,
+    };
   }
 }
 

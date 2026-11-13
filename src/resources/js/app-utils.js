@@ -123,6 +123,10 @@ export async function loadGlobalConfig() {
       ) {
         result.onDialogueLoadCenterOn = "start";
       }
+      //
+      if (typeof result.addConnectionArrows !== "boolean") {
+        result.addConnectionArrows = true;
+      }
       ///////////////////////////////
       result.version = NL_APPVERSION;
       return result;
@@ -140,5 +144,6 @@ export async function loadGlobalConfig() {
     //
     defaultOrientation: Orientation.HORIZONTAL,
     onDialogueLoadCenterOn: "start",
+    addConnectionArrows: true,
   };
 }

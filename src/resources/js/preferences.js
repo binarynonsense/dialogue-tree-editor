@@ -9,7 +9,7 @@
 
 import * as Menu from "./menu.js";
 import * as Modals from "./modals/modals.js";
-import * as AppUtils from "./app-utils.js";
+import * as NodeView from "./node-view.js";
 
 import * as Log from "./logger.js";
 
@@ -56,21 +56,19 @@ export function open(appState, updateUI) {
   const closeXBtn = g_container.querySelector("#te-btn-close-x");
 
   saveBtn.addEventListener("click", () => {
+    let updateOrientation = false;
     if (hasChanges()) {
       if (
-        g_tempConfig.defaultOrientation !==
-        g_appState.globalConfig.defaultOrientation
+        g_tempConfig.addConnectionArrows !==
+        g_appState.globalConfig.addConnectionArrows
       ) {
-        // nothing to do
+        updateOrientation = true;
       }
     }
-    if (
-      g_tempConfig.onDialogueLoadCenterOn !==
-      g_appState.globalConfig.onDialogueLoadCenterOn
-    ) {
-      // nothing to do
-    }
     g_appState.globalConfig = { ...g_tempConfig };
+    if (updateOrientation) {
+      NodeView.setOrientation(NodeView.getCurrentOrientation());
+    }
     checkValues();
   });
 
@@ -125,13 +123,7 @@ export function open(appState, updateUI) {
 
   ////////////////////////////////////////
 
-  // g_appState.globalConfig
-  // g_appState.saveGlobalConfig()
-
   renderTableContent();
-
-  ////////////////////////////////////////
-
   checkValues();
   Menu.updateMenu();
 
@@ -188,6 +180,26 @@ export function open(appState, updateUI) {
     centerOnSelect.value = g_appState.globalConfig.onDialogueLoadCenterOn;
     centerOnSelect.addEventListener("change", (event) => {
       g_tempConfig.onDialogueLoadCenterOn = event.target.value;
+      checkValues();
+    });
+    //////////////
+    row = document.createElement("tr");
+    row.innerHTML = `
+      <td>
+        Add arrows to connection lines
+      </td>
+      <td>
+        <select id="preferences-add-arrows-select">
+          <option value="true">True</option>
+          <option value="false">False</option>
+        </select>
+      </td>
+    `;
+    tbody.appendChild(row);
+    const addArrowsSelect = row.querySelector("#preferences-add-arrows-select");
+    addArrowsSelect.value = g_appState.globalConfig.addConnectionArrows;
+    addArrowsSelect.addEventListener("change", (event) => {
+      g_tempConfig.addConnectionArrows = event.target.value === "true";
       checkValues();
     });
     //////////////
