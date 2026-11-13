@@ -1466,7 +1466,6 @@ Toastify
   - limit to depth 1? save them as part of the .dia data or independent .dia?
     probably better as part of the .dia as they should share dialogue blackboard?
   - what about num. of outputs? only one? if not how are they mapped? (could add too much complexity so probably limit to 1 input - 1 output; or add a subtreeOutput to map to a number, if not present default to output 1?)
-- arrows at curve ends? (tried, didn't like result so far), could be option
 - bottom bar use extra section?
 - blackboard actions (execute action): add fixed num params and types???
 - log important events to terminal too?
