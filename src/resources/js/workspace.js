@@ -26,7 +26,7 @@ const g_projectDataVersion = NL_APPVERSION;
 
 export async function getOrCreateProjectData(projectPath, newProjectName) {
   if (await Path.exists(projectPath)) {
-    let data = await getDataInProjectFile(projectPath, true);
+    let data = await getDataInProjectFile(projectPath, true, newProjectName);
     await saveDataInProjectFile(projectPath, data);
     return data;
   }
@@ -46,7 +46,11 @@ export async function saveDataInProjectFile(projectPath, data) {
   }
 }
 
-export async function getDataInProjectFile(projectPath, createNew) {
+export async function getDataInProjectFile(
+  projectPath,
+  createNew,
+  newProjectName,
+) {
   let data;
   try {
     const configPath = Path.join(projectPath, "project.cfg");
