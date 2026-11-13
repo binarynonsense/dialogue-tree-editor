@@ -216,7 +216,7 @@ export function open(appState, updateUI) {
       </td>
       <td>
         <select id="preferences-line-type-select">
-          <option value="bezier">Curved (Bezier)</option>
+          <option value="bezier">Curved ((Bézier)</option>
           <option value="stepped">Stepped (90°)</option>
           <option value="straight">Straight</option>
           <option value="hybrid">Smart Straight</option>
