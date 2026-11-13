@@ -204,7 +204,7 @@ ref> other BG options:
     left: -22px !important;
   }
   .output[title="{other}"] {
-    background: #777 !important;
+    border-style: dashed;
   }
 
   .input:not(.connected),
