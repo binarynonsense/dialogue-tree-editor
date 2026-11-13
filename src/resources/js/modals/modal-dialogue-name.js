@@ -16,6 +16,21 @@ export async function showDialogueNameModal(
   onClick,
   canCancel,
 ) {
+  let titleText = "Create Dialogue";
+  let actionButtonText = "Create";
+  if (dialogueInfo) {
+    if (dialogueInfo.isDuplicate) {
+      titleText = "Duplicate Dialogue";
+      actionButtonText = "Create";
+    } else if (dialogueInfo.isSaveAs) {
+      titleText = "Save Dialogue As";
+      actionButtonText = "Save";
+    } else {
+      titleText = "Rename Dialogue";
+      actionButtonText = "Rename";
+    }
+  }
+  ////
   const level = Level.NODE_VIEW;
   const modal = document.createElement("div");
   modal.className = "modal-overlay";
@@ -23,7 +38,7 @@ export async function showDialogueNameModal(
   const window = document.createElement("div");
   window.className = "modal-container";
   window.innerHTML = `
-        <div class="modal-title">${dialogueInfo ? (dialogueInfo.isDuplicate ? "Duplicate Dialogue" : "Rename Dialogue") : "Create Dialogue"}</div>
+        <div class="modal-title">${titleText}</div>
 
         <div class="modal-field">
             <label>Dialogue Name</label>
@@ -47,14 +62,12 @@ export async function showDialogueNameModal(
         </div>
 
         <div class="modal-actions">
-            <button type="button" id="btn-action" class="modal-btn-primary">${dialogueInfo ? (dialogueInfo.isDuplicate ? "Create" : "Rename") : "Create"}</button>
+            <button type="button" id="btn-action" class="modal-btn-primary">${actionButtonText}</button>
             ${canCancel ? `<button type="button" id="btn-cancel" class="modal-btn-cancel">Cancel</button>` : ""}
         </div>
     `;
   modal.appendChild(window);
   document.body.appendChild(modal);
-
-  const isRename = dialogueInfo && !dialogueInfo.isDuplicate;
 
   const nameInput = window.querySelector("#modal-dialogue-name-input");
   const fileNameInput = window.querySelector("#modal-file-name-input");
@@ -69,9 +82,11 @@ export async function showDialogueNameModal(
       actionBtn.disabled = true;
     } else {
       actionBtn.disabled = false;
-      if (isRename) {
+      if (dialogueInfo && !dialogueInfo.isDuplicate) {
+        // rename or saveas
         if (
-          (fileNameInput.value === dialogueInfo.id &&
+          (!dialogueInfo.isSaveAs &&
+            fileNameInput.value === dialogueInfo.id &&
             nameInput.value === dialogueInfo.name) ||
           (fileNameInput.value != dialogueInfo.id &&
             (await Workspace.dialogueFileExists(

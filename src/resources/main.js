@@ -649,6 +649,8 @@ async function onMenuEntryClicked(id) {
     selectDialogue();
   } else if (id === "saveDialogue") {
     await saveCurrentDialogue();
+  } else if (id === "saveDialogueAs") {
+    await saveCurrentDialogueAs();
   } else if (id === "deleteDialogue") {
     await deleteCurrentDialogue();
   } else if (id === "renameDialogue") {
@@ -1213,9 +1215,33 @@ export async function saveCurrentDialogue() {
   if (await g_appState.saveDialogueData()) {
     await g_appState.saveProjectData(true); // save blackboard changes if any
     g_appState.setDialogueState(DialogueState.SAVED);
+    return true;
   } else {
     //TODO: ??
   }
+}
+
+export async function saveCurrentDialogueAs() {
+  if (!g_appState.project.data || !g_appState.dialogue.id) return;
+  ////
+  await Modals.showDialogueNameModal(
+    g_appState.project.folderPath,
+    {
+      name: g_appState.dialogue.data.name,
+      id: g_appState.dialogue.id,
+      isSaveAs: true,
+    },
+    async (result) => {
+      g_appState.dialogue.data.name = result.name;
+      g_appState.dialogue.id = result.fileName;
+      g_appState.project.data.activeDialogueId = result.fileName;
+      const success = await saveCurrentDialogue();
+      await rebuildDialoguesList();
+      updateUI();
+      return success;
+    },
+    true,
+  );
 }
 
 async function deleteDialogue(dialogueId) {

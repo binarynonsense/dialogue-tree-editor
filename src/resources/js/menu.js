@@ -251,6 +251,11 @@ const g_baseMenu = [
             customData: "needsDialogue needsUnsaved",
           },
           {
+            id: "saveDialogueAs",
+            text: "Save As...",
+            customData: "needsDialogue needsUnsaved",
+          },
+          {
             id: "deleteDialogue",
             text: "Delete",
             customData: "needsDialogue",
