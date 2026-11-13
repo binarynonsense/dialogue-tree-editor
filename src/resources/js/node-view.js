@@ -1675,6 +1675,11 @@ export function setOrientation(orientation) {
     "vertical",
     g_currentOrientation === Orientation.VERTICAL,
   );
+  const toggleButton = document.getElementById("btn-tree-orientation");
+  toggleButton.classList.toggle(
+    "vertical",
+    g_currentOrientation === Orientation.VERTICAL,
+  );
   const nodes =
     g_appState.editor.drawflow.drawflow[g_appState.editor.module].data;
   Object.keys(nodes).forEach((id) => {

@@ -176,6 +176,13 @@ textarea:focus::placeholder {
   pointer-events: none;
 }
 
+#bottombar-left i.vertical {
+  transform: rotate(90deg);
+}
+#bottombar-left i:active.vertical {
+  transform: rotate(90deg) scale(0.9);
+}
+
 .bottombar-separator {
   background-color: #ccc;
   width: 1px;
