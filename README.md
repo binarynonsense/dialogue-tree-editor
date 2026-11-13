@@ -67,11 +67,15 @@ Also, I didn't want to depend on npm/neu to work with Neutralino and build the r
 
 <table align="center">  
   <tr>
-    <td><img width="1266" height="693" alt="Screenshot 1" src="https://github.com/user-attachments/assets/801a0ada-edaf-49b0-89d7-1808181359e7" /></td>
-    <td><img width="1266" height="693" alt="Screenshot 2" src="https://github.com/user-attachments/assets/a6d28142-732c-4fa8-9100-e12dffe00dfd" /></td>   
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/00bb0c6a-953e-4552-be86-f2aa170f16ed" /></td>
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/09c39539-28d5-4911-8278-02a2c9dae85a" /></td>   
   </tr>
   <tr>
-    <td><img width="1266" height="693" alt="Screenshot 3" src="https://github.com/user-attachments/assets/137de87d-fa06-46b8-9e77-f4bc2474ff18" /></td> 
-    <td><img width="1266" height="693" alt="Screenshot 4" src="https://github.com/user-attachments/assets/42fd8d29-fffc-4d83-8224-772ee24502b1" /></td>       
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/73dfa927-ea2e-4cb6-902d-3c48bf6c23ed" /></td> 
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/578ef846-bea2-4c80-b32c-9bff8211b1fa" /></td>       
+  </tr>
+  <tr>
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/505749f8-cb2b-4762-8b7d-59a3e4c90d17" /></td> 
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/72795551-f02e-4a55-9e85-56a1ac598b44" /></td>       
   </tr>
 </table>
