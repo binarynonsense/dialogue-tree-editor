@@ -33,6 +33,7 @@ export function init(appState, zoomValue) {
   g_appState.editor.draggable_inputs = false;
   g_appState.editor.useuuid = true;
   g_appState.editor.reroute = true;
+  g_appState.editor.reroute_width = 8;
   g_appState.editor.createCurvature = createCurvature;
   setOrientation(Orientation.HORIZONTAL);
   g_appState.editor.start();

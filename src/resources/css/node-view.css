@@ -292,7 +292,6 @@ ref> other BG options:
 
 .drawflow .connection .point {
   fill: #bbb;
-  r: 8px;
 }
 .drawflow .connection .point:hover {
   fill: #eee;
