@@ -54,6 +54,8 @@ export async function showDialogueNameModal(
   modal.appendChild(window);
   document.body.appendChild(modal);
 
+  const isRename = dialogueInfo && !dialogueInfo.isDuplicate;
+
   const nameInput = window.querySelector("#modal-dialogue-name-input");
   const fileNameInput = window.querySelector("#modal-file-name-input");
   const templateSelect = window.querySelector("#modal-template-select");
@@ -67,10 +69,24 @@ export async function showDialogueNameModal(
       actionBtn.disabled = true;
     } else {
       actionBtn.disabled = false;
-      if (
-        await Workspace.dialogueFileExists(projectPath, fileNameInput.value)
-      ) {
-        actionBtn.disabled = true;
+      if (isRename) {
+        if (
+          (fileNameInput.value === dialogueInfo.id &&
+            nameInput.value === dialogueInfo.name) ||
+          (fileNameInput.value != dialogueInfo.id &&
+            (await Workspace.dialogueFileExists(
+              projectPath,
+              fileNameInput.value,
+            )))
+        ) {
+          actionBtn.disabled = true;
+        }
+      } else {
+        if (
+          await Workspace.dialogueFileExists(projectPath, fileNameInput.value)
+        ) {
+          actionBtn.disabled = true;
+        }
       }
     }
   }
