@@ -95,6 +95,33 @@ const g_appState = {
     }
   },
 
+  addCurrentDialogueToRecent() {
+    if (
+      !this.project.data ||
+      !this.project.data.recentDialogueIds ||
+      !this.dialogue.id
+    )
+      return;
+    const recent = this.project.data.recentDialogueIds;
+    const id = this.dialogue.id;
+    let foundIndex;
+    for (let index = 0; index < recent.length; index++) {
+      if (recent[index] === id) {
+        foundIndex = index;
+        break;
+      }
+    }
+    if (foundIndex !== undefined) {
+      // remove, to update and put last
+      recent.splice(foundIndex, 1);
+    }
+    let newEntry = id;
+    recent.push(newEntry);
+    if (recent.length > 30) {
+      recent.splice(0, recent.length - 30);
+    }
+  },
+
   //////////////////////////
 
   dialogue: {
@@ -140,7 +167,6 @@ const g_appState = {
     this.project.data.activeDialogueId = dialogueId;
     this.dialogue.id = dialogueId;
     this.dialogue.data = data;
-    await this.saveProjectData();
     //
     if (!dialogueId) {
       this.setDialogueState(DialogueState.INVALID); // calls updateUI();
@@ -154,6 +180,7 @@ const g_appState = {
       updateUI();
     }
     await rebuildDialoguesList();
+    this.addCurrentDialogueToRecent();
     if (this.dialogue.data) {
       Blackboard.setDialogueVariables(
         this.dialogue.data.blackboard.variables ?? [],
@@ -171,6 +198,7 @@ const g_appState = {
     }
     this.clearSnapshots();
     this.takeSnapshot();
+    await this.saveProjectData();
     Log.debug(`[Main] Active dialogue changed to: ${dialogueId}`);
   },
 
@@ -581,7 +609,7 @@ async function onMenuEntryClicked(id) {
     const folderPath = id.substring("recentProject_".length);
     const data = await Workspace.getDataInProjectFile(folderPath);
     if (data) {
-      openProject(folderPath, data);
+      await openProject(folderPath, data);
     } else {
       Log.warning(
         "[Main] Tried to open a folder path that doesn't exist or contain a project: " +
@@ -591,6 +619,34 @@ async function onMenuEntryClicked(id) {
         Modals.Level.APP,
         "Error",
         `Couldn't open the project. The folder doesn't exist or it doesn't contain an ADTE project.`,
+        "OK",
+      );
+    }
+  } else if (id.startsWith("recentDialogue_")) {
+    const dialogueId = id.substring("recentDialogue_".length);
+    if (dialogueId === g_appState.dialogue.id) {
+      Modals.showInfoModal(
+        Modals.Level.APP,
+        `Error`,
+        `The dialogue file is already open.`,
+        "OK",
+      );
+      return;
+    }
+    if (
+      await Workspace.dialogueFileExists(
+        g_appState.project.folderPath,
+        dialogueId,
+      )
+    ) {
+      const goOn = await checkUnsavedDialogue();
+      if (!goOn) return;
+      loadDialogue(dialogueId);
+    } else {
+      Modals.showInfoModal(
+        Modals.Level.APP,
+        `Error`,
+        `The dialogue file no longer exists.`,
         "OK",
       );
     }
@@ -1236,6 +1292,7 @@ export async function saveCurrentDialogueAs() {
       g_appState.dialogue.id = result.fileName;
       g_appState.project.data.activeDialogueId = result.fileName;
       const success = await saveCurrentDialogue();
+      g_appState.addCurrentDialogueToRecent();
       await rebuildDialoguesList();
       updateUI();
       return success;

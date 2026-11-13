@@ -26,18 +26,7 @@ const g_projectDataVersion = NL_APPVERSION;
 
 export async function getOrCreateProjectData(projectPath, newProjectName) {
   if (await Path.exists(projectPath)) {
-    let data = await getDataInProjectFile(projectPath);
-    if (!data || !data.name) {
-      const folderName = Path.basename(projectPath);
-      data = {
-        name: newProjectName || folderName,
-        createdAt: new Date().toISOString(),
-      };
-    }
-    data.updatedAt = new Date().toISOString();
-    if (!data.blackboard) {
-      data.blackboard = {};
-    }
+    let data = await getDataInProjectFile(projectPath, true);
     await saveDataInProjectFile(projectPath, data);
     return data;
   }
@@ -57,14 +46,49 @@ export async function saveDataInProjectFile(projectPath, data) {
   }
 }
 
-export async function getDataInProjectFile(projectPath) {
+export async function getDataInProjectFile(projectPath, createNew) {
+  let data;
   try {
     const configPath = Path.join(projectPath, "project.cfg");
     const text = await Neutralino.filesystem.readFile(configPath);
-    return JSON.parse(text);
+    data = JSON.parse(text);
   } catch (error) {
-    return null;
+    if (!createNew) return null;
   }
+  ///
+  if (!data || !data.name) {
+    const folderName = Path.basename(projectPath);
+    data = {
+      name: newProjectName || folderName,
+      createdAt: new Date().toISOString(),
+    };
+  }
+  data.updatedAt = new Date().toISOString();
+  if (!data.blackboard) {
+    data.blackboard = {};
+  }
+  if (data.recentDialogueIds && Array.isArray(data.recentDialogueIds)) {
+    const cleanArray = [];
+    for (let index = 0; index < data.recentDialogueIds.length; index++) {
+      const id = data.recentDialogueIds[index];
+      // TODO: commented as for now I don't delete non existent ones
+      // try {
+      //   const filePath = id +
+      //   await Neutralino.filesystem.readDirectory(filePath);
+      //   cleanArray.push(id);
+      // } catch (error) {
+      //   Log.debug("dialogue id in history doesn't exist");
+      // }
+      if (typeof id === "string") {
+        cleanArray.push(id);
+      }
+    }
+    data.recentDialogueIds = cleanArray;
+  } else {
+    data.recentDialogueIds = [];
+  }
+  //
+  return data;
 }
 
 export async function deleteProjectFolder(projectPath) {

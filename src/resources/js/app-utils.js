@@ -90,7 +90,7 @@ export async function loadGlobalConfig() {
           const path = result.recentProjectPaths[index];
           // NOTE: commented as for now I don't delete non existent ones here
           // as maybe they are in an external unplugged drive right now? and the user
-          // still want's them in the list for the future
+          // still wants them in the list for the future
           // try {
           //   await Neutralino.filesystem.readDirectory(path);
           //   cleanArray.push(path);

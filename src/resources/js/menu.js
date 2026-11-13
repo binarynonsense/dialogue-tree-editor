@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-import { DialogueState } from "./constants.js";
+import { DialogueState, Extension } from "./constants.js";
 import { canDelete } from "./node-view.js";
 import * as NodeView from "./node-view.js";
 import * as Log from "./logger.js";
@@ -32,7 +32,8 @@ export function setMenu(menuType, appState) {
 
 export async function updateMenu() {
   await searchAndModify(g_currentMenu);
-  updateRecent();
+  updateRecentProjects();
+  updateRecentDialogues();
   Neutralino.window.setMainMenu(g_currentMenu);
 }
 
@@ -154,7 +155,7 @@ async function checkTags(tagsText) {
   return disable;
 }
 
-function updateRecent() {
+function updateRecentProjects() {
   const recentEntry = getItemWithId("recentProjects");
   let items = [];
   for (
@@ -169,6 +170,25 @@ function updateRecent() {
     });
   }
   recentEntry.menuItems = items;
+}
+
+function updateRecentDialogues() {
+  if (g_appState.project?.data?.recentDialogueIds) {
+    const recentEntry = getItemWithId("recentDialogues");
+    let items = [];
+    for (
+      let index = g_appState.project.data.recentDialogueIds.length - 1;
+      index >= 0;
+      index--
+    ) {
+      const id = g_appState.project.data.recentDialogueIds[index];
+      items.push({
+        id: "recentDialogue_" + id,
+        text: id + Extension.TOOL_DIALOGUE,
+      });
+    }
+    recentEntry.menuItems = items;
+  }
 }
 
 ///////////////////////////////
@@ -213,6 +233,8 @@ const g_baseMenu = [
         id: "projectMenu",
         text: "Project",
         menuItems: [
+          { id: "recentProjects", text: "Recent", menuItems: [] },
+          { text: "-" }, // separator line
           { id: "projectOpenSelectModal", text: "Open/Create..." },
           {
             id: "renameProject",
@@ -220,7 +242,6 @@ const g_baseMenu = [
             customData: "needsProject",
           },
           { id: "deleteProject", text: "Delete", customData: "needsProject" },
-          { id: "recentProjects", text: "Recent", menuItems: [] },
           { text: "-" }, // separator line
           {
             id: "openProjectInExplorer",
@@ -236,6 +257,8 @@ const g_baseMenu = [
         id: "dialogueMenu",
         text: "Dialogue",
         menuItems: [
+          { id: "recentDialogues", text: "Recent", menuItems: [] },
+          { text: "-" }, // separator line
           {
             id: "createDialogue",
             text: "Create New...",
