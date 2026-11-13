@@ -1450,9 +1450,7 @@ Toastify
 - use in game (started)
   - implement bridge code in unity
   - implement interactive dialogue code and UI in unity
-  - make test dialogues in unity 
-
-- preferences "tool"
+  - make test dialogues in unity
 
 ----- BUGS ------
 
