@@ -1543,6 +1543,7 @@ Toastify
 
 - preferences
   - zoom limits and delta
+- clean up entry in recent menus to delete missing files?
 - duplicate project menu entry?
 - subtree node? just to open a sub diagram? having a step that is made of a subtree
   to make big trees more compact? when reached it enters the subtrees start node and
