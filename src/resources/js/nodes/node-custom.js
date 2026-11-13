@@ -88,7 +88,7 @@ export class NodeCustom extends Node {
       placeholderText: "Example: #3a5c78",
     });
     this._insAddText(0, container, nodeElement, nodeInfo, {
-      useTextarea: false,
+      useTextarea: true,
       labelText: "Label Text",
     });
     this._insAddText(1, container, nodeElement, nodeInfo, {
