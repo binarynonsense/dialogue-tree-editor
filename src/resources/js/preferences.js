@@ -46,7 +46,7 @@ export function open(appState, updateUI) {
 
       <div class="te-footer">
         <button class="bb-btn bb-btn-apply" id="te-btn-save">Apply Changes</button>
-        <button class="bb-btn" id="te-btn-cancel">Cancel</button>
+        <button class="bb-btn" id="te-btn-cancel">Close</button>
       </div>
     </div>
   `;
@@ -186,7 +186,7 @@ export function open(appState, updateUI) {
     row = document.createElement("tr");
     row.innerHTML = `
       <td>
-        Add arrows to connection lines
+        Show connection arrows
       </td>
       <td>
         <select id="preferences-add-arrows-select">

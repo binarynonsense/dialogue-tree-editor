@@ -45,7 +45,7 @@ export function open(savedText, onSave, onCancel = null) {
 
       <div class="te-footer">
         <button class="bb-btn bb-btn-apply" id="te-btn-save">Apply Changes</button>
-        <button class="bb-btn" id="te-btn-cancel">Cancel</button>
+        <button class="bb-btn" id="te-btn-cancel">Close</button>
       </div>
     </div>
   `;
