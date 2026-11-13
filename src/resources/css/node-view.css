@@ -177,10 +177,20 @@ ref> other BG options:
     display: flex;
     flex-direction: column;
     justify-content: center;
+    /* floating ports mode */
+    padding: 0;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
   }
 
   .outputs {
-    padding: 10px 0;
+    /* padding: 10px 0; */
+    padding: 0; /* floating ports mode */
+    right: 0;
+  }
+  .inputs {
+    left: 0;
   }
 
   .input,
@@ -436,11 +446,20 @@ ref> other BG options:
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
+    /* floating ports mode */
+    top: auto;
+  }
+
+  .drawflow .drawflow-node .outputs {
+    /* floating ports mode */
+    right: auto;
   }
 
   .drawflow .drawflow-node .input {
     top: -9px;
     left: 0px !important;
+    /* floating ports mode */
+    right: auto;
   }
 
   .drawflow .drawflow-node .output {
