@@ -1835,16 +1835,14 @@ function saveChanges() {
   g_dialogueAnchors = structuredClone(g_tempDialogueAnchors);
   g_projectCharacters = structuredClone(g_tempProjectCharacters);
 
-  // NOTE: any change should mark dialogue as unsaved
-  // this way when saving dialogue, project will be saved too
-  // so if only project blackboard is changed it would be saved only if user
-  // conciously saves
-  // NOTE: wrong, currently the saved project bb changes are saved to file
-  // inmediately and also on close
-  NodeView.updateAllNodesHtml(); // marks dialogue as unsaved
+  NodeView.updateAllNodesHtml(false); // don't mark as unsaved
   Inspector.refreshView();
 
+  // NOTE: changes to project and dialogue blackboards are immediately saved
+  // to file
+
   g_appState.saveProjectData(true);
+  g_appState.saveDialogueData(false);
 
   g_hasUnsavedChanges = false;
   updateApplyButtonState();
