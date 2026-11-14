@@ -958,6 +958,52 @@ export function getDialogueTreeData() {
   return treeData;
 }
 
+export function isSameTreeData(treeDataA, treeDataB, ignoreHtml = true) {
+  if (treeDataA === treeDataB) return true;
+  if (
+    !treeDataA ||
+    !treeDataB ||
+    typeof treeDataA !== "object" ||
+    typeof treeDataB !== "object"
+  )
+    return false;
+  // arrays ////
+  if (Array.isArray(treeDataA) || Array.isArray(treeDataB)) {
+    if (
+      !Array.isArray(treeDataA) ||
+      !Array.isArray(treeDataB) ||
+      treeDataA.length !== treeDataB.length
+    )
+      return false;
+    for (let i = 0; i < treeDataA.length; i++) {
+      if (!isSameTreeData(treeDataA[i], treeDataB[i], ignoreHtml)) return false;
+    }
+    return true;
+  }
+  // keys ////
+  const keysA = Object.keys(treeDataA);
+  const keysB = Object.keys(treeDataB);
+  // check lengths
+  const lengthA =
+    ignoreHtml && Object.prototype.hasOwnProperty.call(treeDataA, "html")
+      ? keysA.length - 1
+      : keysA.length;
+  const lengthB =
+    ignoreHtml && Object.prototype.hasOwnProperty.call(treeDataB, "html")
+      ? keysB.length - 1
+      : keysB.length;
+  if (lengthA !== lengthB) return false;
+  // check content
+  for (let i = 0; i < keysA.length; i++) {
+    const key = keysA[i];
+    if (ignoreHtml && key === "html") continue;
+    if (!Object.prototype.hasOwnProperty.call(treeDataB, key)) return false;
+    if (!isSameTreeData(treeDataA[key], treeDataB[key], ignoreHtml))
+      return false;
+  }
+  return true;
+}
+
 //////////////////////////////////////////////////////////////////////////////
 // NODE HELPERS //////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////

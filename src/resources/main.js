@@ -130,7 +130,7 @@ const g_appState = {
     data: null,
   },
 
-  async saveDialogueData() {
+  async saveDialogueData(setAsSaved = true) {
     this.dialogue.data.blackboard.variables = Blackboard.getDialogueVariables();
     this.dialogue.data.blackboard.actions = Blackboard.getDialogueActions();
     this.dialogue.data.blackboard.anchors = Blackboard.getDialogueAnchors();
@@ -139,7 +139,7 @@ const g_appState = {
       this.dialogue.id,
       this.dialogue.data,
     );
-    this.setDialogueState(DialogueState.SAVED);
+    if (setAsSaved) this.setDialogueState(DialogueState.SAVED);
     if (result) {
       Log.debug(`[Main] Dialogue data saved: ${this.dialogue.id}`);
     }
@@ -314,8 +314,16 @@ const g_appState = {
         : this.snapshots.undo[0];
     const selectedIds = [...this.selection.selectedNodes.keys()];
     const savedTree = JSON.parse(targetState);
+    //
+    const isSameTree = NodeView.isSameTreeData(
+      this.dialogue.data.treeData,
+      savedTree,
+    );
+    //
     if (await NodeView.loadDialogueTree(savedTree)) {
-      this.setDialogueState(DialogueState.UNSAVED, false);
+      isSameTree
+        ? this.setDialogueState(DialogueState.SAVED, false)
+        : this.setDialogueState(DialogueState.UNSAVED, false);
       NodeView.updateAllNodesHtml(false);
       Inspector.reset();
       this.reestablishSelection(selectedIds);
@@ -368,8 +376,16 @@ const g_appState = {
     const targetState = this.snapshots.redo.pop();
     const selectedIds = [...this.selection.selectedNodes.keys()];
     const savedTree = JSON.parse(targetState);
+    //
+    const isSameTree = NodeView.isSameTreeData(
+      this.dialogue.data.treeData,
+      savedTree,
+    );
+    //
     if (await NodeView.loadDialogueTree(savedTree)) {
-      this.setDialogueState(DialogueState.UNSAVED, false);
+      isSameTree
+        ? this.setDialogueState(DialogueState.SAVED, false)
+        : this.setDialogueState(DialogueState.UNSAVED, false);
       NodeView.updateAllNodesHtml(false);
       Inspector.reset();
       this.reestablishSelection(selectedIds);
@@ -543,7 +559,6 @@ async function updateTitle() {
     title =
       (g_appState.project.data.name ?? "Unnamed Project") + " :: " + title;
     if (g_appState.dialogue.id) {
-      // let dialogueName = `${g_appState.dialogue.id}.${Extension.TOOL_DIALOGUE} (${g_appState.dialogue.data.name})`;
       let dialogueName = `${g_appState.dialogue.data.name}`;
       if (g_appState.dialogue.state === DialogueState.UNSAVED) {
         dialogueName = "*" + dialogueName;
