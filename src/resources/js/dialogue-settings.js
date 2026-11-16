@@ -163,25 +163,28 @@ export function open(appState, updateUI) {
       checkValues();
     });
     //////////////
-    // row = document.createElement("tr");
-    // row.innerHTML = `
-    //   <td>
-    //     On dialogue load, center on
-    //   </td>
-    //   <td>
-    //     <select id="preferences-center-on-select">
-    //       <option value="start">Start node</option>
-    //       <option value="midpoint">Midpoint of nodes</option>
-    //     </select>
-    //   </td>
-    // `;
-    // tbody.appendChild(row);
-    // const centerOnSelect = row.querySelector("#preferences-center-on-select");
-    // centerOnSelect.value = g_appState.globalConfig.onDialogueLoadCenterOn;
-    // centerOnSelect.addEventListener("change", (event) => {
-    //   g_tempData.onDialogueLoadCenterOn = event.target.value;
-    //   checkValues();
-    // });
+    row = document.createElement("tr");
+    row.innerHTML = `
+      <td>
+        Allow deleting the Start node
+      </td>
+      <td>
+        <select id="settings-delete-start-allowed">
+          <option value="true">True</option>
+          <option value="false">False</option>
+        </select>
+      </td>
+    `;
+    tbody.appendChild(row);
+    const deleteStartAllowedSelect = row.querySelector(
+      "#settings-delete-start-allowed",
+    );
+    deleteStartAllowedSelect.value =
+      g_appState.dialogue.data.settings.deleteStartAllowed;
+    deleteStartAllowedSelect.addEventListener("change", (event) => {
+      g_tempSettings.deleteStartAllowed = event.target.value === "true";
+      checkValues();
+    });
     //////////////
   }
 }

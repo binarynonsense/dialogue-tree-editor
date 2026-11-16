@@ -75,6 +75,7 @@ export function open(appState, updateUI) {
     if (updateOrientation) {
       NodeView.setOrientation(NodeView.getCurrentOrientation());
     }
+    g_updateUI();
     checkValues();
   });
 
@@ -228,6 +229,29 @@ export function open(appState, updateUI) {
     lineTypeSelect.value = g_appState.globalConfig.connectionLineType;
     lineTypeSelect.addEventListener("change", (event) => {
       g_tempConfig.connectionLineType = event.target.value;
+      checkValues();
+    });
+    //////////////
+    row = document.createElement("tr");
+    row.innerHTML = `
+      <td>
+        Show "Start Node" button in "Add Node" list
+      </td>
+      <td>
+        <select id="preferences-show-add-start">
+          <option value="true">True</option>
+          <option value="false">False</option>
+        </select>
+      </td>
+    `;
+    tbody.appendChild(row);
+    const showAddStartNodeButtonSelect = row.querySelector(
+      "#preferences-show-add-start",
+    );
+    showAddStartNodeButtonSelect.value =
+      g_appState.globalConfig.showAddStartNodeButton;
+    showAddStartNodeButtonSelect.addEventListener("change", (event) => {
+      g_tempConfig.showAddStartNodeButton = event.target.value === "true";
       checkValues();
     });
     //////////////

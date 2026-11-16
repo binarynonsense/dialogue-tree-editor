@@ -503,7 +503,8 @@ export function onDeleteKeyDown() {
     if (nodeElement) {
       if (
         nodes[id].name !== "start" ||
-        editor.getNodesFromName("start").length > 1
+        editor.getNodesFromName("start").length > 1 ||
+        g_appState.dialogue.data.settings.deleteStartAllowed
       ) {
         removeNode(nodeElement, id);
       } else {

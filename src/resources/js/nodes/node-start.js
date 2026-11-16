@@ -8,6 +8,9 @@
 import { Node } from "./node.js";
 import { Type } from "./nodes.js";
 
+import * as NodeView from "../node-view.js";
+import * as Modals from "../modals/modals.js";
+
 export class NodeStart extends Node {
   constructor(appState) {
     super(appState);
@@ -24,6 +27,16 @@ export class NodeStart extends Node {
   }
 
   nvAddNewNode(position) {
+    let startNode = NodeView.getStartNodeElement();
+    if (startNode) {
+      Modals.showInfoModal(
+        Modals.Level.APP,
+        "Error",
+        `Adding more than one "Start" node is not allowed.`,
+        "OK",
+      );
+      return;
+    }
     return this._nvAddNewNode(this._type, {}, 0, 1, position);
   }
 }

@@ -182,12 +182,20 @@ export async function getDataInDialogueFile(
       if (!data.blackboard || !data.blackboard.variables) {
         data.blackboard = {};
       }
+      // settings
       if (!data.settings || typeof data.settings !== "object") {
         data.settings = {};
       }
-      if (!data.settings.orientation) {
+      if (
+        data.settings.orientation != Orientation.HORIZONTAL &&
+        data.settings.orientation != Orientation.VERTICAL
+      ) {
         data.settings.orientation = Orientation.HORIZONTAL;
       }
+      if (typeof data.settings.deleteStartAllowed !== "boolean") {
+        data.settings.deleteStartAllowed = false;
+      }
+      //
       let didModify = false;
       // TODO: mark as didModify if I fix the blackboard?
       // TODO: check all keys and add defaults if not found or wrong type?

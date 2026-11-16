@@ -136,6 +136,10 @@ export async function loadGlobalConfig() {
       ) {
         result.connectionLineType = LineType.BEZIER;
       }
+      //
+      if (typeof result.showAddStartNodeButton !== "boolean") {
+        result.showAddStartNodeButton = false;
+      }
       ///////////////////////////////
       result.version = NL_APPVERSION;
       return result;

@@ -411,7 +411,7 @@ async function init() {
   g_appState.globalConfig = await AppUtils.loadGlobalConfig();
   Blackboard.init(g_appState, updateUI);
   Menu.setMenu(Menu.Type.Base, g_appState);
-  ContextMenu.init(onMenuEntryClicked);
+  ContextMenu.init(g_appState, onMenuEntryClicked);
   NodeView.init(g_appState, g_appState.globalConfig.lastZoomValue);
   Nodes.init(g_appState);
   Input.init(g_appState);
@@ -613,6 +613,13 @@ export function updateUI() {
   } else {
     dialogueSettingsButton.classList.add("disabled");
   }
+  ////
+  document
+    .querySelector("#add-start-node-button")
+    .classList.toggle(
+      "display-none",
+      !g_appState.globalConfig.showAddStartNodeButton,
+    );
 }
 
 async function onMenuEntryClicked(id) {
@@ -1265,7 +1272,7 @@ async function loadDialogue(dialogueId) {
     //   .querySelector("#sidebar-bottom-buttons")
     //   .classList.remove("display-none");
     let startNode = NodeView.getStartNodeElement();
-    if (!startNode) {
+    if (!startNode && !g_appState.dialogue.data.settings.deleteStartAllowed) {
       Log.warning("The dialogue didn't have a Start node, adding it.");
       Toasts.show("The dialogue didn't have a Start node, adding it.", 3000);
       Nodes.addNewNodeInNodeView(Nodes.Type.START);
@@ -1273,8 +1280,13 @@ async function loadDialogue(dialogueId) {
     }
     if (g_appState.globalConfig.onDialogueLoadCenterOn === "start") {
       startNode = NodeView.getStartNodeElement();
-      NodeView.selectNodeElement(startNode);
-      NodeView.centerViewOnSelectedNode();
+      if (startNode) {
+        NodeView.selectNodeElement(startNode);
+        NodeView.centerViewOnSelectedNode();
+      } else {
+        // coming from deleteStartAllowed?
+        NodeView.centerViewOnNodes(false);
+      }
     } else {
       NodeView.centerViewOnNodes(false);
     }

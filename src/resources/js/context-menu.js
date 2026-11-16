@@ -14,12 +14,14 @@ import * as Log from "./logger.js";
 let g_contextMenu = null;
 let g_clickCallback;
 let g_mouseCoords;
+let g_appState;
 
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-export function init(clickCallback) {
+export function init(appState, clickCallback) {
+  g_appState = appState;
   g_clickCallback = clickCallback;
 }
 
@@ -110,6 +112,12 @@ function buildMenuStructure(
       const separator = document.createElement("hr");
       separator.className = "ctx-menu-separator";
       parentContainer.appendChild(separator);
+      return;
+    }
+    if (
+      item.id === `addNodeFromCtx_${Type.START}` &&
+      !g_appState.globalConfig.showAddStartNodeButton
+    ) {
       return;
     }
 
@@ -236,6 +244,10 @@ const g_basicMenu = [
       {
         id: `addNodeFromCtx_${Type.GO_TO_ANCHOR}`,
         label: "Go to Anchor",
+      },
+      {
+        id: `addNodeFromCtx_${Type.START}`,
+        label: "Start",
       },
       { type: "separator" },
       {
