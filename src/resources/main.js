@@ -572,8 +572,6 @@ async function updateTitle() {
 export function updateUI() {
   updateTitle();
   Menu.updateMenu();
-  document.querySelector("#dialogue-name").textContent =
-    g_appState.dialogue?.data?.name ?? "";
   ////
   const sidebarLeft = document.querySelector("#sidebar-left");
   const sidebarLeftToggle = document.querySelector("#sidebar-left-toggle");
@@ -1409,14 +1407,19 @@ export async function rebuildDialoguesList() {
   );
   const activeDialogueId = g_appState.dialogue.id;
 
-  const input = document.querySelector("#bottombar-dialogue-input");
-  if (activeDialogueId) {
-    input.value = `${activeDialogueId}.dia`;
-    input.title = `${activeDialogueId}.dia`;
-  } else {
-    input.value = "";
-    input.title = "";
+  // const input = document.querySelector("#bottombar-dialogue-input");
+  // if (activeDialogueId) {
+  //   input.value = `${activeDialogueId}.dia`;
+  //   input.title = `${activeDialogueId}.dia`;
+  // } else {
+  //   input.value = "";
+  //   input.title = "";
+  // }
+  let bottomBarName = "";
+  if (g_appState.dialogue?.data?.name) {
+    bottomBarName = `<span>${g_appState.dialogue.data.name}</span> <span>(${activeDialogueId}.dia)</span>`;
   }
+  document.querySelector("#bottombar-dialogue-name").innerHTML = bottomBarName;
 
   const noDialogue = document.getElementById("no-dialogue-open-overlay");
   if (!activeDialogueId) {
