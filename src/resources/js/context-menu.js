@@ -264,7 +264,7 @@ const g_basicMenu = [
   { type: "separator" },
   {
     id: "dialogueMenu",
-    label: "Dialogue",
+    label: "Tree",
     submenu: [
       {
         id: "createDialogue",

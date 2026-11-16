@@ -257,7 +257,7 @@ const g_baseMenu = [
       },
       {
         id: "dialogueMenu",
-        text: "Dialogue",
+        text: "Tree",
         menuItems: [
           { id: "recentDialogues", text: "Recent", menuItems: [] },
           { text: "-" }, // separator line

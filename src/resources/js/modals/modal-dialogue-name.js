@@ -16,17 +16,17 @@ export async function showDialogueNameModal(
   onClick,
   canCancel,
 ) {
-  let titleText = "Create Dialogue";
+  let titleText = "Create Tree";
   let actionButtonText = "Create";
   if (dialogueInfo) {
     if (dialogueInfo.isDuplicate) {
-      titleText = "Duplicate Dialogue";
+      titleText = "Duplicate Tree";
       actionButtonText = "Create";
     } else if (dialogueInfo.isSaveAs) {
-      titleText = "Save Dialogue As";
+      titleText = "Save Tree As";
       actionButtonText = "Save";
     } else {
-      titleText = "Rename Dialogue";
+      titleText = "Rename Tree";
       actionButtonText = "Rename";
     }
   }
@@ -41,7 +41,7 @@ export async function showDialogueNameModal(
         <div class="modal-title">${titleText}</div>
 
         <div class="modal-field">
-            <label>Dialogue Name</label>
+            <label>Tree Name</label>
             <input type="text" id="modal-dialogue-name-input" placeholder="Choose a name..." ${dialogueInfo?.name ? `value="` + dialogueInfo.name + `" ` : ``}/>
         </div>
 

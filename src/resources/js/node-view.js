@@ -2042,13 +2042,10 @@ export async function saveDialogueAsImage() {
 
   try {
     // ask the user for the file path
-    const savePath = await Neutralino.os.showSaveDialog(
-      "Save Dialogue Tree to Image",
-      {
-        defaultPath: `${g_appState.project?.data?.activeDialogueId ?? "dialogue"}.png`,
-        filters: [{ name: "PNG Image", extensions: ["png"] }],
-      },
-    );
+    const savePath = await Neutralino.os.showSaveDialog("Save Tree to Image", {
+      defaultPath: `${g_appState.project?.data?.activeDialogueId ?? "dialogue"}.png`,
+      filters: [{ name: "PNG Image", extensions: ["png"] }],
+    });
     if (!savePath) return;
 
     // tweak the connections' svg so html-to-image knows how to render them

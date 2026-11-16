@@ -33,7 +33,7 @@ export function open(appState, updateUI) {
   g_container.innerHTML = `
     <div id="dialogue-settings-panel" class="bb-panel">
       <div class="bb-header">
-        <h2><i class="fa-solid fa-gear"></i><span>Dialogue Settings</span></h2>
+        <h2><i class="fa-solid fa-gear"></i><span>Tree Settings</span></h2>
         <button class="bb-close-btn" id="te-btn-close-x"><i class="fa-solid fa-xmark"></i></button>
       </div>
       
