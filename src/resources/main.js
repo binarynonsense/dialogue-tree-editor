@@ -18,6 +18,7 @@ import * as Inspector from "./js/inspector.js";
 import * as Blackboard from "./js/blackboard.js";
 import * as DialogueList from "./js/dialogue-list.js";
 import * as Preferences from "./js/preferences.js";
+import * as DialogueSettings from "./js/dialogue-settings.js";
 import * as Nodes from "./js/nodes/nodes.js";
 import { DialogueState, Extension, Orientation } from "./js/constants.js";
 import * as Log from "./js/logger.js";
@@ -490,6 +491,13 @@ async function init() {
     NodeView.toggleOrientation();
   });
 
+  const dialogueSettingsButton = document.querySelector(
+    "#btn-dialogue-settings",
+  );
+  dialogueSettingsButton.addEventListener("click", () => {
+    DialogueSettings.open(g_appState, updateUI);
+  });
+
   const selectDialogueButton = document.querySelector("#btn-load-dialogue");
   selectDialogueButton.addEventListener("click", () => {
     selectDialogue();
@@ -596,6 +604,14 @@ export function updateUI() {
     saveDialogueButton.classList.remove("disabled");
   } else {
     saveDialogueButton.classList.add("disabled");
+  }
+  const dialogueSettingsButton = document.querySelector(
+    "#btn-dialogue-settings",
+  );
+  if (g_appState.dialogue.data) {
+    dialogueSettingsButton.classList.remove("disabled");
+  } else {
+    dialogueSettingsButton.classList.add("disabled");
   }
 }
 
@@ -726,6 +742,8 @@ async function onMenuEntryClicked(id) {
     await renameCurrentDialogue();
   } else if (id === "saveDialogueAsImage") {
     await NodeView.saveDialogueAsImage();
+  } else if (id === "dialogueSettings") {
+    DialogueSettings.open(g_appState, updateUI);
   }
   ///////////////////
   else if (id.startsWith("addNodeFromCtx_")) {
@@ -1198,7 +1216,9 @@ async function showCreateDialogueModal(canCancel) {
         let data = {};
         data.name = result.name;
         data.id = result.fileName;
-        data.orientation = g_appState.globalConfig.defaultOrientation;
+        data.settings = {
+          orientation: g_appState.globalConfig.defaultOrientation,
+        };
         const templateData = await Workspace.getNewDialogueTreeData(
           result.template,
         );
@@ -1235,15 +1255,15 @@ async function loadDialogue(dialogueId) {
   if (await NodeView.loadDialogueTree(data.treeData, true)) {
     g_appState.setDialogueState(DialogueState.SAVED);
     await g_appState.setActiveDialogue(dialogueId, data);
-    NodeView.setOrientation(data.orientation);
+    NodeView.setOrientation(data.settings.orientation);
     NodeView.updateAllNodesHtml(false);
     Inspector.reset();
     document
       .querySelector("#sidebar-node-buttons")
       .classList.remove("display-none");
-    document
-      .querySelector("#sidebar-bottom-buttons")
-      .classList.remove("display-none");
+    // document
+    //   .querySelector("#sidebar-bottom-buttons")
+    //   .classList.remove("display-none");
     let startNode = NodeView.getStartNodeElement();
     if (!startNode) {
       Log.warning("The dialogue didn't have a Start node, adding it.");

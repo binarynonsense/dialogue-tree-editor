@@ -280,6 +280,12 @@ const g_basicMenu = [
       },
       { type: "separator" },
       {
+        id: "dialogueSettings",
+        label: "Settings...",
+        customData: "needsDialogue",
+      },
+      { type: "separator" },
+      {
         id: "openProjectInExplorer",
         label: "Show in Explorer",
         customData: "needsDialogue",

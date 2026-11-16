@@ -121,7 +121,8 @@ async function checkTags(tagsText) {
       if (
         document.querySelector("#dialogue-list-panel") ||
         document.querySelector("#text-editor-panel") ||
-        document.querySelector("#preferences-panel")
+        document.querySelector("#preferences-panel") ||
+        document.querySelector("#dialogue-settings-panel")
       ) {
         disable = true;
         break;
@@ -131,7 +132,8 @@ async function checkTags(tagsText) {
         document.querySelector("#dialogue-list-panel") ||
         document.querySelector("#text-editor-panel") ||
         document.querySelector("#blackboard-panel") ||
-        document.querySelector("#preferences-panel")
+        document.querySelector("#preferences-panel") ||
+        document.querySelector("#dialogue-settings-panel")
       ) {
         disable = true;
         break;
@@ -286,6 +288,12 @@ const g_baseMenu = [
           {
             id: "renameDialogue",
             text: "Rename...",
+            customData: "needsDialogue",
+          },
+          { text: "-" }, // separator line
+          {
+            id: "dialogueSettings",
+            text: "Settings...",
             customData: "needsDialogue",
           },
           { text: "-" }, // separator line

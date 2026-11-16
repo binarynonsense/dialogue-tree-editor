@@ -6,7 +6,7 @@
  */
 
 import * as Path from "./path-utils.js";
-import { Extension } from "./constants.js";
+import { Extension, Orientation } from "./constants.js";
 import * as Log from "./logger.js";
 
 function isValidObject(text) {
@@ -181,6 +181,12 @@ export async function getDataInDialogueFile(
       const data = JSON.parse(text);
       if (!data.blackboard || !data.blackboard.variables) {
         data.blackboard = {};
+      }
+      if (!data.settings || typeof data.settings !== "object") {
+        data.settings = {};
+      }
+      if (!data.settings.orientation) {
+        data.settings.orientation = Orientation.HORIZONTAL;
       }
       let didModify = false;
       // TODO: mark as didModify if I fix the blackboard?

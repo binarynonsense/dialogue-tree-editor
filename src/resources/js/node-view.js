@@ -80,7 +80,8 @@ export function isActive() {
     document.querySelector("#blackboard-panel") ||
     document.querySelector("#text-editor-panel") ||
     document.querySelector("#dialogue-list-panel") ||
-    document.querySelector("#preferences-panel")
+    document.querySelector("#preferences-panel") ||
+    document.querySelector("#dialogue-settings-panel")
   ) {
     return false;
   }
@@ -446,12 +447,12 @@ function initEvents() {
 
   /////
 
-  const orientationSelect = document.querySelector(
-    "#sidebar-orientation-select",
-  );
-  orientationSelect.addEventListener("change", () => {
-    setOrientation(orientationSelect.value);
-  });
+  // const orientationSelect = document.querySelector(
+  //   "#sidebar-orientation-select",
+  // );
+  // orientationSelect.addEventListener("change", () => {
+  //   setOrientation(orientationSelect.value);
+  // });
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1711,7 +1712,7 @@ export function getCurrentOrientation() {
   return g_currentOrientation;
 }
 
-export function setOrientation(orientation) {
+export function setOrientation(orientation, updateDialogueState = true) {
   g_currentOrientation =
     orientation === Orientation.VERTICAL
       ? Orientation.VERTICAL
@@ -1731,14 +1732,17 @@ export function setOrientation(orientation) {
   Object.keys(nodes).forEach((id) => {
     g_appState.editor.updateConnectionNodes(`node-${id}`);
   });
-  document.querySelector("#sidebar-orientation-select").value =
-    g_currentOrientation;
+  // document.querySelector("#sidebar-orientation-select").value =
+  //   g_currentOrientation;
   ////
   if (g_appState.dialogue.data) {
-    if (g_appState.dialogue.data.orientation !== g_currentOrientation) {
+    if (
+      updateDialogueState &&
+      g_appState.dialogue.data.settings.orientation !== g_currentOrientation
+    ) {
       g_appState.setDialogueState(DialogueState.UNSAVED, false);
     }
-    g_appState.dialogue.data.orientation = g_currentOrientation;
+    g_appState.dialogue.data.settings.orientation = g_currentOrientation;
   }
 }
 
