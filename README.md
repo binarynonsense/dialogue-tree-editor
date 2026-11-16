@@ -67,15 +67,15 @@ Also, I didn't want to depend on npm/neu to work with Neutralino and build the r
 
 <table align="center">  
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/00bb0c6a-953e-4552-be86-f2aa170f16ed" /></td>
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/cd6cdee1-5504-484a-b589-04f4dc90f690" /></td>
     <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/09c39539-28d5-4911-8278-02a2c9dae85a" /></td>   
   </tr>
   <tr>
     <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/73dfa927-ea2e-4cb6-902d-3c48bf6c23ed" /></td> 
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/578ef846-bea2-4c80-b32c-9bff8211b1fa" /></td>       
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/2a319e00-49f8-48e0-babe-64512f94dc48" /></td>       
   </tr>
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/505749f8-cb2b-4762-8b7d-59a3e4c90d17" /></td> 
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/16608dc6-2647-4e8b-9590-d4b77c87d9da" /></td> 
     <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/72795551-f02e-4a55-9e85-56a1ac598b44" /></td>       
   </tr>
 </table>
