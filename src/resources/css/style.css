@@ -138,6 +138,12 @@ textarea:focus::placeholder {
     padding: 3px;
     text-wrap: nowrap;
   }
+  span.error {
+    border: 1px solid rgb(121, 25, 25);
+  }
+  span.warning {
+    border: 1px solid rgb(121, 107, 25);
+  }
 }
 
 @container bottombar-container (min-width: 900px) {

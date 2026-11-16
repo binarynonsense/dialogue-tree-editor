@@ -673,7 +673,7 @@ export function updateBottombar(isZoomUpdate) {
     const selectedNodes = g_appState.selection.selectedNodes.size;
     //
 
-    extraSectionDiv.innerHTML = `<span>zoom: ${zoomValue.toFixed(2)}</span><span>total nodes: ${numNodes}</span><span>selected: ${selectedNodes}</span><span>errors: ${errorNodes}</span><span>warnings: ${warningNodes}</span>`;
+    extraSectionDiv.innerHTML = `<span>zoom: ${zoomValue.toFixed(2)}</span><span>nodes: ${numNodes}</span><span>selected: ${selectedNodes}</span><span ${errorNodes > 0 ? `class="error"` : ""}>errors: ${errorNodes}</span><span ${warningNodes > 0 ? `class="warning"` : ""}>warnings: ${warningNodes}</span>`;
     g_bottombarTimer = null;
   }, 150);
 }
