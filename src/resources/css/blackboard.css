@@ -513,6 +513,7 @@
 
 .preferences-content {
   margin: 50px 0 10px 0;
+  overflow-y: auto;
 }
 
 #preferences-options-list {
