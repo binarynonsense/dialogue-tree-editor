@@ -166,7 +166,7 @@ export function open(appState, updateUI) {
     row = document.createElement("tr");
     row.innerHTML = `
       <td>
-        Allow deleting the Start node
+        Allow deleting the "Start" node
       </td>
       <td>
         <select id="settings-delete-start-allowed">
