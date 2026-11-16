@@ -69,7 +69,6 @@ export function init(appState) {
   <button data-node-type="${Type.START}" class="green-border-left display-none" id="add-start-node-button">Start</button>
   <hr>
   <button data-node-type="${Type.TREE_LABEL}" class="grey-border-left">Tree Label</button>
-  <hr>
   <button data-node-type="${Type.CUSTOM_NODE}" class="grey-border-left">Custom Node</button>`;
   const root = document.querySelector("#sidebar-node-buttons");
   root.innerHTML = html;
