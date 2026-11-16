@@ -1053,7 +1053,7 @@ async function exportProject() {
         const outData = {
           type: "project",
           createdAt: new Date().toISOString(),
-          version: 1,
+          version: NL_APPVERSION,
           data: g_appState.project.data.blackboard,
         };
         const filePath = Path.join(
@@ -1186,7 +1186,7 @@ async function exportProject() {
         }
         ////
         const outData = {
-          version: data.version,
+          version: NL_APPVERSION,
           type: "dialogue",
           treeData: simplifiedData,
           blackboard: data.blackboard,
