@@ -1304,7 +1304,7 @@ async function showCreateDialogueModal(canCancel) {
 }
 
 async function loadDialogue(dialogueId) {
-  Log.debug("[Main] load dialogue: " + dialogueId);
+  Log.debug("[Main] Load dialogue: " + dialogueId);
   const { data, didModify } =
     (await Workspace.getDataInDialogueFile(
       g_appState.project.folderPath,
@@ -1603,6 +1603,14 @@ function initNeutralino() {
   document.addEventListener("click", blockLinks, { capture: true });
   // auxclick = all other clicks not left click
   document.addEventListener("auxclick", blockLinks, { capture: true });
+
+  Log.debug(`[Main] ADTE: v${NL_APPVERSION}.`);
+  Log.debug(`[Main] OS: ${NL_OS} (${NL_ARCH}).`);
+  Log.debug(
+    `[Main] Neutralino: client v${NL_CVERSION}, framework v${NL_VERSION}.`,
+  );
+  Log.debug(`[Main] App path: ${NL_PATH}`);
+  Log.debug(`[Main] App data path: ${NL_DATAPATH}`);
 }
 
 //////////////////////////////////////////////////////////////////////////////
