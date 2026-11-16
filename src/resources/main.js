@@ -1649,20 +1649,18 @@ Toastify
 
 ----- MAYBE -----
 
-- preferences
-  - zoom limits and delta
-- clean up entry in recent menus to delete missing files?
-- duplicate project menu entry?
-- subtree node? just to open a sub diagram? having a step that is made of a subtree
-  to make big trees more compact? when reached it enters the subtrees start 
-  node and when that reaches an end goes to the output of the subtree node
-  - limit to depth 1? save them as part of the .dia data or independent .dia?
-    probably better as part of the .dia as they should share dialogue blackboard?
-  - what about num. of outputs? only one? if not how are they mapped? (could add too much complexity so probably limit to 1 input - 1 output; or add a subtreeExit with an output input to map to a number, if not present default to
-  output 1?)
-- blackboard actions (execute action): add fixed num params and types???
-- log important events to terminal too?
-- workspace on dialogue and project file load, check all keys and add defaults 
-  if needed (auto-save those changes?)
+- clean up recent dialogues list on load to remove files that don't exist anymore.
+- "Subtree" node: it just points to a subtree to make big trees more compact.
+  when reached it enters the subtree's start node and when that reaches an end
+  goes to the output of the "Subtree" node.
+  - data: label (purely visual) and subtree id?
+  - limit to depth 1?
+  - save them as part of the .dia data as they should share dialogue blackboard?
+    or in independent .subdia files pointing to a parent for the blackboard data?
+  - what about num. of outputs? only one? if not, could add a "Subtree Exit" node
+    with an output input to map to a number, if not present default to first output).
+- preferences: zoom limits and delta, or leave them hardcoded as they seem fine.
+- blackboard actions (execute action): add fixed num params and types. not for now.
+- log some important events to terminal.
   
 */
