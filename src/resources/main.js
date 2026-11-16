@@ -42,9 +42,9 @@ const g_appState = {
   async saveGlobalConfig() {
     this.globalConfig.lastProjectPath =
       this.project.folderPath ?? this.globalConfig.lastProjectPath;
-    // avoid zoom value underflows/overflows and limit to 1 decimal
-    let safeZoom = Math.round(NodeView.getZoomValue() * 100) / 100;
-    safeZoom = Math.round(safeZoom * 10) / 10;
+    // avoid zoom value underflows/overflows and limit to 2 decimals
+    let safeZoom = Math.round(NodeView.getZoomValue() * 1000) / 1000;
+    safeZoom = Math.round(safeZoom * 100) / 100;
     this.globalConfig.lastZoomValue = safeZoom;
     //
     this.globalConfig.panelStates.left = {
@@ -155,6 +155,7 @@ const g_appState = {
   setDialogueState(newState, takeSnapshot = true) {
     const currentState = this.dialogue.state;
     this.dialogue.state = newState;
+    updateBottombar();
     if (currentState !== newState) {
       updateUI();
       Log.debug(`[Main] Dialogue state changed to: ${newState}`);
@@ -604,20 +605,6 @@ export function updateUI() {
     bottomBar.classList.add("display-none");
     bottombarToggle.classList.add("display-none");
   }
-  const saveDialogueButton = document.querySelector("#btn-save-dialogue");
-  if (g_appState.dialogue.state === DialogueState.UNSAVED) {
-    saveDialogueButton.classList.remove("disabled");
-  } else {
-    saveDialogueButton.classList.add("disabled");
-  }
-  const dialogueSettingsButton = document.querySelector(
-    "#btn-dialogue-settings",
-  );
-  if (g_appState.dialogue.data) {
-    dialogueSettingsButton.classList.remove("disabled");
-  } else {
-    dialogueSettingsButton.classList.add("disabled");
-  }
   ////
   document
     .querySelector("#add-start-node-button")
@@ -625,6 +612,47 @@ export function updateUI() {
       "display-none",
       !g_appState.globalConfig.showAddStartNodeButton,
     );
+  ////
+  updateBottombar();
+}
+
+let g_bottombarTimer = null;
+export function updateBottombar(isZoomUpdate) {
+  if (g_bottombarTimer !== null) return;
+  g_bottombarTimer = setTimeout(() => {
+    if (!isZoomUpdate) {
+      const saveDialogueButton = document.querySelector("#btn-save-dialogue");
+      if (g_appState.dialogue.state === DialogueState.UNSAVED) {
+        saveDialogueButton.classList.remove("disabled");
+      } else {
+        saveDialogueButton.classList.add("disabled");
+      }
+      const dialogueSettingsButton = document.querySelector(
+        "#btn-dialogue-settings",
+      );
+      if (g_appState.dialogue.data) {
+        dialogueSettingsButton.classList.remove("disabled");
+      } else {
+        dialogueSettingsButton.classList.add("disabled");
+      }
+    }
+    ///
+    const zoomValue = Math.round(NodeView.getZoomValue() * 100) / 100;
+    const numNodes = NodeView.getNumberOfNodes();
+    const nodeContainer = document.querySelector(".drawflow");
+    // const errors = nodeContainer.querySelectorAll(".field-error").length;
+    const errorNodes = nodeContainer.querySelectorAll(
+      ".node-body:has(.field-error)",
+    ).length;
+    const warningNodes = nodeContainer.querySelectorAll(
+      ".node-body:has(.field-warning)",
+    ).length;
+    const selectedNodes = g_appState.selection.selectedNodes.size;
+    //
+    const extraSectionDiv = document.querySelector("#bottombar-extra-section");
+    extraSectionDiv.innerHTML = `<span>zoom: ${zoomValue.toFixed(2)}</span><span>total nodes: ${numNodes}</span><span>selected: ${selectedNodes}</span><span>errors: ${errorNodes}</span><span>warnings: ${warningNodes}</span>`;
+    g_bottombarTimer = null;
+  }, 150);
 }
 
 async function onMenuEntryClicked(id) {
@@ -1277,7 +1305,6 @@ async function loadDialogue(dialogueId) {
     //   .querySelector("#sidebar-bottom-buttons")
     //   .classList.remove("display-none");
     let startNode = NodeView.getStartNodeElement();
-    Log.test(g_appState.dialogue.data.settings);
     if (
       !startNode &&
       g_appState.dialogue.data.settings.treeType === TreeType.DIALOGUE

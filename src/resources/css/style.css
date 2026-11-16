@@ -122,20 +122,26 @@ textarea:focus::placeholder {
   justify-content: space-between;
   overflow: hidden;
   font-size: 13px;
+  user-select: none;
   /*  */
   container-type: inline-size;
   container-name: bottombar-container;
 }
 
-/* #bottombar .extra-section {
+#bottombar #bottombar-extra-section {
   display: none;
+  opacity: 0.3;
+  font-size: 11px;
 }
 
-@container bottombar-container (min-width: 1000px) {
-  #bottombar .extra-section {
-    display: block;
+@container bottombar-container (min-width: 900px) {
+  #bottombar #bottombar-extra-section {
+    display: flex;
+    gap: 5px;
+    height: 100%;
+    align-items: center;
   }
-} */
+}
 
 #bottombar input {
   max-height: 14px;
@@ -173,6 +179,7 @@ textarea:focus::placeholder {
   width: 1px;
   height: 100%;
   opacity: 0.2;
+  display: inline-block;
 }
 
 #bottombar-left,

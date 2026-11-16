@@ -15,6 +15,7 @@ import * as Input from "./input.js";
 import { Zoom, Orientation, LineType, TreeType } from "./constants.js";
 import * as Toasts from "./toasts.js";
 import * as Log from "./logger.js";
+import { updateBottombar } from "../main.js";
 
 let g_appState;
 
@@ -50,8 +51,10 @@ export function init(appState, zoomValue) {
 
       if (e.deltaY < 0) {
         g_appState.editor.zoom_in();
+        updateBottombar(true);
       } else {
         g_appState.editor.zoom_out();
+        updateBottombar(true);
       }
     },
     { passive: false },
@@ -88,6 +91,15 @@ export function isActive() {
   return true;
 }
 
+export function getNumberOfNodes() {
+  const nodes =
+    g_appState.editor.drawflow.drawflow[g_appState.editor.module].data;
+  if (!nodes) return 0;
+  return Object.keys(
+    g_appState.editor.drawflow.drawflow[g_appState.editor.module].data,
+  ).length;
+}
+
 //////////////////////////////////////////////////////////////////////////////
 // ZOOM //////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
@@ -101,6 +113,7 @@ function setZoomValue(value) {
   editor.zoom_last_value = editor.zoom;
   editor.zoom = value;
   editor.zoom_refresh();
+  updateBottombar(true);
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -1157,7 +1170,10 @@ export function selectNodeElement(
   const nodeInfo = g_appState.editor.getNodeFromId(id);
   g_appState.selection.selectedNodes.set(id, nodeElement);
   Inspector.nodeElementSelected(nodeElement, nodeInfo);
-  if (updateMenu) Menu.updateMenu();
+  if (updateMenu) {
+    Menu.updateMenu();
+    updateBottombar();
+  }
 }
 
 function unselectNodeElement(nodeElement) {
@@ -1179,6 +1195,7 @@ function unselectNodeElement(nodeElement) {
     Log.error(error);
   }
   Menu.updateMenu();
+  updateBottombar();
 }
 
 function resetSelectionState() {
@@ -1430,6 +1447,7 @@ export function duplicateSelectedNodes(mouseCoords) {
     }
   });
   Menu.updateMenu();
+  updateBottombar();
 }
 
 export async function copySelectedNodesToClipboard() {
@@ -1610,6 +1628,7 @@ export async function pasteNodesFromClipboard(mouseCoords) {
       }
     });
     Menu.updateMenu();
+    updateBottombar();
   } catch (error) {
     Log.error(error);
   }
