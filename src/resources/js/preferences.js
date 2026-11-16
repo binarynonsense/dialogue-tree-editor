@@ -173,7 +173,7 @@ export function open(appState, updateUI) {
     row = document.createElement("tr");
     row.innerHTML = `
       <td>
-        On dialogue load, center on
+        On tree load, center on
       </td>
       <td>
         <select id="preferences-center-on-select">
