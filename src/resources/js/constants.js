@@ -22,9 +22,9 @@ export const Extension = {
 export const Zoom = {
   DEFAULT: 0.7,
   MIN: 0.2,
-  MAX: 1.6,
+  MAX: 1.8,
   //
-  DELTA: 0.1,
+  DELTA: 0.05,
 };
 
 export const Orientation = {

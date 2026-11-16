@@ -55,8 +55,8 @@ export async function loadGlobalConfig() {
         result.lastZoomValue = Zoom.DEFAULT;
       } else {
         // avoid underflows/overflows and limit to 1 decimal
-        let safeZoom = Math.round(result.lastZoomValue * 100) / 100;
-        safeZoom = Math.round(safeZoom * 10) / 10;
+        let safeZoom = Math.round(result.lastZoomValue * 1000) / 1000;
+        safeZoom = Math.round(safeZoom * 100) / 100;
         result.lastZoomValue = safeZoom;
         // clamp
         result.lastZoomValue = Math.max(
