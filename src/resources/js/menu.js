@@ -184,7 +184,7 @@ function updateRecentDialogues() {
       const id = g_appState.project.data.recentDialogueIds[index];
       items.push({
         id: "recentDialogue_" + id,
-        text: id + Extension.TOOL_DIALOGUE,
+        text: id + "." + Extension.TOOL_DIALOGUE,
       });
     }
     recentEntry.menuItems = items;
