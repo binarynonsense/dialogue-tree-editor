@@ -25,6 +25,7 @@ import {
   Extension,
   Orientation,
   TreeType,
+  Zoom,
 } from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
@@ -526,6 +527,15 @@ async function init() {
     selectDialogue();
   });
 
+  const ZoomInButton = document.querySelector("#btn-zoom-in");
+  ZoomInButton.addEventListener("click", () => {
+    NodeView.ZoomIn();
+  });
+  const ZoomOutButton = document.querySelector("#btn-zoom-out");
+  ZoomOutButton.addEventListener("click", () => {
+    NodeView.ZoomOut();
+  });
+
   const versionSpan = document.querySelector("#bottombar-version");
   versionSpan.textContent = `v${NL_APPVERSION}`;
 
@@ -638,6 +648,19 @@ export function updateBottombar(isZoomUpdate) {
     }
     ///
     const zoomValue = Math.round(NodeView.getZoomValue() * 100) / 100;
+    const ZoomInButton = document.querySelector("#btn-zoom-in");
+    const ZoomOutButton = document.querySelector("#btn-zoom-out");
+    ZoomInButton.classList.toggle(
+      "disabled",
+      !g_appState.dialogue.data || zoomValue <= Zoom.MIN,
+    );
+    ZoomOutButton.classList.toggle(
+      "disabled",
+      !g_appState.dialogue.data || zoomValue >= Zoom.MAX,
+    );
+    ////
+    const extraSectionDiv = document.querySelector("#bottombar-extra-section");
+    //
     const numNodes = NodeView.getNumberOfNodes();
     const nodeContainer = document.querySelector(".drawflow");
     // const errors = nodeContainer.querySelectorAll(".field-error").length;
@@ -649,7 +672,7 @@ export function updateBottombar(isZoomUpdate) {
     ).length;
     const selectedNodes = g_appState.selection.selectedNodes.size;
     //
-    const extraSectionDiv = document.querySelector("#bottombar-extra-section");
+
     extraSectionDiv.innerHTML = `<span>zoom: ${zoomValue.toFixed(2)}</span><span>total nodes: ${numNodes}</span><span>selected: ${selectedNodes}</span><span>errors: ${errorNodes}</span><span>warnings: ${warningNodes}</span>`;
     g_bottombarTimer = null;
   }, 150);
@@ -750,12 +773,11 @@ async function onMenuEntryClicked(id) {
   } else if (id === "viewCenterSelectedNode") {
     NodeView.centerViewOnSelectedNode();
   } else if (id === "viewZoomIn") {
-    g_appState.editor.zoom_in();
+    NodeView.ZoomIn();
   } else if (id === "viewZoomOut") {
-    g_appState.editor.zoom_out();
+    NodeView.ZoomOut();
   } else if (id === "viewZoomReset") {
-    g_appState.editor.zoom = 0.7;
-    g_appState.editor.zoom_refresh();
+    NodeView.ZoomReset();
   } else if (id === "toggleLeftPanel") {
     toggleLeftPanel();
   } else if (id === "toggleBottomBar") {

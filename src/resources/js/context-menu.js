@@ -385,15 +385,22 @@ const g_basicMenu = [
         customData: "needsDialogue",
       },
       { type: "separator" },
-      { id: "viewZoomIn", label: "Zoom In", customData: "needsDialogue" },
+      {
+        id: "viewZoomIn",
+        label: "Zoom In",
+        shortcut: "Ctrl++",
+        customData: "needsDialogue",
+      },
       {
         id: "viewZoomOut",
         label: "Zoom Out",
+        shortcut: "Ctrl+-",
         customData: "needsDialogue",
       },
       {
         id: "viewZoomReset",
         label: "Reset Zoom",
+        shortcut: "Ctrl+0",
         customData: "needsDialogue",
       },
     ],

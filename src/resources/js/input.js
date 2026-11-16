@@ -57,6 +57,17 @@ export function init(appState) {
       g_appState.redo();
     }
     ///
+    else if (event.ctrlKey && eventKey === "+") {
+      event.preventDefault();
+      NodeView.ZoomIn();
+    } else if (event.ctrlKey && eventKey === "-") {
+      event.preventDefault();
+      NodeView.ZoomOut();
+    } else if (event.ctrlKey && eventKey === "0") {
+      event.preventDefault();
+      NodeView.ZoomReset();
+    }
+    ///
     else if (event.ctrlKey && eventKey === "a") {
       // handled also avobe for global
       NodeView.selectAllNodes();

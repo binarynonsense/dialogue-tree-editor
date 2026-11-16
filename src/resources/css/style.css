@@ -136,6 +136,7 @@ textarea:focus::placeholder {
     background-color: #333;
     color: #777;
     padding: 3px;
+    text-wrap: nowrap;
   }
 }
 

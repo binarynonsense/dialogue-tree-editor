@@ -50,11 +50,9 @@ export function init(appState, zoomValue) {
       e.preventDefault();
 
       if (e.deltaY < 0) {
-        g_appState.editor.zoom_in();
-        updateBottombar(true);
+        ZoomIn();
       } else {
-        g_appState.editor.zoom_out();
-        updateBottombar(true);
+        ZoomOut();
       }
     },
     { passive: false },
@@ -113,6 +111,22 @@ function setZoomValue(value) {
   editor.zoom_last_value = editor.zoom;
   editor.zoom = value;
   editor.zoom_refresh();
+  updateBottombar(true);
+}
+
+export function ZoomOut() {
+  g_appState.editor.zoom_out();
+  updateBottombar(true);
+}
+
+export function ZoomIn() {
+  g_appState.editor.zoom_in();
+  updateBottombar(true);
+}
+
+export function ZoomReset() {
+  g_appState.editor.zoom = Zoom.DEFAULT;
+  g_appState.editor.zoom_refresh();
   updateBottombar(true);
 }
 
