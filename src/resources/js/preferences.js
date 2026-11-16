@@ -235,7 +235,7 @@ export function open(appState, updateUI) {
     row = document.createElement("tr");
     row.innerHTML = `
       <td>
-        Show "Start Node" button in "Add Node" list
+        Include "Start" in "Add Node" lists
       </td>
       <td>
         <select id="preferences-show-add-start">
