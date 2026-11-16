@@ -13,7 +13,7 @@ import * as Modals from "./modals/modals.js";
 import * as NodeView from "./node-view.js";
 
 import * as Log from "./logger.js";
-import { Orientation } from "./constants.js";
+import { Orientation, TreeType } from "./constants.js";
 
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////
@@ -145,12 +145,32 @@ export function open(appState, updateUI) {
     let row = document.createElement("tr");
     row.innerHTML = `
       <td>
+        Tree type
+      </td>
+      <td>
+        <select id="settings-tree-type">
+          <option value="${TreeType.DIALOGUE}">Dialogue</option>
+          <option value="${TreeType.CUSTOM}">Custom</option>
+        </select>
+      </td>
+    `;
+    tbody.appendChild(row);
+    const treeTypeSelect = row.querySelector("#settings-tree-type");
+    treeTypeSelect.value = g_appState.dialogue.data.settings.treeType;
+    treeTypeSelect.addEventListener("change", (event) => {
+      g_tempSettings.treeType = event.target.value;
+      checkValues();
+    });
+    //////////////
+    row = document.createElement("tr");
+    row.innerHTML = `
+      <td>
         Tree orientation
       </td>
       <td>
         <select id="settings-orientation-select">
-          <option value="horizontal">Horizontal</option>
-          <option value="vertical">Vertical</option>
+          <option value="${Orientation.HORIZONTAL}">Horizontal</option>
+          <option value="${Orientation.VERTICAL}">Vertical</option>
         </select>
       </td>
     `;
@@ -160,29 +180,6 @@ export function open(appState, updateUI) {
       g_appState.dialogue.data.settings.orientation || Orientation.HORIZONTAL;
     orientationSelect.addEventListener("change", (event) => {
       g_tempSettings.orientation = event.target.value;
-      checkValues();
-    });
-    //////////////
-    row = document.createElement("tr");
-    row.innerHTML = `
-      <td>
-        Allow deleting the "Start" node
-      </td>
-      <td>
-        <select id="settings-delete-start-allowed">
-          <option value="true">True</option>
-          <option value="false">False</option>
-        </select>
-      </td>
-    `;
-    tbody.appendChild(row);
-    const deleteStartAllowedSelect = row.querySelector(
-      "#settings-delete-start-allowed",
-    );
-    deleteStartAllowedSelect.value =
-      g_appState.dialogue.data.settings.deleteStartAllowed;
-    deleteStartAllowedSelect.addEventListener("change", (event) => {
-      g_tempSettings.deleteStartAllowed = event.target.value === "true";
       checkValues();
     });
     //////////////

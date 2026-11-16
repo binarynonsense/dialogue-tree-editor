@@ -12,7 +12,7 @@ import * as Blackboard from "./blackboard.js";
 import * as Modals from "./modals/modals.js";
 import * as Menu from "./menu.js";
 import * as Input from "./input.js";
-import { Zoom, Orientation, LineType } from "./constants.js";
+import { Zoom, Orientation, LineType, TreeType } from "./constants.js";
 import * as Toasts from "./toasts.js";
 import * as Log from "./logger.js";
 
@@ -504,7 +504,7 @@ export function onDeleteKeyDown() {
       if (
         nodes[id].name !== "start" ||
         editor.getNodesFromName("start").length > 1 ||
-        g_appState.dialogue.data.settings.deleteStartAllowed
+        g_appState.dialogue.data.settings.treeType !== TreeType.DIALOGUE
       ) {
         removeNode(nodeElement, id);
       } else {

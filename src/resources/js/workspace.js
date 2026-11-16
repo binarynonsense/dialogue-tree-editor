@@ -6,7 +6,7 @@
  */
 
 import * as Path from "./path-utils.js";
-import { Extension, Orientation } from "./constants.js";
+import { Extension, Orientation, TreeType } from "./constants.js";
 import * as Log from "./logger.js";
 
 function isValidObject(text) {
@@ -192,8 +192,11 @@ export async function getDataInDialogueFile(
       ) {
         data.settings.orientation = Orientation.HORIZONTAL;
       }
-      if (typeof data.settings.deleteStartAllowed !== "boolean") {
-        data.settings.deleteStartAllowed = false;
+      if (
+        data.settings.treeType !== TreeType.DIALOGUE &&
+        data.settings.treeType !== TreeType.CUSTOM
+      ) {
+        data.settings.treeType = TreeType.DIALOGUE;
       }
       //
       let didModify = false;

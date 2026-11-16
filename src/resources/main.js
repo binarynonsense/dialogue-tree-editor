@@ -20,7 +20,12 @@ import * as DialogueList from "./js/dialogue-list.js";
 import * as Preferences from "./js/preferences.js";
 import * as DialogueSettings from "./js/dialogue-settings.js";
 import * as Nodes from "./js/nodes/nodes.js";
-import { DialogueState, Extension, Orientation } from "./js/constants.js";
+import {
+  DialogueState,
+  Extension,
+  Orientation,
+  TreeType,
+} from "./js/constants.js";
 import * as Log from "./js/logger.js";
 
 const g_appName = "ADTE - Dialogue Tree Editor";
@@ -1272,7 +1277,11 @@ async function loadDialogue(dialogueId) {
     //   .querySelector("#sidebar-bottom-buttons")
     //   .classList.remove("display-none");
     let startNode = NodeView.getStartNodeElement();
-    if (!startNode && !g_appState.dialogue.data.settings.deleteStartAllowed) {
+    Log.test(g_appState.dialogue.data.settings);
+    if (
+      !startNode &&
+      g_appState.dialogue.data.settings.treeType === TreeType.DIALOGUE
+    ) {
       Log.warning("The dialogue didn't have a Start node, adding it.");
       Toasts.show("The dialogue didn't have a Start node, adding it.", 3000);
       Nodes.addNewNodeInNodeView(Nodes.Type.START);
@@ -1284,7 +1293,7 @@ async function loadDialogue(dialogueId) {
         NodeView.selectNodeElement(startNode);
         NodeView.centerViewOnSelectedNode();
       } else {
-        // coming from deleteStartAllowed?
+        // coming from custom tree type?
         NodeView.centerViewOnNodes(false);
       }
     } else {

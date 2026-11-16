@@ -38,3 +38,8 @@ export const LineType = {
   STRAIGHT: "straight",
   HYBRID: "hybrid",
 };
+
+export const TreeType = {
+  DIALOGUE: "dialogue",
+  CUSTOM: "custom",
+};
