@@ -145,6 +145,36 @@ textarea:focus::placeholder {
   pointer-events: none;
 }
 
+#bottombar i {
+  color: #aaa;
+}
+#bottombar i:hover {
+  color: #ccc;
+  transform: scale(1.1);
+  cursor: pointer;
+}
+#bottombar i:active {
+  transform: scale(0.9);
+}
+#bottombar i.disabled {
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+#bottombar i.vertical {
+  transform: rotate(90deg);
+}
+#bottombar i:active.vertical {
+  transform: rotate(90deg) scale(0.9);
+}
+
+.bottombar-separator {
+  background-color: #ccc;
+  width: 1px;
+  height: 100%;
+  opacity: 0.2;
+}
+
 #bottombar-left,
 #bottombar-right {
   display: flex;
@@ -154,40 +184,11 @@ textarea:focus::placeholder {
   justify-content: center;
   min-width: 0;
 }
+
 #bottombar-left {
   justify-content: flex-start;
   flex-grow: 1;
   min-width: 0;
-}
-
-#bottombar-left i {
-  color: #aaa;
-}
-#bottombar-left i:hover {
-  color: #ccc;
-  transform: scale(1.1);
-  cursor: pointer;
-}
-#bottombar-left i:active {
-  transform: scale(0.9);
-}
-#bottombar-left i.disabled {
-  opacity: 0.2;
-  pointer-events: none;
-}
-
-#bottombar-left i.vertical {
-  transform: rotate(90deg);
-}
-#bottombar-left i:active.vertical {
-  transform: rotate(90deg) scale(0.9);
-}
-
-.bottombar-separator {
-  background-color: #ccc;
-  width: 1px;
-  height: 100%;
-  opacity: 0.2;
 }
 
 .bottombar-left-text {
