@@ -35,6 +35,11 @@ export async function showExportProjectModal(
         </div>
 
         <div class="modal-field">
+            <label>Add .json extension</label>
+            <input type="checkbox" id="add-json-ext" checked style="cursor: pointer;" />
+        </div>
+
+        <div class="modal-field">
             <label>Export Project Blackboard</label>
             <input type="checkbox" id="export-blackboard" checked style="cursor: pointer;" />
         </div>
@@ -63,6 +68,7 @@ export async function showExportProjectModal(
   const browseBtn = window.querySelector("#btn-browse");
   const exportBtn = window.querySelector("#btn-export");
   const cancelBtn = window.querySelector("#btn-cancel");
+  const jsonExtCheckbox = window.querySelector("#add-json-ext");
   const blackboardCheckbox = window.querySelector("#export-blackboard");
   const dialoguesSelect = window.querySelector("#export-dialogues");
 
@@ -96,6 +102,7 @@ export async function showExportProjectModal(
   exportBtn.addEventListener("click", () => {
     const result = {
       folderPath: selectedPath,
+      addJsonExtension: jsonExtCheckbox.checked,
       exportBlackboard: blackboardCheckbox.checked,
       exportDialogues: dialoguesSelect.value,
       exportSelectedNames: Array.from(

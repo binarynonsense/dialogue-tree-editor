@@ -1058,8 +1058,11 @@ async function exportProject() {
         };
         const filePath = Path.join(
           result.folderPath,
-          "project." + Extension.EXPORTED_BLACKBOARD,
+          "project." +
+            Extension.EXPORTED_BLACKBOARD +
+            (result.addJsonExtension ? ".json" : ""),
         );
+        Log.test(filePath);
         const json = JSON.stringify(outData, null, 2);
         await Neutralino.filesystem.writeFile(filePath, json);
         didExportProject = true;
@@ -1096,7 +1099,13 @@ async function exportProject() {
       }
       let failed = 0;
       for (const dialogueId of dialogueList) {
-        if (!(await exportDialogue(result.folderPath, dialogueId))) {
+        if (
+          !(await exportDialogue(
+            result.folderPath,
+            dialogueId,
+            result.addJsonExtension,
+          ))
+        ) {
           failed++;
         }
       }
@@ -1122,7 +1131,7 @@ async function exportProject() {
     },
   );
 
-  async function exportDialogue(destFolderPath, dialogueId) {
+  async function exportDialogue(destFolderPath, dialogueId, addJsonExtension) {
     try {
       const { data } =
         (await Workspace.getDataInDialogueFile(
@@ -1194,7 +1203,10 @@ async function exportProject() {
         let json = JSON.stringify(outData, null, 2);
         let filePath = Path.join(
           destFolderPath,
-          dialogueId + "." + Extension.EXPORTED_DIALOGUE,
+          dialogueId +
+            "." +
+            Extension.EXPORTED_DIALOGUE +
+            (addJsonExtension ? ".json" : ""),
         );
         await Neutralino.filesystem.writeFile(filePath, json);
         Log.debug(`[Main] Dialogue tree exported to "${filePath}".`);
@@ -1203,7 +1215,10 @@ async function exportProject() {
         json = JSON.stringify(localization, null, 2);
         filePath = Path.join(
           destFolderPath,
-          dialogueId + "." + Extension.EXPORTED_LOCALIZATION,
+          dialogueId +
+            "." +
+            Extension.EXPORTED_LOCALIZATION +
+            (addJsonExtension ? ".json" : ""),
         );
         await Neutralino.filesystem.writeFile(filePath, json);
         Log.debug(`[Main] Dialogue text exported to "${filePath}".`);
