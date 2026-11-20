@@ -24,6 +24,7 @@
     "window.*",
     "filesystem.*",
     "clipboard.*",
+    "resources.readFile",
     "os.open",
     "os.showOpenDialog",
     "os.showSaveDialog",
