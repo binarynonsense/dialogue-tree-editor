@@ -181,9 +181,9 @@ const g_appState = {
       document
         .querySelector("#sidebar-node-buttons")
         .classList.add("display-none");
-      document
-        .querySelector("#sidebar-bottom-buttons")
-        .classList.add("display-none");
+      // document
+      //   .querySelector("#sidebar-bottom-buttons")
+      //   .classList.add("display-none");
     } else {
       updateUI();
     }
