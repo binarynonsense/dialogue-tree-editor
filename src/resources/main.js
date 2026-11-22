@@ -1666,6 +1666,13 @@ Toastify
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
+- choice condition type: disable, unavailable (can see but not click)...
+
+- preferences:
+  - choice nodes don't check connection requirements
+  - general and export sections?
+  - export: json extension?...
+
 ----- BUGS ------
 
 - 
