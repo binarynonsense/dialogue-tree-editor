@@ -1666,7 +1666,8 @@ Toastify
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- choice condition type: disable, unavailable (can see but not click)...
+- choice condition type: available (false = don't add to list), selectable
+ (false = can see but not click)...
 
 - preferences:
   - choice nodes don't check connection requirements
