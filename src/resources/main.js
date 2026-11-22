@@ -1671,8 +1671,6 @@ Toastify
 
 - preferences:
   - choice nodes don't check connection requirements
-  - general and export sections?
-  - export: json extension?...
 
 ----- BUGS ------
 
