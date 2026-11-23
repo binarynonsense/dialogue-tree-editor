@@ -1666,6 +1666,8 @@ Toastify
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
+- export anchors: dictionary anchor to node id? 
+
 - choice condition type: available (false = don't add to list), selectable
  (false = can see but not click)...
 
