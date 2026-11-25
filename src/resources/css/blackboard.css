@@ -179,23 +179,6 @@
   margin-left: 4px;
 }
 
-.bb-extrarow-toggle-btn {
-  background: none;
-  border: none;
-  color: #666;
-  cursor: pointer;
-  padding: 4px;
-  font-size: 16px;
-  margin-left: 6px;
-  transition: color 0.2s;
-  user-select: none;
-}
-
-.bb-extrarow-toggle-btn:hover,
-.bb-extrarow-toggle-btn.has-content {
-  color: #fff;
-}
-
 .bb-content {
   flex: 1;
   overflow-y: auto;
@@ -239,6 +222,11 @@
 .bb-id-wrapper {
   display: flex;
   align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.bb-id-wrapper div {
   width: 100%;
 }
 
@@ -396,7 +384,6 @@
   cursor: pointer;
   padding: 4px;
   font-size: 16px;
-  margin-left: 6px;
   transition: color 0.2s;
   user-select: none;
 }

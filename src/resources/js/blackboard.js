@@ -449,13 +449,17 @@ function renderCurrentTabContent() {
 // VARIABLES TAB /////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
+const m_variableColumnsCount = 5;
+
 function renderVariablesTabContent() {
   const tableHeader = document.getElementById("bb-table-header");
   const tbody = document.getElementById("bb-variable-list");
   if (!tbody || !tableHeader) return;
 
   const isDialogue = g_currentTab === Tab.DIALOGUE_VARIABLES;
-  const totalColumns = isDialogue ? 5 : 4;
+  const totalColumns = isDialogue
+    ? m_variableColumnsCount
+    : m_variableColumnsCount - 1;
   const variables = isDialogue
     ? g_tempDialogueVariables
     : g_tempProjectVariables;
@@ -464,7 +468,7 @@ function renderVariablesTabContent() {
   tableHeader.innerHTML = `
     <th><div class="bb-table-id">Variable ID <i class="fa-solid fa-circle-plus bb-btn-create" title="Create New"></i></div></th>
     <th>Type</th>
-    ${isDialogue ? `<th>Default Value</th>` : ""}
+    ${isDialogue ? `<th>Internal / Default Value</th>` : ""}
     <th>Write</th>
     <th>Actions</th>
   `;
@@ -476,7 +480,9 @@ function renderVariablesTabContent() {
     .filter((item) => item.variable.id.toLowerCase().includes(g_filterText));
 
   if (visibleVariables.length === 0) {
-    const columnsSpan = isDialogue ? 5 : 4;
+    const columnsSpan = isDialogue
+      ? m_variableColumnsCount
+      : m_variableColumnsCount - 1;
     tbody.innerHTML = `<tr><td colspan="${columnsSpan}">No variables matched the criteria.</td></tr>`;
     return;
   }
@@ -514,7 +520,7 @@ function renderVariablesTabContent() {
           <button class="bb-extrarow-toggle-btn ${variable.type !== "choice" ? "display-none" : ""}" id="bb-toggle-choice-options-${index}" title="Toggle Choice Options"><i class="fa-solid fa-bars"></i></button>
         </div>
       </td>
-      ${isDialogue ? `<td><div id="bb-default-val-container-${index}"></div></td>` : ""}
+      ${isDialogue ? `<td><div class="bb-id-wrapper"><input type="checkbox" class="bb-check-internal" ${variable.isInternal ? "checked" : ""} data-index="${index}"><div id="bb-default-val-container-${index}"></div></div></td>` : ""}
       <td><input type="checkbox" class="bb-check-write" ${variable.canWrite ? "checked" : ""} data-index="${index}"></td>
             <td>
         <button class="bb-btn-used" data-index="${index}" title="Find references"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -691,6 +697,19 @@ function renderVariablesTabContent() {
       markAsUnsaved();
       // onVariableChanged(idx, "type", newValue, oldValue);
     });
+
+    if (isDialogue)
+      mainRow
+        .querySelector(".bb-check-internal")
+        .addEventListener("change", (e) => {
+          const idx = parseInt(e.target.dataset.index);
+          const oldValue = variables[idx].isInternal;
+          const newValue = e.target.checked;
+          variables[idx].isInternal = newValue;
+          renderDefaultVariableValueInput(mainRow, variables[idx], idx);
+          markAsUnsaved();
+          // onVariableChanged(idx, "canWrite", newValue, oldValue);
+        });
 
     mainRow.querySelector(".bb-check-write").addEventListener("change", (e) => {
       const idx = parseInt(e.target.dataset.index);
@@ -886,7 +905,9 @@ function renderDefaultVariableValueInput(rowElement, variable, index) {
   );
   if (!container) return;
 
-  if (variable.type === "bool") {
+  if (!variable.isInternal) {
+    container.innerHTML = ``;
+  } else if (variable.type === "bool") {
     container.innerHTML = `<input type="checkbox" class="bb-input-value-bool" ${variable.default_value ? "checked" : ""}>`;
     container
       .querySelector(".bb-input-value-bool")
@@ -1669,6 +1690,7 @@ function createNewVariable() {
     id: uniqueId,
     type: "text",
     canWrite: true,
+    isInternal: isDialogue ? true : false,
     description: "",
   };
   if (isDialogue) newVar.default_value = "";
