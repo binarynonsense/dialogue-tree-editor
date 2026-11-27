@@ -67,7 +67,7 @@ Also, I didn't want to depend on npm/neu to work with Neutralino and build the r
 
 <table align="center">  
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/cd6cdee1-5504-484a-b589-04f4dc90f690" /></td>
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/86355cdf-df65-4f4e-90a7-9b41d622995d" /></td> 
     <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/c95551a0-3f67-405d-949d-30f73f6c84ca" /></td>
   </tr>
   <tr>
@@ -79,6 +79,6 @@ Also, I didn't want to depend on npm/neu to work with Neutralino and build the r
     <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/72795551-f02e-4a55-9e85-56a1ac598b44" /></td>       
   </tr>
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/636f5250-56fb-4d4f-b91b-6fa043d26525" /></td>       
+    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/2de7f6ff-c384-4aef-b988-30b9b69b1263" /></td>       
   </tr>
 </table>
