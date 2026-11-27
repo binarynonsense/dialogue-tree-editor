@@ -57,3 +57,11 @@ jobs:
           TITLE_NAME="v${{ env.RELEASE_VERSION }}"
           FILES="./dist/ADTE_Windows.zip ./dist/ADTE_Linux.zip"
           gh release create "$TAG_NAME" --title "$TITLE_NAME" --draft --prerelease --repo "$TARGET_REPO" $FILES || gh release upload "$TAG_NAME" $FILES --clobber --repo "$TARGET_REPO"
+
+          if gh release view "$TAG_NAME" --repo "$TARGET_REPO" >/dev/null 2>&1; then
+            echo "Release $TAG_NAME exists. Updating assets..."
+            gh release upload "$TAG_NAME" $FILES --clobber --repo "$TARGET_REPO"
+          else
+            echo "Creating new draft release $TAG_NAME..."
+            gh release create "$TAG_NAME" --title "$TITLE_NAME" --draft --prerelease --repo "$TARGET_REPO" $FILES
+          fi
