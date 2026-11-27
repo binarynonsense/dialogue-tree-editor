@@ -20,7 +20,7 @@ jobs:
       - name: SET VERSION
         shell: bash
         run: |
-          APP_VERSION=$(jq -r .version neutralino.config.json)         
+          APP_VERSION=$(jq -r .version ./src/neutralino.config.json)         
           echo "RELEASE_VERSION=$APP_VERSION" >> $GITHUB_ENV
 
       - name: BUILD
