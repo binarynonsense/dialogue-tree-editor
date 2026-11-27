@@ -12,6 +12,9 @@ jobs:
         os: [windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: CONFIGURE GIT
+        run: git config --global core.autocrlf false
+
       - name: CHECKOUT
         uses: actions/checkout@v6
         with:
