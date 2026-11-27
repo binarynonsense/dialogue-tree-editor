@@ -30,10 +30,10 @@ jobs:
       - name: PREPARE FILES
         shell: bash
         run: |
-          cp ./dist/DialogueTreeEditor.exe ./dist/ADTE_Windows/DialogueTreeEditor.exe
-          cp ./dist/resources.neu ./dist/ADTE_Windows/resources.neu
-          cp ./dist/DialogueTreeEditor_x64 ./dist/ADTE_Linux/DialogueTreeEditor_x64
-          cp ./dist/resources.neu ./dist/ADTE_Linux/resources.neu
+          cp -r ./dist/DialogueTreeEditor.exe ./dist/ADTE_Windows/
+          cp -r ./dist/resources.neu ./dist/ADTE_Windows/
+          cp -r ./dist/DialogueTreeEditor_x64 ./dist/ADTE_Linux/
+          cp -r ./dist/resources.neu ./dist/ADTE_Linux/
 
       - name: PREPARE ZIPS
         shell: bash
