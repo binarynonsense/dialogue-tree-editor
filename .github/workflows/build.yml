@@ -35,7 +35,7 @@ jobs:
           cp ./dist/DialogueTreeEditor_x64 ./dist/ADTE_Linux/DialogueTreeEditor_x64
           cp ./dist/resources.neu ./dist/ADTE_Linux/resources.neu
 
-      - name: PREPARE ZIPS (WINDOWS)
+      - name: PREPARE ZIPS
         shell: bash
         run: |
           cd ./dist
@@ -49,6 +49,6 @@ jobs:
         run: |
           TARGET_REPO="${{ github.repository }}"
           TAG_NAME="v${{ env.RELEASE_VERSION }}"
-          TITLE_NAME="v${{ env.RELEASE_VERSION }} (windows)"
+          TITLE_NAME="v${{ env.RELEASE_VERSION }}"
           FILES="./dist/ADTE_Windows.zip ./dist/ADTE_Linux.zip"
           gh release create "$TAG_NAME" --title "$TITLE_NAME" --draft --prerelease --repo "$TARGET_REPO" $FILES || gh release upload "$TAG_NAME" $FILES --clobber --repo "$TARGET_REPO"
