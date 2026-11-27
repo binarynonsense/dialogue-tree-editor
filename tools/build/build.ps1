@@ -61,7 +61,12 @@ foreach ($File in $Files) {
 }
 
 # Organize the array of PS objects alphabetically (needed to follow the asar specification)
-$SortedItems = $RawItems | Sort-Object SortKey
+#$SortedItems = $RawItems | Sort-Object SortKey
+[System.Array]::Sort($RawItems, [System.Comparison[object]]{
+    param($a, $b)
+    [string]::CompareOrdinal($a.SortKey, $b.SortKey)
+})
+$SortedItems = $RawItems
 
 # Generate the asar header
 $AsarFilesMap = [ordered]@{}
