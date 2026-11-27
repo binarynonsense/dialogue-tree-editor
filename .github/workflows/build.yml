@@ -1,0 +1,54 @@
+name: Build ADTE
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: CHECKOUT
+        uses: actions/checkout@v6
+        with:
+          repository: binarynonsense/dialogue-tree-editor
+
+      - name: SET VERSION
+        shell: bash
+        run: |
+          APP_VERSION=$(jq -r .version neutralino.config.json)         
+          echo "RELEASE_VERSION=$APP_VERSION" >> $GITHUB_ENV
+
+      - name: BUILD
+        shell: bash
+        run: ./tools/build.sh
+
+      - name: PREPARE FILES
+        shell: bash
+        run: |
+          cp ./dist/DialogueTreeEditor.exe ./dist/ADTE_Windows/DialogueTreeEditor.exe
+          cp ./dist/resources.neu ./dist/ADTE_Windows/resources.neu
+          cp ./dist/DialogueTreeEditor_x64 ./dist/ADTE_Linux/DialogueTreeEditor_x64
+          cp ./dist/resources.neu ./dist/ADTE_Linux/resources.neu
+
+      - name: PREPARE ZIPS (WINDOWS)
+        shell: bash
+        run: |
+          cd ./dist
+          7z a ./ADTE_Windows.zip ./ADTE_Windows
+          7z a ./ADTE_Linux.zip ./ADTE_Linux
+
+      - name: RELEASE
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TARGET_REPO="${{ github.repository }}"
+          TAG_NAME="v${{ env.RELEASE_VERSION }}"
+          TITLE_NAME="v${{ env.RELEASE_VERSION }} (windows)"
+          FILES="./dist/ADTE_Windows.zip ./dist/ADTE_Linux.zip"
+          gh release create "$TAG_NAME" --title "$TITLE_NAME" --draft --prerelease --repo "$TARGET_REPO" $FILES || gh release upload "$TAG_NAME" $FILES --clobber --repo "$TARGET_REPO"
