@@ -10,7 +10,7 @@
 
 .ctx-menu {
   position: absolute;
-  background: var(--ctx-bg);
+  background-color: var(--ctx-bg);
   border: 1px solid var(--ctx-border);
   box-shadow: 0px 4px 10px var(--ctx-shadow);
   border-radius: 0px;

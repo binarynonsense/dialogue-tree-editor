@@ -146,7 +146,7 @@ function initCustomSelectionHandling() {
       .drawflow-selection-box {
         position: absolute;
         border: 1px dashed #007bff;
-        background: rgba(0, 123, 255, 0.15);
+        background-color: rgba(0, 123, 255, 0.15);
         pointer-events: none;
         z-index: 100;
         display: none;
