@@ -444,18 +444,14 @@ async function init() {
 
   ///////////////////
 
-  if (g_appState.globalConfig.panelStates.left) {
-    if (g_appState.globalConfig.panelStates.left.hidden) {
-      disableLeftPanel();
-    } else {
-      enableLeftPanel();
-    }
+  if (g_appState.globalConfig.panelStates.left.hidden) {
+    disableLeftPanel();
+  } else {
+    enableLeftPanel();
   }
-  if (g_appState.globalConfig.panelStates.bottom) {
-    if (g_appState.globalConfig.panelStates.bottom.hidden) {
-      disableBottombar();
-    } else enableBottombar();
-  }
+  if (g_appState.globalConfig.panelStates.bottom.hidden) {
+    disableBottombar();
+  } else enableBottombar();
   document.documentElement.style.setProperty(
     "--sidebar-right-width",
     g_rightPanelWidth,
