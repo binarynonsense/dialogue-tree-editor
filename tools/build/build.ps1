@@ -60,7 +60,8 @@ foreach ($File in $Files) {
     $RawItems += [PSCustomObject]@{ SortKey = $RelPath; RelPath = $RelPath; FullPath = $File.FullName; Size = [int]$File.Length }
 }
 
-# Organize the array of PS objects alphabetically (needed to follow the asar specification)
+# Organize the array of PS objects alphabetically 
+# needed to follow the asar specification
 #$SortedItems = $RawItems | Sort-Object SortKey
 # I'm now using .NET's ordinal sorting, just in case, as Sort-Object uses locale sort rules that I read may not be compatible with the asar specification
 [System.Array]::Sort($RawItems, [System.Comparison[object]]{
