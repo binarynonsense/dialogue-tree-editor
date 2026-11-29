@@ -27,7 +27,7 @@ export function setMenu(menuType, appState) {
       g_currentMenu = structuredClone(g_baseMenu);
       break;
   }
-  Neutralino.window.setMainMenu(g_currentMenu);
+  setMainMenu(g_currentMenu);
   updateMenu();
 }
 
@@ -36,7 +36,19 @@ export async function updateMenu() {
   await searchAndModify(g_currentMenu);
   updateRecentProjects();
   updateRecentDialogues();
-  Neutralino.window.setMainMenu(g_currentMenu);
+  setMainMenu(g_currentMenu);
+}
+
+let g_currentMenuJson = "";
+let g_menuTimer = null;
+function setMainMenu(menu) {
+  const menuJson = JSON.stringify(menu);
+  if (menuJson === g_currentMenuJson) return;
+  g_currentMenuJson = menuJson;
+  clearTimeout(g_menuTimer);
+  g_menuTimer = setTimeout(async () => {
+    await Neutralino.window.setMainMenu(menu);
+  }, 200);
 }
 
 //////////////////////////////////////////////////////////////////////////////

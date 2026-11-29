@@ -591,7 +591,6 @@ function updateTitle() {
   }
   if (title === g_currentTitle) return;
   g_currentTitle = title;
-  // use debounce to try avoiding crashes in Linux
   clearTimeout(g_titleTimer);
   g_titleTimer = setTimeout(() => {
     Neutralino.window.setTitle(title);
