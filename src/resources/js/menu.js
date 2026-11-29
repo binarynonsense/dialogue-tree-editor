@@ -19,7 +19,6 @@ export const Type = {
 let g_currentMenu;
 
 export function setMenu(menuType, appState) {
-  if (NL_OS === "Linux") return;
   g_appState = appState;
   switch (menuType) {
     default:
@@ -32,7 +31,6 @@ export function setMenu(menuType, appState) {
 }
 
 export async function updateMenu() {
-  if (NL_OS === "Linux") return;
   await searchAndModify(g_currentMenu);
   updateRecentProjects();
   updateRecentDialogues();
