@@ -573,8 +573,10 @@ export function isDev() {
 // UI ////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-async function updateTitle() {
-  if (NL_OS === "Linux") return;
+let g_currentTitle = "";
+let g_titleTimer = null;
+
+function updateTitle() {
   let title = g_appName;
   if (g_appState.project.folderPath && g_appState.project.data) {
     title =
@@ -587,8 +589,30 @@ async function updateTitle() {
       title = dialogueName + " :: " + title;
     }
   }
-  await Neutralino.window.setTitle(title);
+  if (title === g_currentTitle) return;
+  g_currentTitle = title;
+  // use debounce to try avoiding crashes in Linux
+  clearTimeout(g_titleTimer);
+  g_titleTimer = setTimeout(() => {
+    Neutralino.window.setTitle(title);
+  }, 150);
 }
+// async function updateTitle() {
+//   if (NL_OS === "Linux") return;
+//   let title = g_appName;
+//   if (g_appState.project.folderPath && g_appState.project.data) {
+//     title =
+//       (g_appState.project.data.name ?? "Unnamed Project") + " :: " + title;
+//     if (g_appState.dialogue.id) {
+//       let dialogueName = `${g_appState.dialogue.data.name}`;
+//       if (g_appState.dialogue.state === DialogueState.UNSAVED) {
+//         dialogueName = "*" + dialogueName;
+//       }
+//       title = dialogueName + " :: " + title;
+//     }
+//   }
+//   await Neutralino.window.setTitle(title);
+// }
 
 export function updateUI() {
   updateTitle();
