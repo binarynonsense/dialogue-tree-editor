@@ -574,6 +574,7 @@ export function isDev() {
 //////////////////////////////////////////////////////////////////////////////
 
 async function updateTitle() {
+  if (NL_OS === "Linux") return;
   let title = g_appName;
   if (g_appState.project.folderPath && g_appState.project.data) {
     title =

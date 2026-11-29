@@ -19,6 +19,7 @@ export const Type = {
 let g_currentMenu;
 
 export function setMenu(menuType, appState) {
+  if (NL_OS === "Linux") return;
   g_appState = appState;
   switch (menuType) {
     default:
@@ -31,6 +32,7 @@ export function setMenu(menuType, appState) {
 }
 
 export async function updateMenu() {
+  if (NL_OS === "Linux") return;
   await searchAndModify(g_currentMenu);
   updateRecentProjects();
   updateRecentDialogues();
@@ -195,15 +197,15 @@ function updateRecentDialogues() {
 
 ///////////////////////////////
 
-function fillItemMenuItems(itemId, menuItems) {
-  const item = getItemWithId(itemId);
-  if (item) {
-    item.menuItems = menuItems;
-    Neutralino.window.setMainMenu(g_currentMenu);
-  } else {
-    Log.warning(`[Menu] Menu item with ID "${itemId}" not found.`);
-  }
-}
+// function fillItemMenuItems(itemId, menuItems) {
+//   const item = getItemWithId(itemId);
+//   if (item) {
+//     item.menuItems = menuItems;
+//     Neutralino.window.setMainMenu(g_currentMenu);
+//   } else {
+//     Log.warning(`[Menu] Menu item with ID "${itemId}" not found.`);
+//   }
+// }
 
 function getItemWithId(itemId) {
   function search(items) {
