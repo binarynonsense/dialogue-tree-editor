@@ -1097,7 +1097,6 @@ async function exportProject() {
             Extension.EXPORTED_BLACKBOARD +
             (result.addJsonExtension ? ".json" : ""),
         );
-        Log.test(filePath);
         const json = JSON.stringify(outData, null, 2);
         await Neutralino.filesystem.writeFile(filePath, json);
         didExportProject = true;
