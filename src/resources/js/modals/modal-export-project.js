@@ -49,7 +49,7 @@ export async function showExportProjectModal(
             <select id="export-dialogues">
                 <option value="none">None</option>
                 <option value="all" selected>All</option>
-                <option value="current">Only current one</option>
+                <option value="current" selected>Current one</option>
                 <option value="selected">Choose from list</option>
             </select>
             <div id="export-dialogues-list"></div>
