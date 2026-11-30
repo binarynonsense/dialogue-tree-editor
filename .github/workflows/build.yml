@@ -30,6 +30,14 @@ jobs:
         shell: bash
         run: ./tools/build.sh
 
+      - name: SET WINDOWS ICON
+        if: hashFiles('src/resources/images/icon.png') != ''
+        shell: pwsh
+        run: |
+          magick ./src/resources/images/icon.png -define icon:auto-resize=256,64,48,32,16 ./dist/app-icon.ico
+          ./tools/build/set-icon.ps1 -ExePath "./dist/DialogueTreeEditor.exe" -IcoPath "./dist/app-icon.ico"
+          Remove-Item ./dist/app-icon.ico
+
       - name: PREPARE FILES
         shell: bash
         run: |

@@ -36,6 +36,7 @@
   "modes": {
     "window": {
       "title": "ADTE - Dialogue Tree Editor",
+      "icon": "/resources/images/icon.png",
       "width": 1200,
       "height": 800,
       "minWidth": 800,
