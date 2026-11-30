@@ -1725,7 +1725,6 @@ Toastify
 
 ----- SOON -----
 
-- export anchors: dictionary anchor to node id? 
 - choice condition type: available (false = don't add to list), selectable
  (false = can see but not click)...
 - "Copy Variable" node: from bb var to bb var, another for action to var?
