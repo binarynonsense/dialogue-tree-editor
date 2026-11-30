@@ -2,7 +2,7 @@
 
 A dialogue tree editor for game development.
 
-<img width="1000" height="295" alt="banner" src="https://github.com/user-attachments/assets/21b72e3e-3998-4f98-8651-7af088a78880" />
+<img width="1000" height="295" alt="banner" src="https://github.com/user-attachments/assets/746603fa-64a2-4e34-8791-d29b4cebb841" />
 
 ## Contents:
 
