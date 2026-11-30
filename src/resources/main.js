@@ -1709,6 +1709,8 @@ Toastify
 - preferences:
   - choice nodes don't check connection requirements
 
+- add left icon to menu bar in titlebar mode
+
 ----- BUGS ------
 
 - 
