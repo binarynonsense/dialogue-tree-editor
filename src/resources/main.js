@@ -1701,14 +1701,10 @@ Toastify
   - implement interactive dialogue code and UI in unity
   - make test dialogues in unity
 
-- dialog options: line style: default or select one
-- export: make only current the default
-
 - export anchors: dictionary anchor to node id? 
-
 - choice condition type: available (false = don't add to list), selectable
  (false = can see but not click)...
-- Copy Variable node: from bb var to bb var, another for action to var?
+- "Copy Variable" node: from bb var to bb var, another for action to var?
 
 - preferences:
   - choice nodes don't check connection requirements
