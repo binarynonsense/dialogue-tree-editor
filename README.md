@@ -24,6 +24,7 @@ That said, I think/hope it could be helpful to other people if they happen to ha
 
 ## Features
 
+- Windows & Linux versions
 - Create projects to organize dialogues trees.
 - Create dialogue trees in a project using nodes and connections.
 - Dialogue nodes: Show Text, Branch (Condition), Branch (Value), Show Choices, Choice Condition, Choice Text, Set Variable, Execute Action, Anchor and Go To Anchor
@@ -32,8 +33,7 @@ That said, I think/hope it could be helpful to other people if they happen to ha
 - Export projects (project blackboard and dialogues) to json files a game can use to recreate and navigate the dialogue trees and for localization.
 - Horizontal and vertical tree orientations
 - Customizable connection line styles (Bézier, 90° stepped, straight, and smart straight) with optional directional arrows
-- Save a dialogue tree as an image file.
-- Windows & Linux versions
+- Save a dialogue tree as an image file. 
 - ...
 
 ## Design Decisions
