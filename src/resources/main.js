@@ -1227,12 +1227,42 @@ async function exportProject() {
             outputs,
           };
         }
+        // extract nodes data
+        const anchorIdToNode = {};
+        const goToJumps = {};
+        for (const nodeId in nodes) {
+          const nodeInfo = nodes[nodeId];
+          if (
+            nodeInfo.name === Nodes.Type.ANCHOR &&
+            nodeInfo.data.anchor_id_0
+          ) {
+            if (anchorIdToNode[nodeInfo.data.anchor_id_0]) {
+              Log.warning(
+                `[Export] More than one anchor with the same id: ` +
+                  nodeInfo.data.anchor_id_0,
+              );
+            }
+            anchorIdToNode[nodeInfo.data.anchor_id_0] = nodeId;
+          }
+        }
+        for (const nodeId in nodes) {
+          const nodeInfo = nodes[nodeId];
+          if (
+            nodeInfo.name === Nodes.Type.GO_TO_ANCHOR &&
+            nodeInfo.data.anchor_id_0
+          ) {
+            if (anchorIdToNode[nodeInfo.data.anchor_id_0]) {
+              goToJumps[nodeId] = anchorIdToNode[nodeInfo.data.anchor_id_0];
+            }
+          }
+        }
         ////
         const outData = {
           version: NL_APPVERSION,
           type: "dialogue",
           treeData: simplifiedData,
           blackboard: data.blackboard,
+          goToJumps: goToJumps,
         };
         let json = JSON.stringify(outData, null, 2);
         let filePath = Path.join(
