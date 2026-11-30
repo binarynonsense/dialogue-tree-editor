@@ -2,7 +2,7 @@
 
 A dialogue tree editor for game development.
 
-<img width="1000" height="295" alt="adte_banne" src="https://github.com/user-attachments/assets/84a8b3de-31c4-4164-a5d9-35fe205c847e" />
+<img width="1000" height="295" alt="banner" src="https://github.com/user-attachments/assets/21b72e3e-3998-4f98-8651-7af088a78880" />
 
 ## Contents:
 
