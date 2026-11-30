@@ -679,7 +679,7 @@ function renderVariablesTabContent() {
         else if (newValue === "choice") {
           variables[idx].default_value = "";
           variables[idx].choice_options = [];
-          updateChoices();
+
           const toggleChoiceOptionsButton = mainRow.querySelector(
             `#bb-toggle-choice-options-${index}`,
           );
@@ -694,6 +694,7 @@ function renderVariablesTabContent() {
 
         renderDefaultVariableValueInput(mainRow, variables[idx], idx);
       }
+      updateChoices();
       markAsUnsaved();
       // onVariableChanged(idx, "type", newValue, oldValue);
     });
@@ -816,6 +817,10 @@ function renderVariablesTabContent() {
         } else {
           optionsToggleButton.classList.toggle("has-content", false);
         }
+        optionsToggleButton.classList.remove("display-none");
+      } else {
+        optionsToggleButton.classList.add("display-none");
+        choiceOptionsRow.classList.add("collapsed");
       }
       choiceOptionsRow.querySelector(".bb-extrarow-options-list").innerHTML =
         html;
