@@ -11,6 +11,7 @@ A dialogue tree editor for game development.
 - [Design Decisions](#design-decisions)
 - [Controls](#controls)
 - [Development](#development)
+- [Dowloads](#downloads)
 - [Screenshots](#screenshots)
 
 ## About
@@ -62,6 +63,11 @@ The editor is the source of truth for dialogues in the game, it has no knowledge
 I'm programming the tool in javascript + html/css for quick development and it's built using Neutralino (I didn't want to use something as heavy as Electron for a simple tool like this so I thought it was a good opportunity to try Neutralino and learn how to use it).
 
 Also, I didn't want to depend on npm/neu to work with Neutralino and build the resulting program so I made custom scripts to run the unpacked version while developing and build a neu package for releases, they are in the tools folder.
+
+## Downloads:
+
+- [Windows](https://github.com/binarynonsense/dialogue-tree-editor/releases/latest/download/ADTE_Windows.zip)
+- [Linux](https://github.com/binarynonsense/dialogue-tree-editor/releases/latest/download/ADTE_Linux.zip)
 
 ## Screenshots
 
