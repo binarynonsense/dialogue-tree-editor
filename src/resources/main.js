@@ -885,7 +885,8 @@ Version: ${NL_APPVERSION}
 async function requestClose() {
   if (document.querySelector("#blackboard-panel")) {
     // blackboard open, check if needs saving
-    await Blackboard.requestClose();
+    let goOn = await Blackboard.requestClose();
+    if (!goOn) return;
   }
   const goOn = await checkUnsavedDialogue();
   if (!goOn) return;

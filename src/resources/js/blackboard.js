@@ -327,11 +327,16 @@ export async function requestClose() {
     if (choice === "Yes") {
       saveChanges();
       close();
+      return true;
     } else if (choice === "No") {
       close();
+      return true;
+    } else if (choice === "Cancel") {
+      return false;
     }
   } else {
     close();
+    return true;
   }
 }
 
