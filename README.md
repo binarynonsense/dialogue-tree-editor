@@ -67,18 +67,18 @@ Also, I didn't want to depend on npm/neu to work with Neutralino and build the r
 
 <table align="center">  
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/86355cdf-df65-4f4e-90a7-9b41d622995d" /></td> 
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/c95551a0-3f67-405d-949d-30f73f6c84ca" /></td>
+    <td><img width="1264" height="661"src="https://github.com/user-attachments/assets/96e920fd-6d24-48f9-850b-c3ca1c5ed2cd" /></td> 
+    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/593e313e-800d-4bb1-a048-32f5d5495a14" /></td>
   </tr>
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/73dfa927-ea2e-4cb6-902d-3c48bf6c23ed" /></td> 
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/2a319e00-49f8-48e0-babe-64512f94dc48" /></td>       
+    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/d51880f2-ec45-4192-a454-49000865cb6a" /></td> 
+    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/196b0965-89cf-43b2-b087-c1a90b89d42b" /></td>       
   </tr>
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/16608dc6-2647-4e8b-9590-d4b77c87d9da" /></td> 
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/72795551-f02e-4a55-9e85-56a1ac598b44" /></td>       
+    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/0b447e25-a981-487e-a196-30aa3b4fcad6" /></td> 
+    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/a68c6b15-9cc2-470e-af7e-37c37bce54bb" /></td>       
   </tr>
   <tr>
-    <td><img width="1266" height="693" src="https://github.com/user-attachments/assets/2de7f6ff-c384-4aef-b988-30b9b69b1263" /></td>       
+    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/04f542d4-b373-4962-991e-3a756e121f67" /></td>       
   </tr>
 </table>
