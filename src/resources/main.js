@@ -1703,6 +1703,7 @@ Toastify
 
 - preferences:
   - choice nodes don't check connection requirements
+  - titlebar mode
 
 - add left icon to menu bar in titlebar mode
 
