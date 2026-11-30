@@ -24,6 +24,7 @@ import * as Nodes from "./js/nodes/nodes.js";
 import {
   DialogueState,
   Extension,
+  LineType,
   Orientation,
   TreeType,
   Zoom,
@@ -209,6 +210,20 @@ const g_appState = {
     this.takeSnapshot();
     await this.saveProjectData();
     Log.debug(`[Main] Active dialogue changed to: ${dialogueId}`);
+  },
+
+  getDialogueLineStyle() {
+    if (
+      this.dialogue?.data?.settings &&
+      this.dialogue.data.settings.connectionLineType !== LineType.DEFAULT &&
+      Object.values(LineType).includes(
+        this.dialogue.data.settings.connectionLineType,
+      )
+    ) {
+      return this.dialogue.data.settings.connectionLineType;
+    } else {
+      return g_appState.globalConfig.connectionLineType || LineType.HYBRID;
+    }
   },
 
   //////////////////////////

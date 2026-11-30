@@ -33,6 +33,7 @@ export const Orientation = {
 };
 
 export const LineType = {
+  DEFAULT: "default",
   BEZIER: "bezier",
   STEPPED: "stepped",
   STRAIGHT: "straight",

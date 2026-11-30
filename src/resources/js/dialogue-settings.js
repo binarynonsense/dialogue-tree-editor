@@ -13,7 +13,7 @@ import * as Modals from "./modals/modals.js";
 import * as NodeView from "./node-view.js";
 
 import * as Log from "./logger.js";
-import { Orientation, TreeType } from "./constants.js";
+import { LineType, Orientation, TreeType } from "./constants.js";
 
 //////////////////////////////////////////////////////////////////////////////
 // SETUP /////////////////////////////////////////////////////////////////////
@@ -58,17 +58,27 @@ export function open(appState, updateUI) {
   const closeXBtn = g_container.querySelector("#te-btn-close-x");
 
   saveBtn.addEventListener("click", () => {
+    let updateOrientation = false;
     if (hasChanges()) {
       if (
         g_tempSettings.orientation !==
         g_appState.dialogue.data.settings.orientation
       ) {
-        NodeView.setOrientation(g_tempSettings.orientation, false);
+        updateOrientation = true;
+      }
+      if (
+        g_tempSettings.connectionLineType !==
+        g_appState.dialogue.data.settings.connectionLineType
+      ) {
+        updateOrientation = true;
       }
     }
     g_appState.dialogue.data.settings = { ...g_tempSettings };
+    if (updateOrientation) {
+      NodeView.setOrientation(g_tempSettings.orientation, false);
+    }
     g_appState.saveDialogueData(false);
-
+    g_updateUI();
     checkValues();
   });
 
@@ -180,6 +190,30 @@ export function open(appState, updateUI) {
       g_appState.dialogue.data.settings.orientation || Orientation.HORIZONTAL;
     orientationSelect.addEventListener("change", (event) => {
       g_tempSettings.orientation = event.target.value;
+      checkValues();
+    });
+    //////////////
+    row = document.createElement("tr");
+    row.innerHTML = `
+      <td>
+        Connection style
+      </td>
+      <td>
+        <select id="settings-line-type-select">
+          <option value="default">Use global preference</option>
+          <option value="bezier">Curved (Bézier)</option>
+          <option value="stepped">Stepped (90°)</option>
+          <option value="straight">Straight</option>
+          <option value="hybrid">Smart straight</option>
+        </select>
+      </td>
+    `;
+    tbody.appendChild(row);
+    const lineTypeSelect = row.querySelector("#settings-line-type-select");
+    lineTypeSelect.value =
+      g_appState.dialogue.data.settings.connectionLineType || LineType.DEFAULT;
+    lineTypeSelect.addEventListener("change", (event) => {
+      g_tempSettings.connectionLineType = event.target.value;
       checkValues();
     });
     //////////////

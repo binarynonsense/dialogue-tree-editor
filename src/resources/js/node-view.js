@@ -1836,7 +1836,7 @@ function createCurvature(
     */
   let orientation = g_currentOrientation || Orientation.HORIZONTAL;
   let addArrows = g_appState.globalConfig.addConnectionArrows || false;
-  let lineType = g_appState.globalConfig.connectionLineType || LineType.HYBRID;
+  let lineType = g_appState.getDialogueLineStyle();
   // port-aligned segment before the arrow for straight lines with arrows
   const segmentLengthBeforeArrow = 10;
   // min forward distance between ports to switch to a wraparound
