@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-import { saveCurrentDialogue } from "../main.js";
+import { saveCurrentDialogue, isDev } from "../main.js";
 import * as NodeView from "./node-view.js";
 import * as ContextMenu from "./context-menu.js";
 import * as MenuBar from "./menu-bar.js";
@@ -46,6 +46,25 @@ export function init(appState) {
     } else if (event.ctrlKey && eventKey === "a") {
       if (isTyping) return;
       event.preventDefault();
+    }
+    if (eventKey === "f11" && isDev()) {
+      try {
+        const now = new Date();
+        // YYYY-MM-DD_HH-mm-ss
+        const timestamp = now
+          .toISOString()
+          .replace("T", "_")
+          .replace(/:/g, "-")
+          .slice(0, 19);
+        const desktopPath = await Neutralino.os.getPath("desktop");
+        // const filePath = `${NL_PATH}/screenshot_${timestamp}.png`;
+        const filePath = `${desktopPath}/ADTE_Screenshot_${timestamp}.png`;
+        await Neutralino.window.snapshot(filePath);
+        Log.debug(`Screenshot taken: ${filePath}`);
+      } catch (error) {
+        Log.error(`Failed to take screenshot: ${filePath}`);
+        Log.error(error);
+      }
     }
     // node view only
     if (!NodeView.isActive()) return;

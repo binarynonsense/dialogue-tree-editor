@@ -29,7 +29,8 @@
     "os.showOpenDialog",
     "os.showSaveDialog",
     "os.showFolderDialog",
-    "os.showMessageBox"
+    "os.showMessageBox",
+    "os.getPath"
   ],
 
   "modes": {
