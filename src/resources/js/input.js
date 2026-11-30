@@ -8,6 +8,7 @@
 import { saveCurrentDialogue } from "../main.js";
 import * as NodeView from "./node-view.js";
 import * as ContextMenu from "./context-menu.js";
+import * as MenuBar from "./menu-bar.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -132,6 +133,13 @@ export function init(appState) {
   window.addEventListener(
     "pointerdown",
     (event) => {
+      if (MenuBar.closeIfActive(event)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (event.target.closest("#menu-bar")) return;
+
       if (ContextMenu.closeIfActive(event)) {
         event.preventDefault();
         event.stopImmediatePropagation();

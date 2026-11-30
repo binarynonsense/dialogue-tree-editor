@@ -11,6 +11,7 @@ import * as Modals from "./js/modals/modals.js";
 import * as Toasts from "./js/toasts.js";
 import * as Path from "./js/path-utils.js";
 import * as Menu from "./js/menu.js";
+import * as MenuBar from "./js/menu-bar.js";
 import * as ContextMenu from "./js/context-menu.js";
 import * as Input from "./js/input.js";
 import * as NodeView from "./js/node-view.js";
@@ -417,6 +418,14 @@ async function init() {
   initNeutralino();
   g_appState.globalConfig = await AppUtils.loadGlobalConfig();
   Blackboard.init(g_appState, updateUI);
+  MenuBar.init({
+    titleBar: false,
+    showTitle: window.NL_OS === "Linux",
+    title: "",
+    enableAccelerators: true,
+    onClick: onMenuEntryClicked,
+  });
+
   Menu.setMenu(Menu.Type.Base, g_appState);
   ContextMenu.init(g_appState, onMenuEntryClicked);
   NodeView.init(g_appState, g_appState.globalConfig.lastZoomValue);
@@ -593,25 +602,15 @@ function updateTitle() {
   g_currentTitle = title;
   clearTimeout(g_titleTimer);
   g_titleTimer = setTimeout(() => {
-    Neutralino.window.setTitle(title);
+    if (window.NL_OS !== "Linux") Neutralino.window.setTitle(title);
+    MenuBar.setTitle(title);
   }, 150);
 }
-// async function updateTitle() {
-//   if (NL_OS === "Linux") return;
-//   let title = g_appName;
-//   if (g_appState.project.folderPath && g_appState.project.data) {
-//     title =
-//       (g_appState.project.data.name ?? "Unnamed Project") + " :: " + title;
-//     if (g_appState.dialogue.id) {
-//       let dialogueName = `${g_appState.dialogue.data.name}`;
-//       if (g_appState.dialogue.state === DialogueState.UNSAVED) {
-//         dialogueName = "*" + dialogueName;
-//       }
-//       title = dialogueName + " :: " + title;
-//     }
-//   }
-//   await Neutralino.window.setTitle(title);
-// }
+
+function setRtl(isRtl) {
+  document.body.dir = isRtl ? "rtl" : "ltr";
+  MenuBar.closeAllMenus();
+}
 
 export function updateUI() {
   updateTitle();
@@ -699,6 +698,7 @@ export function updateBottombar(isZoomUpdate) {
 }
 
 async function onMenuEntryClicked(id) {
+  Menu.onItemClicked(id);
   if (id === "projectOpenSelectModal") {
     // don't if already doing it?
     if (document.querySelector("#select-project-modal")) {

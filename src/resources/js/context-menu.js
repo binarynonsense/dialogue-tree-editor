@@ -6,6 +6,7 @@
  */
 
 import { searchAndModify } from "./menu.js";
+import { sanitizeMenu } from "./menu-bar.js";
 import { Type } from "./nodes/nodes.js";
 import * as NodeView from "./node-view.js";
 
@@ -93,6 +94,7 @@ export function closeIfActive(event) {
 //////////////////////////////////////////////////////////////////////////////
 
 function buildMenu(menu, inputEvent) {
+  menu = sanitizeMenu(menu);
   g_contextMenu = document.createElement("div");
   g_contextMenu.id = "ctx-menu";
   g_contextMenu.className = "ctx-menu";
@@ -130,14 +132,14 @@ function buildMenuStructure(
     labelSpan.textContent = item.label;
     menuItem.appendChild(labelSpan);
 
-    if (item.shortcut) {
-      const shortcutSpan = document.createElement("span");
-      shortcutSpan.className = "ctx-menu-shortcut";
-      shortcutSpan.textContent = item.shortcut;
-      menuItem.appendChild(shortcutSpan);
+    if (item.accelerator) {
+      const accSpan = document.createElement("span");
+      accSpan.className = "ctx-menu-shortcut";
+      accSpan.textContent = item.accelerator;
+      menuItem.appendChild(accSpan);
     }
 
-    if (item.isDisabled) {
+    if (!item.enabled) {
       menuItem.classList.add("ctx-item-disabled");
       if (item.submenu) {
         menuItem.classList.add("ctx-has-submenu");
@@ -193,8 +195,7 @@ function buildMenuStructure(
 //////////////////////////////////////////////////////////////////////////////
 
 // NOTE: the structure is more electron-like than neutralino as I may want to
-// reuse it in an electron project, but may decide to change it to neutralino-style
-// at some point (label -> text, submenu -> menuItems)
+// reuse it in an electron project
 
 const g_basicMenu = [
   {
@@ -277,7 +278,7 @@ const g_basicMenu = [
       {
         id: "saveDialogue",
         label: "Save",
-        shortcut: "Ctrl+S",
+        accelerator: "Ctrl+S",
         customData: "needsDialogue needsUnsaved",
       },
       {
@@ -305,7 +306,7 @@ const g_basicMenu = [
       {
         id: "saveDialogueAsImage",
         label: "Save as Image...",
-        shortcut: "Ctrl+P",
+        accelerator: "Ctrl+P",
         customData: "needsDialogue",
       },
     ],
@@ -319,44 +320,44 @@ const g_basicMenu = [
       {
         id: "editUndo",
         label: "Undo",
-        shortcut: "Ctrl+Z",
+        accelerator: "Ctrl+Z",
         customData: "needsDialogue canUndo",
       },
       {
         id: "editRedo",
         label: "Redo",
-        shortcut: "Ctrl+Y",
+        accelerator: "Ctrl+Y",
         customData: "needsDialogue canRedo",
       },
       { type: "separator" },
       {
         id: "editDuplicate",
         label: "Duplicate Node/s",
-        shortcut: "Ctrl+D",
+        accelerator: "Ctrl+D",
         customData: "needsDialogue hasSelectedNodes",
       },
       {
         id: "editCopy",
         label: "Copy Node/s",
-        shortcut: "Ctrl+C",
+        accelerator: "Ctrl+C",
         customData: "needsDialogue hasSelectedNodes",
       },
       {
         id: "editPaste_ctx",
         label: "Paste Node/s",
-        shortcut: "Ctrl+P",
+        accelerator: "Ctrl+P",
         customData: "needsDialogue hasClipboardNodes",
       },
       {
         id: "editDelete",
         label: "Delete Node/s",
-        shortcut: "Delete",
+        accelerator: "Delete",
         customData: "needsDialogue canDelete",
       },
       {
         id: "editSelectAll",
         label: "Select All Node/s",
-        shortcut: "Ctrl+A",
+        accelerator: "Ctrl+A",
         customData: "needsDialogue",
       },
     ],
@@ -369,38 +370,38 @@ const g_basicMenu = [
       {
         id: "viewCenter",
         label: "Center",
-        shortcut: "Ctrl+1",
+        accelerator: "Ctrl+1",
         customData: "needsDialogue",
       },
       {
         id: "viewCenterSelectedNode",
         label: "Center (Selected Node)",
-        shortcut: "Ctrl+2",
+        accelerator: "Ctrl+2",
         customData: "needsDialogue hasSelectedNodes",
       },
       {
         id: "viewCenterMidpointNode",
         label: "Center (Midpoint Node)",
-        shortcut: "Ctrl+3",
+        accelerator: "Ctrl+3",
         customData: "needsDialogue",
       },
       { type: "separator" },
       {
         id: "viewZoomIn",
         label: "Zoom In",
-        shortcut: "Ctrl++",
+        accelerator: "Ctrl++",
         customData: "needsDialogue",
       },
       {
         id: "viewZoomOut",
         label: "Zoom Out",
-        shortcut: "Ctrl+-",
+        accelerator: "Ctrl+-",
         customData: "needsDialogue",
       },
       {
         id: "viewZoomReset",
         label: "Reset Zoom",
-        shortcut: "Ctrl+0",
+        accelerator: "Ctrl+0",
         customData: "needsDialogue",
       },
     ],

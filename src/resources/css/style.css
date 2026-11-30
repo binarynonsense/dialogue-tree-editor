@@ -36,9 +36,16 @@
   --yellow: #bb9729;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   padding: 0;
+  margin-top: var(--mb-height);
   display: flex;
   height: 100vh;
   width: 100vw;
@@ -254,7 +261,7 @@ select {
 
 .sidebar {
   position: fixed;
-  top: 0;
+  top: var(--mb-height);
   background-color: var(--sidebar-color);
 
   display: flex;
@@ -388,7 +395,7 @@ select {
 }
 
 #sidebar-left-toggle {
-  top: 10px;
+  top: calc(var(--mb-height) + 10px);
   left: calc(0px + var(--sidebar-left-width));
   border-left: 0px;
 }
@@ -403,10 +410,10 @@ select {
 
 #no-dialogue-open-overlay {
   position: fixed;
-  top: 0;
+  top: var(--mb-height);
   left: 0;
   width: 100vw;
-  height: 100vh;
+  height: calc(100vh - var(--mb-height));
   display: flex;
   justify-content: center;
   align-items: center;

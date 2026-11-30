@@ -39,6 +39,9 @@
       "height": 800,
       "minWidth": 800,
       "minHeight": 600,
+      "borderless": false,
+      "transparent": false,
+      "resizable": true,
       "enableInspector": false,
       "openInspectorOnStartup": false,
       "exitProcessOnClose": false

@@ -8,6 +8,7 @@
 import { DialogueState, Extension } from "./constants.js";
 import { canDelete } from "./node-view.js";
 import * as NodeView from "./node-view.js";
+import * as MenuBar from "./menu-bar.js";
 import * as Log from "./logger.js";
 
 let g_appState;
@@ -39,13 +40,23 @@ export async function updateMenu() {
 
 let g_currentMenuJson = "";
 let g_menuTimer = null;
+// function setMainMenu(menu) {
+//   const menuJson = JSON.stringify(menu);
+//   if (menuJson === g_currentMenuJson) return;
+//   g_currentMenuJson = menuJson;
+//   clearTimeout(g_menuTimer);
+//   g_menuTimer = setTimeout(async () => {
+//     await Neutralino.window.setMainMenu(menu);
+//   }, 200);
+// }
 function setMainMenu(menu) {
+  menu = MenuBar.sanitizeMenu(menu);
   const menuJson = JSON.stringify(menu);
   if (menuJson === g_currentMenuJson) return;
   g_currentMenuJson = menuJson;
   clearTimeout(g_menuTimer);
-  g_menuTimer = setTimeout(async () => {
-    await Neutralino.window.setMainMenu(menu);
+  g_menuTimer = setTimeout(() => {
+    MenuBar.setMainMenu(menu);
   }, 200);
 }
 
@@ -58,10 +69,7 @@ export async function searchAndModify(items) {
   for (let item of items) {
     if (item.customData) {
       const disable = await checkTags(item.customData);
-      item.isDisabled = disable;
-    }
-    if (item.menuItems) {
-      await searchAndModify(item.menuItems);
+      item.enabled = !disable;
     }
     if (item.submenu) {
       await searchAndModify(item.submenu);
@@ -180,10 +188,10 @@ function updateRecentProjects() {
     const path = g_appState.globalConfig.recentProjectPaths[index];
     items.push({
       id: "recentProject_" + path,
-      text: path,
+      label: path,
     });
   }
-  recentEntry.menuItems = items;
+  recentEntry.submenu = items;
 }
 
 function updateRecentDialogues() {
@@ -198,10 +206,10 @@ function updateRecentDialogues() {
       const id = g_appState.project.data.recentDialogueIds[index];
       items.push({
         id: "recentDialogue_" + id,
-        text: id + "." + Extension.TOOL_DIALOGUE,
+        label: id + "." + Extension.TOOL_DIALOGUE,
       });
     }
-    recentEntry.menuItems = items;
+    recentEntry.submenu = items;
   }
 }
 
@@ -224,8 +232,9 @@ function getItemWithId(itemId) {
       if (item.id === itemId) {
         return item;
       }
-      if (item.menuItems) {
-        const returnedItem = search(item.menuItems);
+      const sub = item.submenu;
+      if (sub) {
+        const returnedItem = search(sub);
         if (returnedItem) return returnedItem;
       }
     }
@@ -234,146 +243,181 @@ function getItemWithId(itemId) {
   return search(g_currentMenu);
 }
 
+export function onItemClicked(itemId) {
+  const item = getItemWithId(itemId);
+  if (!item) return;
+
+  if (item.type === "checkbox") {
+    item.checked = !item.checked;
+    setMainMenu(g_currentMenu);
+  } else if (item.type === "radio") {
+    setRadioChecked(g_currentMenu, itemId);
+    setMainMenu(g_currentMenu);
+  }
+}
+
+function setRadioChecked(items, targetId) {
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].id === targetId) {
+      let start = i;
+      while (start > 0 && items[start - 1].type === "radio") start--;
+      let end = i;
+      while (end < items.length - 1 && items[end + 1].type === "radio") end++;
+      for (let j = start; j <= end; j++) {
+        items[j].checked = j === i;
+      }
+      return true;
+    }
+    const sub = items[i].submenu || items[i].menuItems;
+    if (sub && setRadioChecked(sub, targetId)) return true;
+  }
+  return false;
+}
+
 //////////////////////////////////////////////////////////////////////////////
 // MENUS /////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
+// NOTE: the structure is more electron-like than neutralino as I may want to
+// reuse it in an electron project
+
 const g_baseMenu = [
   {
     id: "fileMenu",
-    text: "File",
-    menuItems: [
+    label: "File",
+    submenu: [
       {
         id: "projectMenu",
-        text: "Project",
-        menuItems: [
-          { id: "recentProjects", text: "Recent", menuItems: [] },
-          { text: "-" }, // separator line
-          { id: "projectOpenSelectModal", text: "Open/Create..." },
+        label: "Project",
+        submenu: [
+          { id: "recentProjects", label: "Recent", submenu: [] },
+          { type: "separator" },
+          { id: "projectOpenSelectModal", label: "Open/Create..." },
           {
             id: "renameProject",
-            text: "Rename...",
+            label: "Rename...",
             customData: "needsProject",
           },
-          { id: "deleteProject", text: "Delete", customData: "needsProject" },
-          { text: "-" }, // separator line
+          { id: "deleteProject", label: "Delete", customData: "needsProject" },
+          { type: "separator" },
           {
             id: "openProjectInExplorer",
-            text: "Show in Explorer",
+            label: "Show in Explorer",
             customData: "needsProject",
           },
-          { text: "-" }, // separator line
-          { id: "export", text: "Export...", customData: "needsProject" },
+          { type: "separator" },
+          { id: "export", label: "Export...", customData: "needsProject" },
         ],
         customData: "noModalButStartSelectProject noTool",
       },
       {
         id: "dialogueMenu",
-        text: "Tree",
-        menuItems: [
-          { id: "recentDialogues", text: "Recent", menuItems: [] },
-          { text: "-" }, // separator line
+        label: "Tree",
+        submenu: [
+          { id: "recentDialogues", label: "Recent", submenu: [] },
+          { type: "separator" },
           {
             id: "createDialogue",
-            text: "Create New...",
+            label: "Create New...",
           },
           {
             id: "selectDialogue",
-            text: "Select...",
+            label: "Select...",
           },
           {
             id: "saveDialogue",
-            text: "Save",
-            shortcut: "Ctrl+S",
+            label: "Save",
+            accelerator: "Ctrl+S",
             customData: "needsDialogue needsUnsaved",
           },
           {
             id: "saveDialogueAs",
-            text: "Save As...",
+            label: "Save As...",
             customData: "needsDialogue needsUnsaved",
           },
           {
             id: "deleteDialogue",
-            text: "Delete",
+            label: "Delete",
             customData: "needsDialogue",
           },
           {
             id: "renameDialogue",
-            text: "Rename...",
+            label: "Rename...",
             customData: "needsDialogue",
           },
-          { text: "-" }, // separator line
+          { type: "separator" },
           {
             id: "dialogueSettings",
-            text: "Settings...",
+            label: "Settings...",
             customData: "needsDialogue",
           },
-          { text: "-" }, // separator line
+          { type: "separator" },
           {
             id: "saveDialogueAsImage",
-            text: "Save as Image...",
-            shortcut: "Ctrl+P",
+            label: "Save as Image...",
+            accelerator: "Ctrl+P",
             customData: "needsDialogue",
           },
         ],
         customData: "needsProject noModal noTool",
       },
-      { text: "-" }, // separator line
+      { type: "separator" },
       {
         id: "preferences",
-        text: "Preferences",
+        label: "Preferences",
         customData: "noModal noTool",
       },
-      { text: "-" }, // separator line
-      { id: "quitApp", text: "Quit" },
+      { type: "separator" },
+      { id: "quitApp", label: "Quit" },
     ],
     customData: "noModalButStartSelectProject noTool",
   },
   {
     id: "editMenu",
-    text: "Edit",
-    menuItems: [
+    label: "Edit",
+    submenu: [
       {
         id: "editUndo",
-        text: "Undo",
-        shortcut: "Ctrl+Z",
+        label: "Undo",
+        accelerator: "Ctrl+Z",
         customData: "needsDialogue canUndo",
       },
       {
         id: "editRedo",
-        text: "Redo",
-        shortcut: "Ctrl+Y",
+        label: "Redo",
+        accelerator: "Ctrl+Y",
         customData: "needsDialogue canRedo",
       },
-      { text: "-" }, // separator line
+      { type: "separator" },
       {
         id: "editDuplicate",
-        text: "Duplicate Node/s",
-        shortcut: "Ctrl+D",
+        label: "Duplicate Node/s",
+        accelerator: "Ctrl+D",
         customData: "needsDialogue hasSelectedNodes",
       },
       {
         id: "editCopy",
-        text: "Copy Node/s",
-        shortcut: "Ctrl+C",
+        label: "Copy Node/s",
+        accelerator: "Ctrl+C",
         customData: "needsDialogue hasSelectedNodes",
       },
       {
         id: "editPaste",
-        text: "Paste Node/s",
-        shortcut: "Ctrl+P",
+        label: "Paste Node/s",
+        accelerator: "Ctrl+P",
         customData: "needsDialogue hasClipboardNodes",
       },
       {
         id: "editDelete",
-        text: "Delete Node/s",
-        shortcut: "Delete",
+        label: "Delete Node/s",
+        accelerator: "Delete",
         customData: "needsDialogue canDelete",
       },
       {
         id: "editSelectAll",
-        text: "Select All Node/s",
-        shortcut: "Ctrl+A",
+        label: "Select All Node/s",
+        accelerator: "Ctrl+A",
         customData: "needsDialogue",
       },
     ],
@@ -381,54 +425,54 @@ const g_baseMenu = [
   },
   {
     id: "viewMenu",
-    text: "View",
-    menuItems: [
+    label: "View",
+    submenu: [
       {
         id: "viewCenter",
-        text: "Center",
-        shortcut: "Ctrl+1",
+        label: "Center",
+        accelerator: "Ctrl+1",
         customData: "needsDialogue",
       },
       {
         id: "viewCenterSelectedNode",
-        text: "Center (Selected Node)",
-        shortcut: "Ctrl+2",
+        label: "Center (Selected Node)",
+        accelerator: "Ctrl+2",
         customData: "needsDialogue hasSelectedNodes",
       },
       {
         id: "viewCenterMidpointNode",
-        text: "Center (Midpoint Node)",
-        shortcut: "Ctrl+3",
+        label: "Center (Midpoint Node)",
+        accelerator: "Ctrl+3",
         customData: "needsDialogue",
       },
-      { text: "-" }, // separator line
+      { type: "separator" },
       {
         id: "viewZoomIn",
-        text: "Zoom In",
-        shortcut: "Ctrl++",
+        label: "Zoom In",
+        accelerator: "Ctrl++",
         customData: "needsDialogue",
       },
       {
         id: "viewZoomOut",
-        text: "Zoom Out",
-        shortcut: "Ctrl+-",
+        label: "Zoom Out",
+        accelerator: "Ctrl+-",
         customData: "needsDialogue",
       },
       {
         id: "viewZoomReset",
-        text: "Reset Zoom",
-        shortcut: "Ctrl+0",
+        label: "Reset Zoom",
+        accelerator: "Ctrl+0",
         customData: "needsDialogue",
       },
-      { text: "-" }, // separator line
+      { type: "separator" },
       {
         id: "toggleLeftPanel",
-        text: "Toggle Left Panel",
+        label: "Toggle Left Panel",
         customData: "needsDialogue",
       },
       {
         id: "toggleBottomBar",
-        text: "Toggle Bottom Bar",
+        label: "Toggle Bottom Bar",
         customData: "needsDialogue",
       },
     ],
@@ -436,12 +480,12 @@ const g_baseMenu = [
   },
   {
     id: "blackboardMenu",
-    text: "Blackboard",
-    menuItems: [
-      { id: "openBlackboard", text: "Open...", customData: "noBlackboard" },
+    label: "Blackboard",
+    submenu: [
+      { id: "openBlackboard", label: "Open...", customData: "noBlackboard" },
       {
         id: "closeBlackboard",
-        text: "Close",
+        label: "Close",
         customData: "needsBlackboard",
       },
     ],
@@ -449,7 +493,84 @@ const g_baseMenu = [
   },
   {
     id: "helpMenu",
-    text: "Help",
-    menuItems: [{ id: "showAbout", text: "About" }],
+    label: "Help",
+    submenu: [{ id: "showAbout", label: "About" }],
   },
+  // {
+  //   id: "testMenu",
+  //   label: "Test",
+  //   submenu: [
+  //     {
+  //       id: "testCheck1",
+  //       label: "Check 1",
+  //       type: "checkbox",
+  //       checked: true,
+  //       accelerator: "Ctrl+M",
+  //     },
+  //     {
+  //       id: "testCheck2",
+  //       label: "Check 2",
+  //       type: "checkbox",
+  //       checked: false,
+  //     },
+  //     { type: "separator" },
+  //     {
+  //       id: "testRadioSmall",
+  //       label: "Radio option 1",
+  //       type: "radio",
+  //       checked: false,
+  //     },
+  //     {
+  //       id: "testRadioMedium",
+  //       label: "Radio option 2",
+  //       type: "radio",
+  //       checked: true,
+  //     },
+  //     {
+  //       id: "testRadioLarge",
+  //       label: "Radio option 3",
+  //       type: "radio",
+  //       checked: false,
+  //     },
+  //     { type: "separator" },
+  //     {
+  //       id: "testNested",
+  //       label: "Nested Submenu",
+  //       submenu: [
+  //         {
+  //           id: "testSubCheck",
+  //           label: "Nested Checkbox",
+  //           type: "checkbox",
+  //           checked: true,
+  //         },
+  //         { type: "separator" },
+  //         {
+  //           id: "testDeepSub",
+  //           label: "Level 2 Submenu",
+  //           submenu: [
+  //             { id: "testDeepItem1", label: "Action 1" },
+  //             { id: "testDeepItem2", label: "Disabled", enabled: false },
+  //           ],
+  //         },
+  //       ],
+  //     },
+  //     { type: "separator" },
+  //     {
+  //       id: "testDisabled",
+  //       label: "Disabled Item",
+  //       accelerator: "Ctrl+Shift+X",
+  //       enabled: false,
+  //     },
+  //     { type: "separator" },
+  //     {
+  //       id: "testLongList",
+  //       label: "Long Scrollable List",
+  //       submenu: Array.from({ length: 30 }, (_, i) => ({
+  //         id: `testLongItem_${i + 1}`,
+  //         label: `Scroll List Item ${i + 1}`,
+  //         accelerator: i === 0 ? "Ctrl+Shift+1" : undefined,
+  //       })),
+  //     },
+  //   ],
+  // },
 ];
