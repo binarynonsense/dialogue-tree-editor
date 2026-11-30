@@ -33,6 +33,7 @@ That said, I think/hope it could be helpful to other people if they happen to ha
 - Horizontal and vertical tree orientations
 - Customizable connection line styles (Bézier, 90° stepped, straight, and smart straight) with optional directional arrows
 - Save a dialogue tree as an image file.
+- Windows & Linux versions
 - ...
 
 ## Design Decisions
