@@ -7,6 +7,7 @@
 
 import { Node } from "./node.js";
 import { Type } from "./nodes.js";
+import * as Log from "../logger.js";
 
 export class NodeShowChoices extends Node {
   constructor(appState) {
@@ -74,6 +75,13 @@ export class NodeShowChoices extends Node {
           break;
         }
       }
+    }
+  }
+
+  nvOnCreatedAsDuplicate(nodeInfo) {
+    if (nodeInfo && nodeInfo.name === this._type) {
+      const nodeElement = document.getElementById(`node-${nodeInfo.id}`);
+      this._nvRemoveEmptyNodeOutputs(nodeElement, nodeInfo, 1, true);
     }
   }
 }

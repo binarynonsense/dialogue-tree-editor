@@ -1378,92 +1378,6 @@ function centerViewOnNode(nodeId) {
 // COPY / PASTE //////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-export function duplicateSelectedNodes(mouseCoords) {
-  const editor = g_appState.editor;
-  const selectedNodes = g_appState.selection.selectedNodes;
-  if (selectedNodes.size === 0) return;
-  const oldToNewIdsMap = new Map();
-  const selectedIds = Array.from(selectedNodes.keys());
-  const nodesList = [];
-  const excludedNodeNames = ["start"];
-  selectedIds.forEach((oldId) => {
-    const originalNode = editor.getNodeFromId(oldId);
-    if (!originalNode) return;
-    if (excludedNodeNames.includes(originalNode.name)) return;
-    const nodeElement = document.getElementById(`node-${oldId}`);
-    const rect = nodeElement
-      ? nodeElement.getBoundingClientRect()
-      : { width: 0, height: 0 };
-    nodesList.push({
-      ...originalNode,
-      visualWidth: rect.width / editor.zoom,
-      visualHeight: rect.height / editor.zoom,
-    });
-  });
-  const { posXOffset, posYOffset } = calculateCanvasOffsets(
-    editor,
-    nodesList,
-    mouseCoords,
-    true,
-  );
-  // duplicate the nodes
-  nodesList.forEach((originalNode) => {
-    const nodeData = JSON.parse(JSON.stringify(originalNode.data));
-    // name, inputs, outputs, pos_x, pos_y, class, data, html, typenode
-    const newId = editor.addNode(
-      originalNode.name,
-      originalNode.inputs ? Object.keys(originalNode.inputs).length : 0,
-      originalNode.outputs ? Object.keys(originalNode.outputs).length : 0,
-      originalNode.pos_x + posXOffset,
-      originalNode.pos_y + posYOffset,
-      originalNode.class,
-      nodeData,
-      originalNode.html,
-      originalNode.typenode,
-    );
-    oldToNewIdsMap.set(originalNode.id, newId);
-  });
-  // recreate connections between them
-  nodesList.forEach((originalNode) => {
-    Object.keys(originalNode.outputs).forEach((outputKey) => {
-      const connections = originalNode.outputs[outputKey].connections;
-      connections.forEach((connection) => {
-        const oldTargetId = connection.node;
-        if (oldToNewIdsMap.has(oldTargetId)) {
-          const newSourceId = oldToNewIdsMap.get(originalNode.id);
-          const newTargetId = oldToNewIdsMap.get(oldTargetId);
-          editor.addConnection(
-            newSourceId,
-            newTargetId,
-            outputKey,
-            connection.output,
-          );
-        }
-      });
-    });
-  });
-  // just in case, make sure there's no connection selected
-  // not sure if needed
-  if (editor.connection_selected) {
-    editor.connection_selected.classList.remove("selected");
-    editor.connection_selected = null;
-  }
-  // replace selected list with the new ones
-  selectedNodes.forEach((element) => {
-    if (element) element.classList.remove("selected");
-  });
-  selectedNodes.clear();
-  oldToNewIdsMap.forEach((newId) => {
-    const newElement = document.getElementById(`node-${newId}`);
-    if (newElement) {
-      newElement.classList.add("selected");
-      selectedNodes.set(newId, newElement);
-    }
-  });
-  Menu.updateMenu();
-  updateBottombar();
-}
-
 export async function copySelectedNodesToClipboard() {
   const editor = g_appState.editor;
   const selectedNodes = g_appState.selection.selectedNodes;
@@ -1641,11 +1555,108 @@ export async function pasteNodesFromClipboard(mouseCoords) {
         selectedNodes.set(newId, newElement);
       }
     });
+    // check if outputs and other things need adjustments
+    oldToNewIdsMap.forEach((newId) => {
+      const newNodeInfo = g_appState.editor.getNodeFromId(newId);
+      Nodes.getType(newNodeInfo.name).nvOnCreatedAsDuplicate(newNodeInfo);
+    });
     Menu.updateMenu();
     updateBottombar();
   } catch (error) {
     Log.error(error);
   }
+}
+
+export function duplicateSelectedNodes(mouseCoords) {
+  const editor = g_appState.editor;
+  const selectedNodes = g_appState.selection.selectedNodes;
+  if (selectedNodes.size === 0) return;
+  const oldToNewIdsMap = new Map();
+  const selectedIds = Array.from(selectedNodes.keys());
+  const nodesList = [];
+  const excludedNodeNames = ["start"];
+  selectedIds.forEach((oldId) => {
+    const originalNode = editor.getNodeFromId(oldId);
+    if (!originalNode) return;
+    if (excludedNodeNames.includes(originalNode.name)) return;
+    const nodeElement = document.getElementById(`node-${oldId}`);
+    const rect = nodeElement
+      ? nodeElement.getBoundingClientRect()
+      : { width: 0, height: 0 };
+    nodesList.push({
+      ...originalNode,
+      visualWidth: rect.width / editor.zoom,
+      visualHeight: rect.height / editor.zoom,
+    });
+  });
+  const { posXOffset, posYOffset } = calculateCanvasOffsets(
+    editor,
+    nodesList,
+    mouseCoords,
+    true,
+  );
+  // duplicate the nodes
+  nodesList.forEach((originalNode) => {
+    const nodeData = JSON.parse(JSON.stringify(originalNode.data));
+    // name, inputs, outputs, pos_x, pos_y, class, data, html, typenode
+    const newId = editor.addNode(
+      originalNode.name,
+      originalNode.inputs ? Object.keys(originalNode.inputs).length : 0,
+      originalNode.outputs ? Object.keys(originalNode.outputs).length : 0,
+      originalNode.pos_x + posXOffset,
+      originalNode.pos_y + posYOffset,
+      originalNode.class,
+      nodeData,
+      originalNode.html,
+      originalNode.typenode,
+    );
+    oldToNewIdsMap.set(originalNode.id, newId);
+  });
+  // recreate connections between them
+  nodesList.forEach((originalNode) => {
+    Object.keys(originalNode.outputs).forEach((outputKey) => {
+      const connections = originalNode.outputs[outputKey].connections;
+      connections.forEach((connection) => {
+        const oldTargetId = connection.node;
+        if (oldToNewIdsMap.has(oldTargetId)) {
+          const newSourceId = oldToNewIdsMap.get(originalNode.id);
+          const newTargetId = oldToNewIdsMap.get(oldTargetId);
+          editor.addConnection(
+            newSourceId,
+            newTargetId,
+            outputKey,
+            connection.output,
+          );
+        }
+      });
+    });
+  });
+  // just in case, make sure there's no connection selected
+  // not sure if needed
+  if (editor.connection_selected) {
+    editor.connection_selected.classList.remove("selected");
+    editor.connection_selected = null;
+  }
+  // replace selected list with the new ones
+  selectedNodes.forEach((element) => {
+    if (element) element.classList.remove("selected");
+  });
+  selectedNodes.clear();
+  oldToNewIdsMap.forEach((newId) => {
+    const newElement = document.getElementById(`node-${newId}`);
+    if (newElement) {
+      newElement.classList.add("selected");
+      selectedNodes.set(newId, newElement);
+    }
+  });
+  // check if outputs and other things need adjustments
+  oldToNewIdsMap.forEach((newId) => {
+    const newNodeInfo = g_appState.editor.getNodeFromId(newId);
+    Nodes.getType(newNodeInfo.name).nvOnCreatedAsDuplicate(newNodeInfo);
+  });
+  //
+  Menu.updateMenu();
+  updateBottombar();
 }
 
 export async function hasValidClipboardNodes() {
