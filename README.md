@@ -70,6 +70,9 @@ Also, I didn't want to depend on npm/neu to work with Neutralino and build the r
 - [Windows](https://github.com/binarynonsense/dialogue-tree-editor/releases/latest/download/ADTE_Windows.zip)
 - [Linux](https://github.com/binarynonsense/dialogue-tree-editor/releases/latest/download/ADTE_Linux.zip)
 
+Also available on:
+- [itch.io](https://binarynonsense.itch.io/dialogue-tree-editor)
+
 ## Screenshots
 
 <table align="center">  
