@@ -17,6 +17,7 @@ A dialogue tree editor for game development.
 ## About
 
 This is a tool I decided to design and program for myself, to help me more easily create and organize dialogues (and maybe other types of trees) for my game development projects. I designed it with me as the target user but I'm releasing and open-sourcing it in case the tool or source code could be helpful to others.
+
 I'll mostly be focusing on adding or improving the things I want or need it to do and making it work on my computers, so no promises about adding feature suggestions or bug fixes. I may not have the time to work on them or they may not align with my design or workflow (see below for more info about some of my design decisions). If I think something fits my goals and have time to implement it I may try but, as I say, my main focus is making the tool I need within whatever time I can dedicate to it.
 
 That said, I think/hope it could be helpful to other people if they happen to have similar needs, so I'm trying to make it as polished, versatile and easy to use as I can within the parameters I set for it.
