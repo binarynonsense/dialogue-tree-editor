@@ -405,7 +405,7 @@ const g_baseMenu = [
       {
         id: "editPaste",
         label: "Paste Node/s",
-        accelerator: "Ctrl+P",
+        accelerator: "Ctrl+V",
         customData: "needsDialogue hasClipboardNodes",
       },
       {
