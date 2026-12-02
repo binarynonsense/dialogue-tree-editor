@@ -74,18 +74,18 @@ Also, I didn't want to depend on npm/neu to work with Neutralino and build the r
 
 <table align="center">  
   <tr>
-    <td><img width="1264" height="661"src="https://github.com/user-attachments/assets/96e920fd-6d24-48f9-850b-c3ca1c5ed2cd" /></td> 
-    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/593e313e-800d-4bb1-a048-32f5d5495a14" /></td>
+    <td><img width="1264" height="661" alt="1" src="https://github.com/user-attachments/assets/126f3c5b-09ff-441a-9a13-377620e11296" /></td> 
+    <td><img width="1264" height="661" alt="2" src="https://github.com/user-attachments/assets/0a46a759-b780-4d83-a4e1-1deebe59a87d" /></td>
   </tr>
   <tr>
-    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/d51880f2-ec45-4192-a454-49000865cb6a" /></td> 
-    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/196b0965-89cf-43b2-b087-c1a90b89d42b" /></td>       
+    <td><img width="1264" height="661" alt="3" src="https://github.com/user-attachments/assets/2a1929c0-262e-45cd-9244-eaee929a7958" /></td> 
+    <td><img width="1264" height="661" alt="4" src="https://github.com/user-attachments/assets/7cbd427c-4286-4d87-b710-16366302d8c6" /></td>    
   </tr>
   <tr>
-    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/0b447e25-a981-487e-a196-30aa3b4fcad6" /></td> 
-    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/a68c6b15-9cc2-470e-af7e-37c37bce54bb" /></td>       
+   <td><img width="1264" height="661" alt="5" src="https://github.com/user-attachments/assets/66259f51-2108-45cf-b51a-d8602f47b38b" /></td> 
+    <td><img width="1264" height="661" alt="6" src="https://github.com/user-attachments/assets/36119b6d-d0d8-416b-b2e4-a2b50cbb1172" /></td>       
   </tr>
   <tr>
-    <td><img width="1264" height="661" src="https://github.com/user-attachments/assets/04f542d4-b373-4962-991e-3a756e121f67" /></td>       
+    <td><img width="1264" height="661" alt="7" src="https://github.com/user-attachments/assets/f8016aaa-2685-45e7-9d2f-c02e65b7469c" /></td>    
   </tr>
 </table>
