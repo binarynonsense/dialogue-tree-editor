@@ -6,7 +6,7 @@ This is my first quick implementation. It works but it's tailored to my needs, c
 
 <table align="center">  
   <tr>
-    <td><img width="1920" height="1080" alt="dialogue_tree_example" src="https://github.com/user-attachments/assets/b7284e0c-9de9-474e-9d47-dc10b8c5cab5" /></td> 
+    <td><img width="1920" height="1080" alt="dialogue_tree_example" src="https://github.com/user-attachments/assets/1e7349c7-0110-435e-ab74-eaa1b4e1dc53" /></td> 
     <td><img width="1920" height="1080" alt="dialogue_ingame_example" src="https://github.com/user-attachments/assets/1fd26f9e-5f41-4a90-8a33-b8bb6d74bb3a" /></td>
   </tr>
 </table>
